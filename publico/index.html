@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>El Potaje · Drive-Thru · Proyecto 2026</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="El Potaje · Drive-Thru. Proyecto 2026: modelo 3D, planos, especificaciones y la decisión con números.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://elpotaje.capitaltorreon.com/">
+<meta property="og:title" content="El Potaje · Drive-Thru · Proyecto 2026">
+<meta property="og:description" content="Modelo 3D, planos, especificaciones y la decisión con números.">
+<meta property="og:image" content="https://elpotaje.capitaltorreon.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0D1B50">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/vendor/three.min.js" as="script">
+<link rel="preload" href="/vendor/chart.umd.js" as="script">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{--blue:#1E3A8A;--dark:#0D1B50;--cream:#F0EDE0;--gold:#FCD34D;--mint:#86EFAC;--cyan:#93C5FD;}
@@ -918,8 +932,8 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="/vendor/three.min.js"></script>
+<script src="/vendor/chart.umd.js"></script>
 <script>
 // ═══════════════════════════════════════════
 // UI NAVIGATION
@@ -950,7 +964,7 @@ function printPlans(){
   setTimeout(()=>{window.print();setTimeout(()=>showPlan(0,document.querySelector('.plan-tab')),500);},200);
 }
 function downloadSelf(){
-  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  const html=('<!DOCTYPE html>\n'+document.documentElement.outerHTML).replace('src="/vendor/three.min.js"','src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"').replace('src="/vendor/chart.umd.js"','src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"').replace(/<link rel="preload" href="\/vendor[^>]*>\n?/g,'');
   const blob=new Blob([html],{type:'text/html;charset=utf-8'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
