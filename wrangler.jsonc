@@ -8,7 +8,7 @@
   "account_id": "93695b987a7460c681c06ca4df901ef4",
   "main": "src/index.js",
   "compatibility_date": "2026-09-01",
-  "assets": { "directory": "./publico", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/correo/*"] },
+  "assets": { "directory": "./publico", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/correo/*", "/pedir/catalogo.js"] },
   "kv_namespaces": [{ "binding": "BIENVENIDAS", "id": "1b4849cc0726495d804d76c3cea2bbac" }],
   // pedidos de la app y ajustes del tablero (recetas, inventario, proveedores, dueñas): migraciones/
   "d1_databases": [{ "binding": "DB", "database_name": "elpotaje", "database_id": "5a8b6cb1-208b-4931-9aaf-ef7b9702c13c", "migrations_dir": "migraciones" }],

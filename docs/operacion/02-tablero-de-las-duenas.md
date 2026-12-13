@@ -14,12 +14,18 @@
 - **Fijas:** los correos del secreto `DUENAS` del Worker, separados por coma (`wrangler secret put DUENAS`). No van en el repo.
 - **Agregadas:** las que se dan de alta en la pestaña «Equipo» (se guardan en D1, `ajustes.duenas`).
 
-## Pestañas
+## Secciones (barra a la izquierda)
+- **Hoy:** el día en números y la lista «Para ponerse a vender» (`ajustes.tablero.lista`). Se marcan solas: dueñas agregadas y primer pedido. Las demás las marcan ellas.
+- **Precios:** cada precio de `catalogo.js` (formatos, paquetes, res, litros, aguas, complementos y combos) con su precio base, el que cobra, el costo estimado (recetas e insumos del tablero), el costo entre precio sin IVA y lo que queda. Se guarda con `PUT /api/tablero/precios` en `ajustes.precios`. El Worker sirve `/pedir/catalogo.js` con `self.AJUSTES_POTAJE = {precios, agotado}` al principio, así que la app y el tablero cobran lo mismo sin volver a desplegar. El service worker pide ese archivo primero a la red.
+- **Disponible hoy:** `PUT /api/tablero/agotado` guarda `{fecha, ids}` con la fecha de Torreón. La app avisa y no deja pedir eso para hoy. El servidor contesta 409 si llega un pedido para hoy con un sabor o producto agotado (por ejemplo, rojas apaga también `p16_rojas_verdes`). Si alguien tenía la app abierta, se le avisa que su pedido no llegó.
+- **Clientes:** se arma en el navegador con los pedidos reales (sin los de ejemplo). Descarga CSV y, en el celular, compartir.
+- **Corte del día:** pedidos, venta, cobrado en la app y por cobrar, cancelados, por producto y por sucursal.
+- **Ubicaciones:** ver [03-ubicaciones.md](03-ubicaciones.md).
 - **Pedidos:** las columnas del día, con la bahía cuando el cliente ya llegó, quién recoge, si pide factura o cubiertos y de qué anuncio vino.
 - **Cuánto producir:** producir = el mayor entre lo ya pedido y lo esperado (promedio de los últimos 4 días iguales), más un colchón del 0 al 20 %. Se divide en comida y cena.
 - **Compras:** de las recetas a los insumos, con merma. Se resta lo que ya se tiene y la lista se agrupa por proveedor, lista para WhatsApp.
 - **Historial:** pedidos por día, ticket promedio, lo más vendido, día y franja, y el porcentaje de verdes de res.
-- **Recetas y precios:** la base estimada (`publico/tablero/datos.js`), editable. Se guarda en D1, `ajustes.tablero`.
+- **Recetas e insumos:** la base estimada (`publico/tablero/datos.js`), editable. Se guarda en D1, `ajustes.tablero`.
 
 ## Historia de ejemplo
 Mientras no haya 14 días de pedidos reales, «esperado», compras e historial usan 8 semanas de ejemplo calibradas al plan Dúo: hasta 148 pedidos al día y ≈ $230 por pedido. El tablero lo avisa arriba y se puede apagar.

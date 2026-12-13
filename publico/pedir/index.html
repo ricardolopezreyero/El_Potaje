@@ -409,6 +409,8 @@ body:has(#vEntrar:not([hidden])),body:has(#vListo:not([hidden])){background:#fff
 .carne button.on{background:#fff;border-color:#1E5B3A;color:#1E5B3A;box-shadow:0 2px 8px rgba(30,91,58,.15);}
 .carne button b{color:#b45309;font-weight:800;}
 .res-nuevo{display:inline-block;background:#1E5B3A;color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.08em;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle;}
+.agotHoy{margin:10px 0 4px;background:#fef2f2;border:1.5px solid #fecaca;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-size:.84rem;line-height:1.45;}
+.agotHoy b{color:#7f1d1d;}
 [hidden]{display:none!important;}
 </style>
 </head>
@@ -467,6 +469,7 @@ body:has(#vEntrar:not([hidden])),body:has(#vListo:not([hidden])){background:#fff
     <button class="encurso" id="enCurso" hidden></button>
     <div class="saludo"><button class="yo hero" id="yoHero" aria-label="Mi cuenta"></button><div><div class="hola" id="hola"></div><div class="sub" id="horario"></div></div></div>
     <button class="trae" id="bFoto" hidden><i>📸</i><span><b>Trae tu foto de Google.</b> Entra otra vez con tu cuenta y aparece aquí.</span></button>
+    <div class="agotHoy" id="agotHoy" hidden></div>
     <div class="cuantos" id="cuantos"><span>¿PARA CUÁNTOS?</span><div><button data-n="1"><b>1</b><small>Plato y agua</small></button><button data-n="2"><b>2</b><small>Comida para 2</small></button><button data-n="4"><b>4</b><small>Comida para 4</small></button><button data-n="5"><b>5+</b><small>Para la casa</small></button></div></div>
     <div id="recBox" hidden><div class="recs-t">VOLVER A PEDIR</div><div class="recs" id="recs"></div></div>
     <div class="ir"><button data-ir="sCasa" class="on">🏠 Para la casa</button><button data-ir="sYa">🍽 Para comer ya</button></div>
@@ -571,8 +574,10 @@ const PASO=5;                                    // la barra se mueve de 5 en 5 
 
 // ═══ El pedido va al tablero de las dueñas (servidor); si no hay señal, se queda en el teléfono como siempre ═══
 function alServidor(ruta,d){const L=window.LoginCT,pase=L&&L.pase();if(!pase)return Promise.resolve(null);
-  return fetch(ruta,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pase,...d})}).then(r=>r.ok?r.json():null).catch(()=>null);}
-function enviarPedido(p){alServidor('/api/pedidos',{pedido:{folio:p.folio,fecha:p.fecha,recoge:p.recoge,hora:p.hora,suc:p.suc,items:p.items,cubiertos:p.cubiertos,total:p.total,pagado:!!p.pagado,recogePor:p.recogePor||'',factura:!!p.factura,origen:p.origen||null}}).then(d=>{if(d&&d.id){p.sid=d.id;guardar();}});}
+  return fetch(ruta,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pase,...d})}).then(r=>r.ok||r.status===409?r.json():null).catch(()=>null);}
+function enviarPedido(p){alServidor('/api/pedidos',{pedido:{folio:p.folio,fecha:p.fecha,recoge:p.recoge,hora:p.hora,suc:p.suc,items:p.items,cubiertos:p.cubiertos,total:p.total,pagado:!!p.pagado,recogePor:p.recogePor||'',factura:!!p.factura,origen:p.origen||null}}).then(d=>{if(d&&d.id){p.sid=d.id;guardar();}
+  // se acabó algo mientras tenía la app abierta: el pedido no llega a la cocina y se le dice claro
+  else if(d&&d.error==='agotado'){p.rechazo='agotado';guardar();aviso('Hoy se acabó: '+d.ids.map(id=>(CAT[id.split('@')[0]]||{}).nombre||id).join(', ')+'. Este pedido no le llegó a El Potaje: pídelo para mañana u otro día.');clearTimeout(avisoT);avisoT=setTimeout(()=>$('aviso').classList.remove('si'),12000);}});}
 function avisarLlegue(p){if(p.sid)alServidor('/api/pedidos/llegue',{id:p.sid,bahia:+p.bahia});}
 
 // ═══ Estado guardado ═══
@@ -677,6 +682,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.sab [data-s]');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-carne]');if(!b)return;const r=b.closest('.sab');if(r.dataset.m){selM[r.dataset.m][+r.dataset.i]=b.dataset.carne;pintarPacks();pintarComps();}else{encSel=b.dataset.carne;pintarMenu();}vibra();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(!b)return;document.querySelectorAll('[data-ir]').forEach(x=>x.classList.toggle('on',x===b));$(b.dataset.ir).scrollIntoView({behavior:'smooth'});});
 function pintarMenu(){
+  const ag=[...AGOTADO].map(id=>(ENCH.find(e=>e.id===id)||{}).nombre||(CAT[id]||{}).nombre).filter(Boolean);
+  $('agotHoy').hidden=!ag.length;if(ag.length)$('agotHoy').innerHTML=`<b>Hoy se acabó:</b> ${ag.join(', ')}. Lo puedes pedir para mañana o cualquier otro día.`;
   pintarPacks();
   $('lEnch').innerHTML=ENCH.filter(e=>!e.base).map((e0,i)=>{const v=e0.id==='verdes',e=v?ENCH.find(x=>x.id===encSel):e0;return `<div class="card"><div class="cab"><div class="num" style="background:${e.color}">${i+1}</div><div><h3>${e.nombre}${v?'<span class="res-nuevo">NUEVO: DE RES</span>':''}</h3></div></div>`+
     (v?`<div class="sab" data-ench="1">${carneTg(encSel,'$'+RES.plato+' a $'+RES.seis)}</div>`:'')+
@@ -724,7 +731,7 @@ function cuenta(c=S.carrito){
   const pf={};for(const id in c){const p=CAT[id];if(p&&p.plato)pf[p.sabores[0]]=(pf[p.sabores[0]]||0)+c[id];}
   const v=Object.values(pf), nones=v.reduce((a,x)=>a+x%2,0), pares=v.reduce((a,x)=>a+Math.floor(x/2),0);
   const m2=Math.max(0,Math.min(Math.floor(nar/2),pares-Math.ceil(Math.max(0,mor-nones)/2)));
-  const ahM=mor*(FORM.plato.precio+32+35-COMBO.morado.precio), ahN=(nar-2*m2)*(FORM.plato.precio+32-COMBO.naranja.precio), ahD=m2*(2*(FORM.plato.precio+32)-MESA.m2.precio);
+  const ag=precioDe('jamaica'),to=precioDe('torta'),ahM=mor*(FORM.plato.precio+ag+to-COMBO.morado.precio), ahN=(nar-2*m2)*(FORM.plato.precio+ag-COMBO.naranja.precio), ahD=m2*(2*(FORM.plato.precio+ag)-MESA.m2.precio);
   return {sub,total:sub-ahM-ahN-ahD,mor,nar:nar-2*m2,m2,ahM,ahN,ahD,platos,aguas,tortas,piezas};
 }
 function barra(){const k=cuenta();$('barra').classList.toggle('si',k.piezas>0);$('bCnt').textContent=k.piezas;$('bTot').textContent=pesos(k.total);}
@@ -848,7 +855,9 @@ $('bPedir').onclick=async()=>{
   if(!S.usuario)return ver('vEntrar');
   if(otro.on&&!otro.nom.trim()){$('pNota').textContent='Escribe el nombre de quien recoge.';return $('dOtro').focus();}
   if(S.factOn&&(!S.fiscal||factEdit)){$('pFact').scrollIntoView({behavior:'smooth',block:'center'});const fe=$('fErr');if(fe)fe.textContent='Guarda tus datos de factura o apaga «Quiero factura».';return;}
-  const w0=ventana();if(horaSel<w0.ini||horaSel>w0.fin){horaSel=w0.ini;pintarPedido();$('pNota').textContent='Esa hora ya no alcanza: la pasamos a '+alas(w0.ini)+'. Revísala y vuelve a tocar.';return;}
+  const w0=ventana(),agot=Object.keys(S.carrito).filter(id=>S.carrito[id]&&agotadoEn(id));
+  if(w0.off===0&&agot.length){$('pNota').textContent='Hoy se acabó: '+agot.map(id=>CAT[id.split('@')[0]].nombre).join(', ')+'. Quítalo o elige otro día.';return;}
+  if(horaSel<w0.ini||horaSel>w0.fin){horaSel=w0.ini;pintarPedido();$('pNota').textContent='Esa hora ya no alcanza: la pasamos a '+alas(w0.ini)+'. Revísala y vuelve a tocar.';return;}
   const usar=!!(S.tarjeta&&S.usarTarjeta), b=$('bPedir');
   b.disabled=true;b.innerHTML=`<span class="giro"></span>${usar?'Autorizando con tu tarjeta…':'Enviando tu pedido…'}`;
   await new Promise(r=>setTimeout(r,usar?1300:800));   // simulación: aquí iría el cobro con el token y el envío a la cocina

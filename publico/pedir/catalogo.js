@@ -1,6 +1,8 @@
 // RLR · El Potaje · el menú en un solo lugar — Ricardo López Reyero
 // Lo usan la app (/pedir/) y el tablero de las dueñas (/tablero/). Cambiar aquí un precio o un producto lo cambia en los dos.
 // Al cambiarlo, subir VERSION en /pedir/sw.js.
+// Los precios que las dueñas cambian en el tablero (Precios) y lo agotado del día llegan en self.AJUSTES_POTAJE:
+// el Worker lo antepone a este archivo al servirlo (src/index.js). Aquí quedan los precios base.
 const HORARIO={abre:13*60,cierra:21*60,dias:[1,2,3,4,5,6],cerrado:['12-25','01-01']};   // cerrado: mes-día, festivos sin servicio   // 1:00 a 9:00 pm, lunes a sábado (plan Dúo)
 const ENCH=[
   {id:'rojas',nombre:'Rojas de queso',c:'Rojas',color:'#C0392B'},
@@ -48,6 +50,21 @@ const SUC=[
   {id:'constitucion',nombre:'Constitución',desc:'Recoges en mostrador o en tu carro',lat:25.5397,lng:-103.4562},
   {id:'norte',nombre:'Drive-thru Zona Norte',desc:'Próximamente',off:1}];
 const COMBO={naranja:{nombre:'Combo Naranja',precio:145},morado:{nombre:'Combo Morado',precio:169}};
+
+// ── precios del tablero y agotados del día ──
+const PRECIO_BASE={};            // el precio de este archivo, para que el tablero muestre qué cambió
+const AJ=(typeof self!=='undefined'&&self.AJUSTES_POTAJE)||{};
+(function(){const P=AJ.precios||{},usa=(k,o,c)=>{PRECIO_BASE[k]=o[c];if(+P[k]>0)o[c]=+P[k];};
+  for(const f in FORM)usa('form.'+f,FORM[f],'precio');for(const k in PACK)usa('pack.'+k,PACK[k],'precio');
+  LITRO.forEach(x=>usa('litro.'+x.id,x,'precio'));EXTRA.forEach(x=>usa('extra.'+x.id,x,'precio'));COMP.forEach(x=>usa('comp.'+x.id,x,'precio'));
+  for(const k in RES)usa('res.'+k,RES,k);for(const k in COMBO)usa('combo.'+k,COMBO[k],'precio');})();
+const precioDe=id=>(EXTRA.find(x=>x.id===id)||LITRO.find(x=>x.id===id)||{}).precio||0;
+PACK.casa.etiqueta='Comida para 5 · $'+(PACK.p16.precio+precioDe('l_arroz')+precioDe('l_frijoles')-PACK.casa.precio)+' menos que por separado';
+// agotado: solo cuenta el día que se marcó (fecha de Torreón)
+const hoyTorreon=()=>new Date(Date.now()-6*36e5).toISOString().slice(0,10);
+const AGOTADO=new Set(AJ.agotado&&AJ.agotado.fecha===hoyTorreon()?AJ.agotado.ids||[]:[]);
+// ¿este producto lleva algo que hoy se acabó? (sabores de enchilada o el producto mismo)
+function agotadoEn(id){const b=String(id).split('@')[0],c=CAT[b];return AGOTADO.has(b)||!!(c&&c.sabores&&c.sabores.some(s=>AGOTADO.has(s)));}
 
 // catálogo plano
 const CAT={};

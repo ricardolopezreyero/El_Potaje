@@ -8,6 +8,9 @@
 //   POST /api/tablero/estado  {id, estado}   → nuevo · preparando · listo · entregado · cancelado
 //   GET/PUT /api/tablero/ajustes             → recetas, inventario, proveedores y colchón (un JSON)
 //   GET/PUT /api/tablero/duenas              → correos con acceso (los del secreto DUENAS no se pueden quitar)
+//   GET/PUT /api/tablero/precios  {precios}  → precios que cobra la app (clave como 'pack.p8': número); vacío = precio base
+//   GET/PUT /api/tablero/agotado  {ids}      → lo que se acabó HOY (sabores o productos); al día siguiente vuelve solo
+// Menú: GET /pedir/catalogo.js sale con self.AJUSTES_POTAJE = {precios, agotado} antepuesto.
 import { verificarPase } from "./verificar.js";
 
 const HOST = "elpotaje.capitaltorreon.com";
@@ -58,6 +61,29 @@ function revisar(p) {
   return { folio: limpio(p.folio, 8).replace(/\D/g, "") || "0", recoge, suc: p.suc, items: JSON.stringify(items), total: Math.round(total * 100) / 100, pagado: p.pagado ? 1 : 0, cubiertos: p.cubiertos ? 1 : 0, recoge_por: limpio(p.recogePor, 40), factura: p.factura ? 1 : 0, origen };
 }
 
+const hoyTorreon = () => new Date(Date.now() - 6 * 36e5).toISOString().slice(0, 10);   // Torreón: UTC−6 todo el año
+const diaTorreon = (ms) => new Date(ms - 6 * 36e5).toISOString().slice(0, 10);
+async function leer(env, k, def) { const r = await env.DB.prepare("SELECT v FROM ajustes WHERE k = ?").bind(k).first(); try { return r ? JSON.parse(r.v) : def; } catch { return def; } }
+async function escribir(env, k, v) { await env.DB.prepare("INSERT INTO ajustes (k, v, t) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, t = excluded.t").bind(k, JSON.stringify(v), Date.now()).run(); }
+const SABORES = ["rojas", "verdes", "ento", "res"];
+// ¿el producto lleva algo agotado? enchiladas por sabor (rojas_plato, p16_rojas_res…) o el producto mismo (torta, l_arroz…)
+function llevaAgotado(id, ag) {
+  const b = id.split("@")[0];
+  if (ag.has(b)) return true;
+  const m = b.match(/^(rojas|verdes|ento|res)_(plato|seis)$/) || b.match(/^(?:p8|p16|casa|m2|m4)_(.+)$/);
+  if (!m) return false;
+  return (m[2] ? [m[1]] : m[1].split("_")).some((s) => SABORES.includes(s) && ag.has(s));
+}
+
+// el menú con los ajustes del tablero
+export async function catalogo(req, env) {
+  const a = await env.ASSETS.fetch(new Request(new URL("/pedir/catalogo.js", req.url)));
+  let aj = { precios: {}, agotado: { fecha: "", ids: [] } };
+  if (env.DB) { try { aj = { precios: await leer(env, "precios", {}), agotado: await leer(env, "agotado", { fecha: "", ids: [] }) }; } catch {} }
+  const js = "self.AJUSTES_POTAJE=" + JSON.stringify(aj).replace(/</g, "\\u003c") + ";\n" + (await a.text());
+  return new Response(js, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" } });
+}
+
 const fila = (r) => ({ ...r, items: JSON.parse(r.items || "{}"), origen: r.origen ? JSON.parse(r.origen) : null });
 
 export async function pedidos(req, env, u) {
@@ -68,6 +94,8 @@ export async function pedidos(req, env, u) {
     const d = await req.json().catch(() => ({}));
     const q = await quien(d.pase, env, u); if (!q || !q.sub) return json({ error: "sin sesión" }, 401);
     const x = revisar(d.pedido); if (!x) return json({ error: "pedido" }, 400);
+    const ag = await leer(env, "agotado", { fecha: "", ids: [] });
+    if (ag.fecha === diaTorreon(x.recoge)) { const s_ = new Set(ag.ids), malos = Object.keys(JSON.parse(x.items)).filter((k) => llevaAgotado(k, s_)); if (malos.length) return json({ error: "agotado", ids: malos }, 409); }
     const hoy = await env.DB.prepare("SELECT COUNT(*) n FROM pedidos WHERE sub = ? AND creado > ?").bind(q.sub, Date.now() - 864e5).first();
     if (hoy && hoy.n >= 30) return json({ error: "demasiados" }, 429);
     const id = crypto.randomUUID(), ahora = Date.now();
@@ -121,6 +149,23 @@ export async function pedidos(req, env, u) {
       const lista = [...new Set((Array.isArray(d.duenas) ? d.duenas : []).map((s) => String(s).trim().toLowerCase()).filter(correoOk))].filter((e) => !a.d.fijas.includes(e)).slice(0, 30);
       await env.DB.prepare("INSERT INTO ajustes (k, v, t) VALUES ('duenas', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, t = excluded.t").bind(JSON.stringify(lista), Date.now()).run();
       return json({ fijas: a.d.fijas, extra: lista });
+    }
+  }
+  if (p === "/api/tablero/precios") {
+    if (m === "GET") return json({ precios: await leer(env, "precios", {}) });
+    if (m === "PUT") {
+      const d = await req.json().catch(() => ({})), out = {};
+      for (const [k, v] of Object.entries(d.precios || {}).slice(0, 120)) { const n = Math.round(Number(v) * 100) / 100; if (/^(form|pack|litro|extra|comp|res|combo)\.[a-z0-9_]{1,30}$/.test(k) && n > 0 && n <= 5000) out[k] = n; }
+      await escribir(env, "precios", out); return json({ precios: out });
+    }
+  }
+
+  if (p === "/api/tablero/agotado") {
+    if (m === "GET") { const a_ = await leer(env, "agotado", { fecha: "", ids: [] }); return json({ hoy: hoyTorreon(), ids: a_.fecha === hoyTorreon() ? a_.ids : [] }); }
+    if (m === "PUT") {
+      const d = await req.json().catch(() => ({}));
+      const ids = [...new Set((Array.isArray(d.ids) ? d.ids : []).map(String).filter((s) => /^[a-z0-9_]{1,30}$/.test(s)))].slice(0, 40);
+      await escribir(env, "agotado", { fecha: hoyTorreon(), ids }); return json({ hoy: hoyTorreon(), ids });
     }
   }
   return json({ error: "no existe" }, 404);

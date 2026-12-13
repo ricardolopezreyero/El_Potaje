@@ -3,9 +3,10 @@
 // GET  /correo/bienvenida       → vista previa del correo (con «Ana» de ejemplo, sin datos de nadie).
 // POST /api/bienvenida/prueba   → manda una prueba a quien diga; solo con el secreto PRUEBA en la cabecera x-prueba.
 // /api/pedidos* y /api/tablero/* → src/pedidos.js (los pedidos de la app y el tablero de las dueñas).
+// GET /pedir/catalogo.js → el menú con los precios del tablero y lo agotado del día antepuestos (src/pedidos.js).
 import { verificarPase } from "./verificar.js";
 import { bienvenida } from "./correo.js";
-import { pedidos } from "./pedidos.js";
+import { pedidos, catalogo } from "./pedidos.js";
 
 const HOST = "elpotaje.capitaltorreon.com";
 const REMITENTE = "El Potaje <elpotaje@capitaltorreon.com>";
@@ -25,6 +26,7 @@ async function mandar(env, para, nombre, { prueba = false, llave, foto = "" } = 
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname === "/pedir/catalogo.js") return catalogo(req, env);
     if (u.pathname.startsWith("/api/pedidos") || u.pathname.startsWith("/api/tablero/")) { const r = await pedidos(req, env, u); if (r) return r; }
 
     // sin llave de Resend todavía: la app sigue igual y el correo espera (no se marca como enviado)

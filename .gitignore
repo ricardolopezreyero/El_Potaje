@@ -2,3 +2,5 @@
 node_modules/
 .DS_Store
 .dev.vars
+herramientas/ubicaciones/osm/
+herramientas/ubicaciones/venv/

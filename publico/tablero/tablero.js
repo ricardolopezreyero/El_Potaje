@@ -16,7 +16,7 @@ const abierto = (t) => { const d = new Date(t); return HORARIO.dias.includes(d.g
 const ESTADO = { nuevo: 'POR PREPARAR', preparando: 'PREPARANDO', listo: 'LISTO', entregado: 'ENTREGADO' };
 const SIG = { nuevo: ['preparando', 'Empezar'], preparando: ['listo', 'Listo'], listo: ['entregado', 'Entregado'] };
 
-const T = { pase: '', yo: null, ped: [], ej: [], aj: null, vista: 'pedidos', pDia: 0, dDia: 0, colchon: +(localStorage.ep_colchon || 10), hor: +(localStorage.ep_hor || 7), suc: localStorage.ep_suc || '', sonido: localStorage.ep_sonido === '1', vistos: null, usarEj: null };
+const T = { pase: '', yo: null, ped: [], ej: [], aj: null, vista: 'hoy', pDia: 0, dDia: 0, colchon: +(localStorage.ep_colchon || 10), hor: +(localStorage.ep_hor || 7), suc: localStorage.ep_suc || '', sonido: localStorage.ep_sonido === '1', vistos: null, usarEj: null };
 const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add('si'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('si'), 3200); };
 const api = async (ruta, op = {}) => { const r = await fetch(ruta, { ...op, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + T.pase, ...(op.headers || {}) } }); const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.error || r.status), { s: r.status, d }); return d; };
 
@@ -33,20 +33,21 @@ async function arrancar() {
   if (!T.yo.duena) return pantallaEntrar(`<b>${esc(T.yo.email)}</b> todavía no tiene acceso al tablero. Pide a una de las dueñas que te agregue en «Equipo», o entra con otra cuenta.`, true);
   $('vEntrar').hidden = true; $('vApp').hidden = false;
   $('yo').innerHTML = T.yo.foto ? `<img src="${esc(T.yo.foto.replace(/=s\d+(-[a-z0-9]+)*$/i, '=s192-c'))}" alt="" referrerpolicy="no-referrer">` : esc((T.yo.nombre || T.yo.email || '?').replace(/^(ing|lic|dr|dra)\.?\s+/i, '')[0].toUpperCase());
-  $('yo').title = T.yo.email;
+  $('yo').title = T.yo.email; $('yoNom').textContent = T.yo.nombre || 'Dueña'; $('yoMail').textContent = T.yo.email;
+  $('bSalir').onclick = () => { if (window.LoginCT && LoginCT.salir) LoginCT.salir(); location.reload(); };
   $('fSuc').innerHTML = '<option value="">Todas las sucursales</option>' + SUC.filter((s) => !s.off).map((s) => `<option value="${s.id}">${esc(s.nombre)}</option>`).join('');
   $('fSuc').value = T.suc;
   await Promise.all([cargarAjustes(), cargarPedidos(true)]);
   T.ej = historiaEjemplo(d0());
-  pintar();
-  setInterval(() => cargarPedidos(false).then(() => { if (T.vista === 'pedidos') pintarPedidos(); }), 15000);
+  const bh = location.hash && document.querySelector(`#nav [data-v="${location.hash.slice(1)}"]`); if (bh) bh.click(); else pintar();
+  setInterval(() => cargarPedidos(false).then(() => { if (T.vista === 'pedidos') pintarPedidos(); else if (T.vista === 'hoy') pintarHoy(); }), 15000);
 }
 addEventListener('load', () => setTimeout(arrancar, 50));
 
 // ═══ Datos ═══
 async function cargarPedidos(todo) {
   const desde = todo ? d0(-56) : d0(-1), hasta = d0(17);
-  let d; try { d = await api(`/api/tablero/pedidos?desde=${desde}&hasta=${hasta}`); } catch (e) { $('pAct').textContent = 'Sin conexión: reintentando…'; return; }
+  let d; try { d = await api(`/api/tablero/pedidos?desde=${desde}&hasta=${hasta}`); } catch (e) { $('pAct').textContent = 'Sin conexión: reintentando…'; $('sEstado').textContent = 'Sin conexión: reintentando…'; $('sEstado').parentNode.classList.add('mal'); return; }
   const nuevos = d.pedidos;
   if (todo) T.ped = nuevos; else T.ped = T.ped.filter((p) => p.recoge < desde).concat(nuevos);
   // aviso de pedido nuevo
@@ -54,6 +55,7 @@ async function cargarPedidos(todo) {
   if (T.vistos) { const llegaron = nuevos.filter((p) => !T.vistos.has(p.id)); if (llegaron.length) { llegaron.forEach((p) => p._nuevo = 1); if (T.sonido) campana(); toast(llegaron.length === 1 ? `Pedido nuevo #${llegaron[0].folio} · ${hm(llegaron[0].recoge)}` : `${llegaron.length} pedidos nuevos`); } }
   T.vistos = ids;
   $('pAct').textContent = 'Actualizado ' + hm(Date.now()) + ' · se actualiza solo cada 15 segundos';
+  $('sEstado').textContent = 'En vivo · ' + hm(Date.now()); $('sEstado').parentNode.classList.remove('mal');
 }
 async function cargarAjustes() {
   let d = {}; try { d = await api('/api/tablero/ajustes'); } catch (e) {}
@@ -72,20 +74,20 @@ const historia = () => { const r = reales().filter((p) => p.recoge < d0()); retu
 
 function avisoEjemplo() {
   const n = diasReales(), on = usarEjemplo();
-  $('avEj').hidden = T.vista === 'pedidos' || T.vista === 'equipo' || T.vista === 'recetas';
+  $('avEj').hidden = !['producir', 'compras', 'historial'].includes(T.vista);
   $('avEjTx').innerHTML = on ? `<b>Con historia de ejemplo.</b> Hay ${n} día${n === 1 ? '' : 's'} de pedidos reales; hasta tener 14, «esperado», compras e historial usan 8 semanas de ejemplo con el volumen y el ticket del plan (hasta 148 pedidos al día, ≈ $230 por pedido). Los pedidos ya hechos sí son reales.` : `<b>Con tu historia real</b> (${n} días de pedidos).`;
   $('cEj').checked = on;
 }
 $('cEj').onchange = (e) => { T.usarEj = e.target.checked; pintar(); };
 
 // ═══ Navegación ═══
-$('nav').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; T.vista = b.dataset.v; document.querySelectorAll('#nav button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('[data-vista]').forEach((s) => s.hidden = s.dataset.vista !== T.vista); history.replaceState(null, '', '#' + T.vista); pintar(); scrollTo(0, 0); };
+$('nav').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; T.vista = b.dataset.v; document.querySelectorAll('#nav button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('[data-vista]').forEach((s) => s.hidden = s.dataset.vista !== T.vista); $('tTit').textContent = b.querySelector('b').textContent; $('vApp').classList.remove('menu'); history.replaceState(null, '', '#' + T.vista); pintar(); scrollTo(0, 0); };
+$('bMenu').onclick = () => $('vApp').classList.add('menu'); $('velo').onclick = () => $('vApp').classList.remove('menu');
 $('fSuc').onchange = (e) => { T.suc = e.target.value; localStorage.ep_suc = T.suc; pintar(); };
 function pintar() {
   avisoEjemplo();
-  ({ pedidos: pintarPedidos, producir: pintarProducir, compras: pintarCompras, historial: pintarHistorial, recetas: pintarRecetas, equipo: pintarEquipo })[T.vista]();
+  ({ hoy: pintarHoy, pedidos: pintarPedidos, producir: pintarProducir, compras: pintarCompras, precios: pintarPrecios, menu: pintarAgotado, clientes: pintarClientes, corte: pintarCorte, historial: pintarHistorial, recetas: pintarRecetas, ubicaciones: pintarUbicaciones, equipo: pintarEquipo })[T.vista]();
 }
-(() => { const h = location.hash.slice(1); if (h) setTimeout(() => { const b = document.querySelector(`#nav [data-v="${h}"]`); if (b) b.click(); }, 400); })();
 
 // ═══ PEDIDOS ═══
 function lineas(items) {
@@ -235,7 +237,7 @@ document.querySelector('[data-vista="recetas"]').addEventListener('change', (e) 
   else if (t.dataset.pr) A.ins[t.dataset.pr] = { ...A.ins[t.dataset.pr], p: v }; else if (t.dataset.pv !== undefined) A.prov[t.dataset.pv] = t.value.trim().slice(0, 60); else return;
   guardarAjustes();
 });
-$('bRestaurar').onclick = () => { if (!confirm('¿Volver a la receta y los precios base? Se conservan el inventario y los proveedores.')) return; const b = JSON.parse(JSON.stringify(BASE)); T.aj = { ...b, prov: T.aj.prov, tengo: T.aj.tengo }; guardarAjustes(); pintarRecetas(); };
+$('bRestaurar').onclick = () => { if (!confirm('¿Volver a la receta y los precios base? Se conservan el inventario y los proveedores.')) return; const b = JSON.parse(JSON.stringify(BASE)); T.aj = { ...b, prov: T.aj.prov, tengo: T.aj.tengo, lista: T.aj.lista }; guardarAjustes(); pintarRecetas(); };
 
 // ═══ EQUIPO ═══
 async function pintarEquipo() {

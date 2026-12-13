@@ -19,10 +19,18 @@ Seis anuncios verticales, cada uno con una razón para pedir: la familia, sin ba
 
 Se entra con Google. Solo pasan los correos que están en el secreto `DUENAS` del Worker o que se agregaron en la pestaña «Equipo». Los pedidos de la app llegan al servidor (`POST /api/pedidos`, D1 `elpotaje`) y aparecen al momento.
 
+Todo el menú está en una **barra a la izquierda** (en el celular se abre con ☰), en cuatro grupos: Operación, Venta, Planear y Cuenta.
+
+- **Hoy:** lo del día (pedidos, por preparar, quién ya llegó, venta) y la lista «Para ponerse a vender». Lo que el tablero puede revisar se marca solo.
 - **Pedidos:** las columnas de cada día (por preparar, preparando, listo, entregado). Muestra la bahía cuando el cliente toca «Llegué» y puede sonar con cada pedido nuevo.
+- **Precios:** lo que cobra la app, editable. Al lado de cada precio: costo estimado, costo entre precio sin IVA y lo que queda. Al guardar, la app lo cobra desde el siguiente pedido. No hay precios dinámicos: los paquetes van por volumen.
+- **Disponible hoy:** se apaga lo que se acabó (un sabor o un producto). La app avisa «Hoy se acabó» y el servidor no acepta pedidos para hoy con eso. Al día siguiente vuelve solo.
+- **Clientes:** quién pide, cuántas veces, cuánto gasta y qué le gusta. Se descarga en CSV.
+- **Corte del día:** venta, cobrado en la app y por cobrar al recoger, por producto y por sucursal. Se imprime.
+- **Ubicaciones:** mapa de Torreón con el tráfico de regreso a casa y los 50,000 puntos calificados. Detalle en [docs/operacion/03-ubicaciones.md](docs/operacion/03-ubicaciones.md).
 - **Cuánto producir:** lo ya pedido más lo esperado (el promedio de los últimos 4 días iguales) más un colchón. Sale por sabor, kilos de relleno y litros de salsa y guarniciones, dividido en comida y cena.
 - **Compras:** de la producción salen los insumos, con merma. Se resta lo que ya se tiene y la lista queda por proveedor, lista para WhatsApp.
-- **Historial, Recetas y precios, Equipo.** Las recetas y los precios son una base estimada que se edita y se guarda en D1.
+- **Historial, Recetas e insumos, Equipo.** Las recetas y los precios de los insumos son una base estimada que se edita y se guarda en D1.
 - Hasta tener 14 días de pedidos reales usa una historia de ejemplo calibrada al plan (hasta 148 pedidos al día, ≈ $230 por pedido). Lo avisa arriba.
 - Código: `src/pedidos.js` (API), `migraciones/`, `publico/tablero/`. El menú vive en un solo lugar, `publico/pedir/catalogo.js`, que comparten la app y el tablero. Detalle en [docs/operacion/02-tablero-de-las-duenas.md](docs/operacion/02-tablero-de-las-duenas.md).
 
