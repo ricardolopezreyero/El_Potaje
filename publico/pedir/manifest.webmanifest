@@ -1,0 +1,17 @@
+{
+  "name": "El Potaje · Pide y pasa",
+  "short_name": "El Potaje",
+  "description": "Pide tus enchiladas en tres toques y pasa por ellas a la hora que quieras.",
+  "lang": "es-MX",
+  "start_url": "/pedir/",
+  "scope": "/pedir/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f6fb",
+  "theme_color": "#2B2E83",
+  "icons": [
+    { "src": "/pedir/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pedir/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/pedir/icono-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

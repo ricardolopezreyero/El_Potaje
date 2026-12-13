@@ -4,6 +4,12 @@
 
 El proyecto completo en una sola página: modelo 3D, planos (A-00 a A-05 y la carta), especificaciones, la decisión con la calculadora y la propuesta de **menú simple** (https://elpotaje.capitaltorreon.com/#menu).
 
+## App de pedidos · https://elpotaje.capitaltorreon.com/pedir/
+
+App de navegador instalable (iPhone: Compartir → Agregar a inicio; Android: botón Instalar). Entras una vez con nombre y celular; luego pides en tres toques: **Agregar → Ver pedido → Pagar y pedir**. La barra elige a qué hora pasas (11:00 a 8:00 pm, desde 15 min después de pedir). Plato + agua se vuelve Combo Naranja y + torta, Combo Morado, solos. Con la palomita de la tarjeta el botón dice «Pagar y pedir»; sin ella, «Pedir y pasar por él». «Lo de siempre» repite el último pedido.
+
+**Demostración:** el código del celular, la tarjeta guardada (Visa •••• 4242) y el envío a la cocina son simulados; no se cobra nada. Todo vive en `publico/pedir/` (horario, precios y sucursales arriba del script). Al cambiarla, subir `VERSION` en `sw.js`.
+
 ## Menú simple (dic-2026)
 
 Tres enchiladas fijas, dos formatos, dos guarniciones, dos aguas y una torta de elote: 13 cosas en el menú (hoy 21) y 13 preparaciones en el CEDIS (hoy 41). Proceso: borrador de Claude → auditoría de GPT-6.3 Astra → plan final.
