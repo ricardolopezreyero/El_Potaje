@@ -1056,7 +1056,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
     <div class="ms-kpi"><div class="v" id="msK3">84</div><div class="l">órdenes al día para<br>no perder dinero</div></div>
     <div class="ms-kpi"><div class="v" id="msK4">30 s</div><div class="l">en ventanilla<br>(hoy ~55 s)</div></div>
   </div>
-  <a class="ms-app" href="#ms-duo" onclick="document.getElementById('ms-duo').scrollIntoView({behavior:'smooth'});return false;"><span>🆕</span><span><b>Segunda vuelta: Dúo</b>Casa + Mesa de 2 y de 4, de 1 a 9 pm en la avenida de regreso a casa. Meta a probar: ~$110 mil al mes.</span><em>Ver 09 →</em></a>
+  <a class="ms-app" href="#ms-casa" onclick="document.getElementById('ms-casa').scrollIntoView({behavior:'smooth'});return false;"><span>🏠</span><span><b>Nuevo: Para la casa, volumen primero</b>Paquetes de 8 y 16 enchiladas y litros de frijoles, arroz y salsa, arriba de los combos. Además, la segunda vuelta (Dúo, sección 09).</span><em>Ver 10 →</em></a>
   <div class="ms-nota">Son estimaciones de una sucursal nueva, no ventas reales: se confirman con un piloto de cuatro semanas (ver 08). Utilidad de operación antes de crédito, depreciación e ISR.</div>
 
   <div class="ms-sec">
@@ -1181,8 +1181,45 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
     </div>
   </div>
 
+  <div class="ms-sec" id="ms-casa">
+    <div class="ms-sh">10 — PARA LA CASA · VOLUMEN PRIMERO</div>
+    <div class="ms-st">Paquetes de 8 y 16 enchiladas y litros: lo primero que se ve</div>
+    <p class="ms-sp">Hay dos públicos y los dos están bien: el que <b>come hoy</b> (Plato, Naranja, Morado, Mesas) y el que <b>compra para la casa</b>. El segundo deja más por auto y no pide nada personalizado: charolas de un sabor armadas en tanda, frijoles, arroz y salsa por litro. Por eso en la app y en el letrero va primero. <b>El CEDIS no cocina nada nuevo:</b> son las mismas 13 preparaciones en envases más grandes.</p>
+    <div class="ms-kpis">
+      <div class="ms-kpi"><div class="v y">$370</div><div class="l">ticket de un pedido de volumen<br>(promedio Dúo: $231)</div></div>
+      <div class="ms-kpi"><div class="v g">1.8×</div><div class="l">lo que deja un pedido de volumen<br>contra uno promedio ($163 vs $92)</div></div>
+      <div class="ms-kpi"><div class="v">0</div><div class="l">preparaciones nuevas<br>en el CEDIS</div></div>
+      <div class="ms-kpi"><div class="v">$26</div><div class="l">la pieza en Paquete de 8<br>(en Plato sale a $40)</div></div>
+    </div>
+    <div class="ms-tblw"><table class="ms-tbl">
+      <tr><th>Producto</th><th>Ventanilla y app</th><th>Por pieza o litro</th><th>Deja por pedido</th><th>Apps de reparto</th></tr>
+      <tr class="ms-rec"><td><b>Paquete de 8</b><small>Un sabor, una charola</small></td><td>$209</td><td>$26 la pieza</td><td>$95</td><td>$255</td></tr>
+      <tr class="ms-rec"><td><b>Paquete de 16</b><small>Dos charolas de 8, uno o dos sabores</small></td><td>$399</td><td>$25 la pieza</td><td>$182</td><td>$489</td></tr>
+      <tr class="ms-rec"><td><b>Para la casa</b><small>16 enchiladas + 1 L de arroz + 1 L de frijoles</small></td><td>$529</td><td>$18 menos que suelto</td><td>$232</td><td>$649</td></tr>
+      <tr><td><b>Frijoles refritos, 1 L</b><small>450 ml: $45</small></td><td>$79</td><td>—</td><td>$34 agregado</td><td>$95</td></tr>
+      <tr><td><b>Arroz rojo, 1 L</b><small>450 ml: $39</small></td><td>$69</td><td>—</td><td>$30 agregado</td><td>$85</td></tr>
+      <tr><td><b>Salsa roja, verde o de jitomate, 1 L</b><small>Las mismas tres salsas de las enchiladas</small></td><td>$79</td><td>—</td><td>$39 agregado</td><td>$95</td></tr>
+    </table></div>
+    <div class="ms-st" style="margin-top:26px">¿Cuánto sube la utilidad?</div>
+    <div class="ms-tblw"><table class="ms-tbl">
+      <tr><th>Escenario (sobre Dúo)</th><th>Pedidos/día</th><th>Ticket</th><th>Venta/mes</th><th>Utilidad/mes</th></tr>
+      <tr><td><b>Dúo, sin volumen</b><small>Control</small></td><td>148</td><td>$231</td><td>$887,272</td><td style="color:#86EFAC">$109,749</td></tr>
+      <tr><td><b>35 % de volumen que sólo sustituye Mesas y Órdenes de 6</b><small>Conservador: los mismos clientes de siempre cambian de producto</small></td><td>148</td><td>$280</td><td>$1,076,376</td><td style="color:#86EFAC">~$136,000</td></tr>
+      <tr><td><b>35 % de volumen, con 8 % menos visitas</b><small>Compran para dos días y vienen menos</small></td><td>136</td><td>$280</td><td>$989,889</td><td style="color:#86EFAC">$167,334</td></tr>
+      <tr class="ms-rec"><td><b>35 % de volumen, de casas nuevas o de quien compraba un Plato</b><small>Lo que hay que comprobar</small></td><td>148</td><td>$280</td><td>$1,076,376</td><td style="color:#86EFAC">$203,311</td></tr>
+    </table></div>
+    <ul class="ms-list">
+      <li><b>Lo que no hay que creer:</b> por pieza se gana un poco menos ($11.90 en el Paquete de 8 contra $13.90 en la Orden de 6). La ganancia sale de que cada auto se lleve más. Si quienes compran paquetes son los mismos que ya compraban la Mesa de 4, la mejora es chica.</li>
+      <li><b>Charolas armadas en tanda:</b> deben mantenerse arriba de 60 °C (NOM-251). Hay que fijar cuánto pueden esperar antes de tirarse y no armar de más.</li>
+      <li><b>Envases de 1 L y charola de 8:</b> cotizarlos y probar que no se derramen en moto. En las apps de reparto (30 % de comisión) el volumen cuesta más; se empuja en ventanilla y en la app propia.</li>
+      <li><b>Piloto:</b> dos semanas con «Para la casa» arriba y dos sin ella; medir ticket por auto, pedidos por hora y de dónde viene cada pedido de volumen.</li>
+    </ul>
+    <div class="ms-nota">Números de Claude con los costos de la auditoría 2 de Astra: $8 de comida por pieza; litro de salsa $20, envase de 1 L $7 y charola de 8 $7, estimados. Astra todavía no los audita.</div>
+  </div>
+
   <div class="ms-foot">
     Proceso: borrador de Claude → auditoría de GPT-6.3 Astra → plan final. Documentos completos:
+    <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/08-volumen-para-la-casa.md" target="_blank" rel="noopener">para la casa (volumen)</a> ·
     <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/07-plan-final-2.md" target="_blank" rel="noopener">plan final 2 (Dúo)</a> ·
     <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/06-auditoria-astra-2.md" target="_blank" rel="noopener">auditoría 2</a> ·
     <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/04-plan-final.md" target="_blank" rel="noopener">plan final</a> ·

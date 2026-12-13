@@ -8,7 +8,8 @@ El proyecto completo en una sola página: modelo 3D, planos (A-00 a A-05 y la ca
 
 App de navegador instalable (iPhone: Compartir → Agregar a inicio; Android: botón Instalar; la invitación sale al terminar el primer pedido). El menú se ve sin registrarse; nombre y celular se piden dentro de la hoja al confirmar la primera vez. **Agregar → Ver pedido → Pagar y pedir**.
 
-- **Mesas arriba:** Mesa de 2 ($285, $142.50 por persona) y Mesa de 4 ($525), con el sabor en la misma tarjeta. Dos Platos del mismo sabor + dos aguas cobran solos el precio de Mesa de 2; Plato + agua es Naranja y + torta, Morado. La sugerencia dice la diferencia real del carrito.
+- **Para la casa primero:** Paquete de 8 ($209, $26 la pieza), Paquete de 16 ($399), «Para la casa» (16 enchiladas + 1 L de arroz + 1 L de frijoles, $529) y litros de frijoles, arroz y salsa. Dos accesos arriba: 🏠 Para la casa / 🍽 Para comer ya. Una Orden de 6 sugiere cambiar a Paquete de 8 por la diferencia real. Modelo en [08-volumen-para-la-casa.md](docs/menu/08-volumen-para-la-casa.md).
+- **Mesas después:** Mesa de 2 ($285, $142.50 por persona) y Mesa de 4 ($525), con el sabor en la misma tarjeta. Dos Platos del mismo sabor + dos aguas cobran solos el precio de Mesa de 2; Plato + agua es Naranja y + torta, Morado. La sugerencia dice la diferencia real del carrito.
 - **Complementos de un toque:** salsa del sabor, crema y queso extra ($12–$18). Cubiertos apagados («vas a casa»).
 - **Volver a pedir:** etiquetas de los últimos tres pedidos de esa sucursal; un toque llena el pedido, a la hora de siempre, y el botón dice «Volver a pedir». Si ya había algo en el carrito, sale «Deshacer».
 - **Hora:** de 1:00 a 9:00 pm, lunes a sábado; 15 min mínimo (25 con Mesa de 4). Atajos «Lo antes posible» y «Mi hora». Domingo o de noche ofrece el siguiente día abierto.

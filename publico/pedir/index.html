@@ -224,6 +224,13 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .aviso{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,160%);z-index:40;background:#1d1f4f;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:14px;font-size:.82rem;width:min(92vw,420px);transition:transform .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.25);}
 .aviso.si{transform:translate(-50%,0);}
 .aviso button{margin-left:auto;color:#ffb35c;font-weight:800;font-size:.82rem;}
+/* para la casa */
+.ir{display:flex;gap:8px;margin:6px 0 0;}
+.ir button{flex:1;border-radius:14px;height:46px;font-weight:800;font-size:.86rem;border:1.5px solid var(--li);background:#fff;color:var(--az);}
+.ir button.on{background:var(--na);border-color:var(--na);color:#fff;}
+.tit{scroll-margin-top:72px;}
+.card.vol{border-color:#f5c48d;}
+.card.vol .pp{color:#b85c00;}
 [hidden]{display:none!important;}
 </style>
 </head>
@@ -265,7 +272,12 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
     <div class="hola" id="hola"></div>
     <div class="sub" id="horario"></div>
     <div id="recBox" hidden><div class="recs-t">VOLVER A PEDIR</div><div class="recs" id="recs"></div></div>
-    <div class="tit">PARA LA FAMILIA · MESAS</div>
+    <div class="ir"><button data-ir="sCasa" class="on">🏠 Para la casa</button><button data-ir="sYa">🍽 Para comer ya</button></div>
+    <div class="tit" id="sCasa">PARA LA CASA · POR VOLUMEN</div>
+    <div id="lCasa"></div>
+    <div class="tit">POR LITRO</div>
+    <div class="card mini" id="lLitro"></div>
+    <div class="tit" id="sYa">PARA COMER YA · MESAS</div>
     <div id="lMesa"></div>
     <div class="tit">ENCHILADAS · CON CREMA, QUESO Y CEBOLLA</div>
     <div id="lEnch"></div>
@@ -356,9 +368,20 @@ const ENCH=[
   {id:'verdes',nombre:'Verdes de pollo',c:'Verdes',color:'#2E8B57'},
   {id:'ento',nombre:'Entomatadas de queso',c:'Entomatadas',color:'#E67E22'}];
 // Mesas (auditoría 2): mismo precio en ventanilla y app; sin descuento real, con menos bolsas
-const MESA={
-  m2:{nombre:'Mesa de 2',desc:'2 Platos del mismo sabor (3 enchiladas + arroz + frijoles) y 2 aguas: jamaica y limón',precio:285,personas:2},
-  m4:{nombre:'Mesa de 4',desc:'2 órdenes de 6, arroz y frijoles de 450 ml y 4 aguas',precio:525,personas:4}};
+// «Para la casa» (volumen, va primero) y Mesas («para comer ya»): todos son paquetes sin personalizar
+const PACK={
+  p8:{nombre:'Paquete de 8',pl:'Paquetes de 8',insignia:'8',desc:'8 enchiladas de un sabor en una charola, con crema, queso y cebolla',precio:209,piezas:8,charolas:1,sec:'lCasa'},
+  p16:{nombre:'Paquete de 16',pl:'Paquetes de 16',insignia:'16',desc:'2 charolas de 8: del mismo sabor o de dos',precio:399,piezas:16,charolas:2,charola:'CHAROLA DE 8',sec:'lCasa'},
+  casa:{nombre:'Para la casa',pl:'Para la casa',insignia:'🏠',desc:'16 enchiladas (2 charolas de 8) + 1 litro de arroz + 1 litro de frijoles',precio:529,piezas:16,charolas:2,charola:'CHAROLA DE 8',sec:'lCasa',etiqueta:'Comida para 5 · $18 menos que por separado'},
+  m2:{nombre:'Mesa de 2',pl:'Mesas de 2',insignia:'2',charolas:1,sec:'lMesa',desc:'2 Platos del mismo sabor (3 enchiladas + arroz + frijoles) y 2 aguas: jamaica y limón',precio:285,personas:2},
+  m4:{nombre:'Mesa de 4',pl:'Mesas de 4',insignia:'4',charolas:2,charola:'ORDEN DE 6',sec:'lMesa',desc:'2 órdenes de 6, arroz y frijoles de 450 ml y 4 aguas',precio:525,personas:4}};
+const MESA=PACK;
+const LITRO=[
+  {id:'l_frijoles',nombre:'Frijoles refritos',corto:'Frijoles 1 L',pl:'Litros de frijoles',precio:79},
+  {id:'l_arroz',nombre:'Arroz rojo',corto:'Arroz 1 L',pl:'Litros de arroz',precio:69},
+  {id:'l_salsa_rojas',nombre:'Salsa roja',corto:'Salsa roja 1 L',pl:'Litros de salsa roja',precio:79},
+  {id:'l_salsa_verdes',nombre:'Salsa verde',corto:'Salsa verde 1 L',pl:'Litros de salsa verde',precio:79},
+  {id:'l_salsa_ento',nombre:'Salsa de jitomate',corto:'Salsa de jitomate 1 L',pl:'Litros de salsa de jitomate',precio:79}];
 const FORM={plato:{nombre:'Plato',desc:'3 enchiladas + arroz + frijoles',precio:119},seis:{nombre:'Orden de 6',desc:'6 del mismo sabor, sin guarnición',precio:169}};
 const EXTRA=[
   {id:'jamaica',nombre:'Agua de jamaica',pl:'Aguas de jamaica',desc:'500 ml',precio:32,agua:1},
@@ -382,8 +405,10 @@ const COMBO={naranja:{nombre:'Combo Naranja',precio:145},morado:{nombre:'Combo M
 // catálogo plano
 const CAT={};
 ENCH.forEach((e,i)=>{for(const f in FORM)CAT[e.id+'_'+f]={nombre:FORM[f].nombre+' · '+e.nombre,corto:(f==='plato'?'Plato ':'Orden de 6 ')+e.nombre,pl:(f==='plato'?'Platos ':'Órdenes de 6 ')+e.nombre,precio:FORM[f].precio,plato:f==='plato'?1:0,color:e.color,n:i+1,sabores:[e.id]};});
-ENCH.forEach(e=>CAT['m2_'+e.id]={nombre:'Mesa de 2 · '+e.nombre,corto:'Mesa de 2 · '+e.nombre,pl:'Mesas de 2 · '+e.nombre,precio:MESA.m2.precio,mesa:1,sabores:[e.id]});
-ENCH.forEach((a,i)=>ENCH.slice(i).forEach(b=>{const t=a.id===b.id?a.nombre:a.c+' y '+b.c;CAT['m4_'+a.id+'_'+b.id]={nombre:'Mesa de 4 · '+t,corto:'Mesa de 4 · '+t,pl:'Mesas de 4 · '+t,precio:MESA.m4.precio,mesa:1,sabores:[...new Set([a.id,b.id])]};}));
+for(const k in PACK){const m=PACK[k],alta=(id,t,sab)=>CAT[id]={nombre:m.nombre+' · '+t,corto:m.nombre+' · '+t,pl:m.pl+' · '+t,precio:m.precio,mesa:1,vol:m.sec==='lCasa'?1:0,sabores:sab};
+  if(m.charolas===1)ENCH.forEach(e=>alta(k+'_'+e.id,e.nombre,[e.id]));
+  else ENCH.forEach((a,i)=>ENCH.slice(i).forEach(b=>alta(k+'_'+a.id+'_'+b.id,a.id===b.id?a.nombre:a.c+' y '+b.c,[...new Set([a.id,b.id])])));}
+LITRO.forEach(x=>CAT[x.id]={nombre:x.nombre+' · 1 litro',corto:x.corto,pl:x.pl,precio:x.precio,litro:1});
 EXTRA.forEach(x=>CAT[x.id]={nombre:x.nombre,corto:x.nombre,pl:x.pl||x.nombre,precio:x.precio,agua:x.agua||0,torta:x.torta||0});
 COMP.forEach(x=>CAT[x.id]={nombre:x.nombre,corto:x.corto,pl:x.pl,precio:x.precio,comp:1});
 
@@ -432,16 +457,17 @@ $('bOtroCel').onclick=()=>{$('paso2').hidden=true;$('paso1').hidden=false;$('inC
 // ═══ Menú ═══
 function stepper(id){const q=S.carrito[id]||0;return `<div class="st ${q?'':'cero'}" data-id="${id}"><button class="menos" aria-label="Quitar uno">−</button><span class="n">${q}</span><button class="mas" aria-label="Agregar">${q?'+':'Agregar'}</button></div>`;}
 const ORD=Object.fromEntries(ENCH.map((e,i)=>[e.id,i]));
-const selM={m2:['rojas'],m4:['rojas','verdes']};
+const selM={p8:['rojas'],p16:['rojas','verdes'],casa:['rojas','verdes'],m2:['rojas'],m4:['rojas','verdes']};
 const mesaId=k=>k+'_'+[...selM[k]].sort((a,b)=>ORD[a]-ORD[b]).join('_');
-function pintarMesas(){
-  $('lMesa').innerHTML=Object.keys(MESA).map(k=>{const m=MESA[k];
-    const sab=selM[k].map((s,i)=>`<div class="sab" data-m="${k}" data-i="${i}">${k==='m4'?`<small>${i?'SEGUNDA':'PRIMERA'} ORDEN DE 6</small>`:''}${ENCH.map(e=>`<button class="${e.id===s?'on':''}" data-s="${e.id}" style="--c:${e.color}">${e.c}</button>`).join('')}</div>`).join('');
-    return `<div class="card mesa"><div class="cab"><div class="num" style="background:var(--az)">${m.personas}</div><div><h3>${m.nombre}</h3><span class="pp">${pesos2(m.precio/m.personas)} por persona</span></div></div>${sab}<div class="fila"><div class="q"><span>${m.desc}</span></div><div class="precio">${pesos(m.precio)}</div>${stepper(mesaId(k))}</div><div class="comps" data-k="${k}_" hidden></div></div>`;}).join('');
-}
-$('lMesa').addEventListener('click',e=>{const b=e.target.closest('.sab [data-s]');if(!b)return;const r=b.parentNode;selM[r.dataset.m][+r.dataset.i]=b.dataset.s;vibra();pintarMesas();pintarComps();});
+function pintarPacks(){['lCasa','lMesa'].forEach(sec=>{$(sec).innerHTML=Object.keys(PACK).filter(k=>PACK[k].sec===sec).map(k=>{const m=PACK[k],vol=sec==='lCasa';
+  const sab=selM[k].map((s,i)=>`<div class="sab" data-m="${k}" data-i="${i}">${m.charolas>1?`<small>${i?'SEGUNDA':'PRIMERA'} ${m.charola}</small>`:''}${ENCH.map(e=>`<button class="${e.id===s?'on':''}" data-s="${e.id}" style="--c:${e.color}">${e.c}</button>`).join('')}</div>`).join('');
+  const uni=m.personas?`${pesos2(m.precio/m.personas)} por persona`:(m.etiqueta||`${pesos(m.precio/m.piezas)} la pieza · precio de mayoreo`);
+  return `<div class="card mesa ${vol?'vol':''}"><div class="cab"><div class="num" style="background:var(--${vol?'na':'az'})">${m.insignia}</div><div><h3>${m.nombre}</h3><span class="pp">${uni}</span></div></div>${sab}<div class="fila"><div class="q"><span>${m.desc}</span></div><div class="precio">${pesos(m.precio)}</div>${stepper(mesaId(k))}</div><div class="comps" data-k="${k}_" hidden></div></div>`;}).join('');});
+  $('lLitro').innerHTML=LITRO.map(x=>`<div class="fila"><div class="q"><b>${x.nombre}</b><span>1 litro</span></div><div class="precio">${pesos(x.precio)}</div>${stepper(x.id)}</div>`).join('');}
+document.addEventListener('click',e=>{const b=e.target.closest('.sab [data-s]');if(!b)return;const r=b.parentNode;selM[r.dataset.m][+r.dataset.i]=b.dataset.s;vibra();pintarPacks();pintarComps();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(!b)return;document.querySelectorAll('[data-ir]').forEach(x=>x.classList.toggle('on',x===b));$(b.dataset.ir).scrollIntoView({behavior:'smooth'});});
 function pintarMenu(){
-  pintarMesas();
+  pintarPacks();
   $('lEnch').innerHTML=ENCH.map((e,i)=>`<div class="card"><div class="cab"><div class="num" style="background:${e.color}">${i+1}</div><div><h3>${e.nombre}</h3></div></div>`+
     Object.keys(FORM).map(f=>`<div class="fila"><div class="q"><b>${FORM[f].nombre}</b><span>${FORM[f].desc}</span></div><div class="precio">${pesos(FORM[f].precio)}</div>${stepper(e.id+'_'+f)}</div>`).join('')+`<div class="comps" data-k="${e.id}_" hidden></div></div>`).join('');
   $('lExtra').innerHTML=EXTRA.map(x=>`<div class="fila"><div class="q"><b>${x.nombre}</b><span>${x.desc}</span></div><div class="precio">${pesos(x.precio)}</div>${stepper(x.id)}</div>`).join('');
@@ -454,7 +480,9 @@ function chip(id){const q=S.carrito[id]||0,c=CAT[id];return q?`<span class="cp o
 // sabores que lleva el carrito (de enchiladas y de mesas) → salsas que corresponden
 const saboresEn=f=>{const s=new Set();for(const id in S.carrito){const c=CAT[id];if(c&&c.sabores&&S.carrito[id]&&f(id))c.sabores.forEach(x=>s.add(x));}return ENCH.map(e=>e.id).filter(x=>s.has(x));};
 const compsDe=sab=>[...sab.map(s=>'salsa_'+s),'crema','queso'];
-function pintarComps(){document.querySelectorAll('.comps[data-k]').forEach(el=>{const sab=saboresEn(id=>id.startsWith(el.dataset.k));el.hidden=!sab.length;if(sab.length)el.innerHTML='<div class="et">PARA QUE LLEGUEN COMO RECIÉN SERVIDAS</div>'+compsDe(sab).map(chip).join('');});}
+const compsVol=sab=>[...sab.map(s=>'l_salsa_'+s),'crema','queso'];
+function pintarComps(){document.querySelectorAll('.comps[data-k]').forEach(el=>{const sab=saboresEn(id=>id.startsWith(el.dataset.k)),vol=/^(p8|p16|casa)_/.test(el.dataset.k);el.hidden=!sab.length;
+  if(sab.length)el.innerHTML='<div class="et">'+(vol?'SALSA POR LITRO, CREMA Y QUESO':'PARA QUE LLEGUEN COMO RECIÉN SERVIDAS')+'</div>'+(vol?compsVol(sab):compsDe(sab)).map(chip).join('');});}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-cp]'),x=e.target.closest('[data-cpx]');if(a){cambia(a.dataset.cp,1);return;}if(x){cambia(x.dataset.cpx,-1);}});
 document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b)return;const id=b.parentNode.dataset.id;cambia(id,b.classList.contains('mas')?1:-1);});
 
@@ -515,7 +543,12 @@ function pintarPedido(){
   let sug='';
   // la diferencia sale de cotizar el carrito con y sin el artículo, no de una cifra fija
   const con=add=>{const c2={...S.carrito};c2[add]=(c2[add]||0)+1;const k2=cuenta(c2);return {dif:k2.total-k.total,que:k2.mor>k.mor?'Combo Morado':k2.m2>k.m2?'precio de Mesa de 2':'Combo Naranja'};};
-  if(k.platos>k.aguas){const x=con('jamaica');sug=`<div class="suger"><span>Agrega un agua y queda en <b>${x.que}</b> (+${pesos(x.dif)}).</span><button data-add="jamaica">+ Jamaica</button></div>`;}
+  const ids=Object.keys(S.carrito).filter(id=>S.carrito[id]);
+  const seis=ids.find(id=>/_seis$/.test(id)), volSinLitro=ids.some(id=>/^(p8|p16)_/.test(id))&&!ids.some(id=>/^l_|^casa_/.test(id));
+  if(seis){const dest='p8_'+seis.split('_')[0],c2={...S.carrito};c2[seis]--;if(!c2[seis])delete c2[seis];c2[dest]=(c2[dest]||0)+1;
+    sug=`<div class="suger"><span>Por <b>${pesos(cuenta(c2).total-k.total)} más</b> llevas <b>Paquete de 8</b>: 2 enchiladas más.</span><button data-swap="${seis}>${dest}">Cambiar</button></div>`;}
+  else if(volSinLitro)sug=`<div class="suger"><span>Para la casa: agrega <b>1 litro de frijoles</b> (+${pesos(CAT.l_frijoles.precio)}).</span><button data-add="l_frijoles">+ Frijoles 1 L</button></div>`;
+  else if(k.platos>k.aguas){const x=con('jamaica');sug=`<div class="suger"><span>Agrega un agua y queda en <b>${x.que}</b> (+${pesos(x.dif)}).</span><button data-add="jamaica">+ Jamaica</button></div>`;}
   else if(k.platos&&k.mor<k.platos&&k.tortas<k.platos){const x=con('torta');sug=`<div class="suger"><span>Con torta de elote queda en <b>${x.que}</b> (+${pesos(x.dif)}).</span><button data-add="torta">+ Torta</button></div>`;}
   $('pSuger').innerHTML=sug;
   // complementos según las enchiladas que lleva
@@ -527,7 +560,7 @@ function pintarPedido(){
   $('pDatos').hidden=!!S.usuario;
   pintarHora();pintarPago(k);
 }
-$('pSuger').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)cambia(b.dataset.add,1);});
+$('pSuger').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)return cambia(b.dataset.add,1);const s=e.target.closest('[data-swap]');if(s){const [a,d]=s.dataset.swap.split('>');S.carrito[a]--;if(!S.carrito[a])delete S.carrito[a];S.carrito[d]=(S.carrito[d]||0)+1;guardar();vibra();pintarMenu();pintarPedido();}});
 $('cCub').addEventListener('change',e=>{S.cubiertos=e.target.checked;guardar();pintarPedido();});
 function pintarPago(k=cuenta()){
   const t=S.tarjeta, usar=!!(t&&S.usarTarjeta);
