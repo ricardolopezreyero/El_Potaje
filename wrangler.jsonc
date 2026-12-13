@@ -1,0 +1,11 @@
+// RLR · El Potaje en elpotaje.capitaltorreon.com — Ricardo López Reyero
+// Página estática. Desplegar: env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler deploy
+{
+  "name": "elpotaje",
+  "account_id": "93695b987a7460c681c06ca4df901ef4",
+  "compatibility_date": "2026-09-01",
+  "assets": { "directory": "./publico", "not_found_handling": "single-page-application" },
+  "routes": [{ "pattern": "elpotaje.capitaltorreon.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

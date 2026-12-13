@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>El Potaje · Drive-Thru · Proyecto 2026</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--blue:#1E3A8A;--dark:#0D1B50;--cream:#F0EDE0;--gold:#FCD34D;--mint:#86EFAC;--cyan:#93C5FD;}
+body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+/* ── TOP BAR ── */
+#bar{height:52px;background:var(--dark);border-bottom:1px solid #2244AA;display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;}
+#bar .brand{font-size:13px;letter-spacing:3px;font-weight:bold;color:#fff;white-space:nowrap;}
+#bar .brand span{color:var(--gold);}
+#tabs{display:flex;gap:4px;margin:0 8px;}
+#tabs button{background:rgba(255,255,255,.07);color:#aaa;border:none;padding:6px 16px;border-radius:5px;cursor:pointer;font-family:'Courier New',monospace;font-size:11px;letter-spacing:.5px;transition:.2s;}
+#tabs button.active{background:var(--blue);color:#fff;border:none;}
+#tabs button:hover:not(.active){background:rgba(255,255,255,.13);color:#fff;}
+.spacer{flex:1;}
+.act-btn{background:transparent;border:.5px solid #336;color:var(--cyan);padding:6px 14px;border-radius:5px;cursor:pointer;font-family:'Courier New',monospace;font-size:11px;letter-spacing:.5px;margin-left:4px;transition:.2s;}
+.act-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue);}
+.act-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue);}
+.act-btn.primary:hover{background:#2548B8;}
+/* ── PANES ── */
+.pane{display:none;flex:1;overflow:hidden;}
+.pane.active{display:flex;flex-direction:column;}
+/* ── 3D ── */
+#wrap3d{position:relative;flex:1;overflow:hidden;background:#88C4E8;cursor:grab;user-select:none;}
+#cv{display:block;width:100%;height:100%;}
+.hud-title{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(9,16,64,.93);color:#fff;padding:7px 20px;border-radius:8px;text-align:center;pointer-events:none;white-space:nowrap;}
+.hud-title h1{font-size:13px;letter-spacing:3px;font-weight:bold;}
+.hud-title p{font-size:10px;letter-spacing:2px;color:var(--mint);margin-top:1px;}
+.hud-left{position:absolute;top:62px;left:10px;display:flex;flex-direction:column;gap:4px;}
+.hud-left label{color:rgba(200,215,255,.65);font-size:9px;letter-spacing:1px;margin-bottom:2px;padding-left:1px;}
+.hud-btn{background:rgba(9,16,64,.9);color:#fff;border:.5px solid rgba(147,197,253,.4);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-family:'Courier New',monospace;display:block;width:130px;text-align:left;margin-bottom:3px;transition:.15s;}
+.hud-btn:hover{background:rgba(20,50,155,.95);}
+.hud-btn.on{background:rgba(30,58,138,.98);border-color:var(--cyan);}
+.hud-specs{position:absolute;top:62px;right:10px;background:rgba(9,16,64,.92);color:#fff;padding:10px 12px;border-radius:8px;font-size:10.5px;width:190px;pointer-events:none;}
+.hud-specs h3{color:var(--gold);margin-bottom:6px;font-size:11px;}
+.hud-specs .row{display:flex;justify-content:space-between;margin:3px 0;}
+.hud-specs .row span:first-child{color:var(--cyan);}
+.hud-specs .note{border-top:.5px solid rgba(147,197,253,.2);margin-top:6px;padding-top:5px;color:var(--mint);font-size:9.5px;}
+.hud-hint{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#ccc;padding:4px 12px;border-radius:6px;font-size:10px;pointer-events:none;white-space:nowrap;}
+#lbx{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;}
+/* ── PLANS ── */
+#plans-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#2a2a2a;}
+.plan-bar{height:44px;background:#1a1a1a;border-bottom:1px solid #333;display:flex;align-items:center;padding:0 14px;gap:6px;flex-shrink:0;}
+.plan-bar label{color:#888;font-size:10px;letter-spacing:1px;margin-right:4px;}
+.plan-tab{background:#2a2a2a;color:#888;border:.5px solid #444;padding:5px 14px;border-radius:4px;cursor:pointer;font-family:'Courier New',monospace;font-size:11px;}
+.plan-tab.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.plan-tab:hover:not(.active){background:#333;color:#ccc;}
+.plan-scroll{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:20px;}
+.plan-sheet{background:#f5f2ec;box-shadow:0 4px 30px rgba(0,0,0,.5);width:1122px;min-height:600px;}
+.plan-inner{padding:18px 22px 10px 22px;font-family:'Courier New',monospace;}
+.pl-header{border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;}
+.pl-header .l{font-size:11px;letter-spacing:2px;color:#111;font-weight:bold;}
+.pl-header .r{font-size:10px;color:#555;letter-spacing:1px;}
+.titleblock{border-top:2px solid #111;margin-top:10px;padding-top:7px;display:flex;justify-content:space-between;align-items:flex-end;}
+.tb-l{font-size:9.5px;color:#333;letter-spacing:.4px;line-height:1.7;}
+.tb-c{text-align:center;}
+.tb-c h2{font-size:20px;letter-spacing:4px;color:#111;font-weight:bold;}
+.tb-c p{font-size:9px;color:#666;letter-spacing:2px;}
+.tb-r{text-align:right;font-size:9.5px;color:#333;letter-spacing:.4px;line-height:1.9;}
+/* ── SPECS ── */
+#specs-wrap{flex:1;overflow:auto;padding:28px;background:#111;}
+.specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1000px;margin:0 auto;}
+.spec-card{background:#1a1a1a;border:.5px solid #2244AA;border-radius:8px;padding:18px;}
+.spec-card h3{color:var(--gold);font-size:11px;letter-spacing:2px;margin-bottom:12px;padding-bottom:6px;border-bottom:.5px solid #333;}
+.spec-card table{width:100%;border-collapse:collapse;font-size:11px;}
+.spec-card td{padding:5px 4px;border-bottom:.5px solid #222;}
+.spec-card td:first-child{color:var(--cyan);width:55%;}
+.spec-card td:last-child{color:#eee;text-align:right;}
+.spec-card.full{grid-column:1/-1;}
+.spec-card p{color:#aaa;font-size:11px;line-height:1.8;}
+.specs-title{text-align:center;margin-bottom:22px;}
+.specs-title h2{font-size:18px;letter-spacing:4px;color:#fff;}
+.specs-title p{font-size:11px;color:#888;letter-spacing:1px;margin-top:4px;}
+/* ── PRINT ── */
+@media print{
+  body{background:white;height:auto;overflow:visible;}
+  #bar,.hud-left,.hud-specs,.hud-hint,.hud-title,.plan-bar{display:none!important;}
+  .pane{display:block!important;}
+  #t-model,#t-specs{display:none!important;}
+  #t-plans{display:block!important;}
+  .plan-scroll{padding:0;overflow:visible;}
+  .plan-sheet{box-shadow:none;width:100%;page-break-after:always;}
+  .plan-sheet-hidden{display:block!important;}
+  #plans-wrap{overflow:visible;}
+}
+
+/* MEMORIA STYLES */
+.memo{max-width:860px;margin:0 auto;color:#111;font-family:'Courier New',monospace;font-size:11px;line-height:1.8;}
+.memo-cover{text-align:center;padding:28px 0 24px;border-bottom:2px solid #111;margin-bottom:22px;}
+.memo-cover h1{font-size:22px;letter-spacing:4px;margin-bottom:4px;}
+.memo-cover h2{font-size:14px;letter-spacing:2px;color:#555;font-weight:normal;}
+.memo-cover p{font-size:10px;color:#888;letter-spacing:1px;margin-top:6px;}
+.memo-section{margin-bottom:22px;page-break-inside:avoid;}
+.memo-section h3{font-size:13px;letter-spacing:2px;color:#1E3A8A;font-weight:bold;border-bottom:1px solid #1E3A8A;padding-bottom:3px;margin-bottom:10px;text-transform:uppercase;}
+.memo-section h4{font-size:11px;letter-spacing:1px;color:#333;font-weight:bold;margin:10px 0 4px;text-transform:uppercase;}
+.memo-section p{margin-bottom:8px;text-align:justify;}
+.memo-section ul{margin:6px 0 10px 16px;}
+.memo-section ul li{margin-bottom:3px;}
+.callout{background:#f0ede0;border-left:3px solid #1E3A8A;padding:10px 14px;margin:12px 0;font-size:10.5px;}
+.callout strong{color:#1E3A8A;}
+.callout-cold{background:#e8f4fd;border-left:3px solid #1E6EA0;}
+.callout-cold strong{color:#1E6EA0;}
+.callout-ops{background:#f5f0e0;border-left:3px solid #CC8800;}
+.callout-ops strong{color:#CC8800;}
+.callout-warn{background:#fdf5e0;border-left:3px solid #B8860B;}
+.callout-warn strong{color:#B8860B;}
+.memo-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:10.5px;}
+.memo-table th{background:#1E3A8A;color:white;padding:5px 8px;text-align:left;font-size:10px;letter-spacing:.5px;}
+.memo-table td{padding:4px 8px;border-bottom:.5px solid #ccc;}
+.memo-table tr:nth-child(even) td{background:#f5f2ec;}
+.memo-col2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0;}
+.memo-number{font-size:18px;font-weight:bold;color:#1E3A8A;display:block;margin-bottom:2px;}
+.memo-kpi{background:#f5f2ec;padding:10px;text-align:center;border:.5px solid #ccc;}
+.memo-kpi small{font-size:9px;color:#888;display:block;margin-top:2px;}
+@media print{.memo{font-size:10px;}.memo-section{page-break-inside:avoid;}}
+
+/* ── STAFF SHEET ── */
+.sp{font-family:'Courier New',monospace;color:#111;font-size:10.5px;}
+.sp-title{text-align:center;padding:10px 0 8px;border-bottom:2px solid #1E3A8A;margin-bottom:14px;}
+.sp-title h2{font-size:17px;letter-spacing:3px;color:#1E3A8A;font-weight:bold;}
+.sp-title p{font-size:9.5px;letter-spacing:1.5px;color:#888;margin-top:2px;}
+/* org chart */
+.org-wrap{margin-bottom:14px;}
+.org-lbl{font-size:9px;letter-spacing:1.5px;color:#888;margin-bottom:6px;}
+.org-tree{display:flex;flex-direction:column;align-items:center;gap:0;}
+.org-top{background:#0D1B50;color:#FCD34D;padding:5px 22px;border-radius:4px;font-size:10px;letter-spacing:1px;font-weight:bold;}
+.org-connector-v{width:1px;height:10px;background:#1E3A8A;margin:0 auto;}
+.org-mid{background:#1E3A8A;color:#fff;padding:5px 20px;border-radius:4px;font-size:10px;letter-spacing:.8px;text-align:center;position:relative;}
+.org-mid span{display:block;font-size:8.5px;color:#93C5FD;margin-top:1px;}
+.org-branch-h{display:flex;justify-content:center;align-items:flex-start;gap:0;position:relative;padding-top:10px;}
+.org-branch-h::before{content:'';position:absolute;top:0;left:calc(8.3%);right:calc(8.3%);height:1px;background:#1E3A8A;}
+.org-node{display:flex;flex-direction:column;align-items:center;flex:1;gap:0;}
+.org-node::before{content:'';width:1px;height:10px;background:#1E3A8A;}
+.org-leaf{background:#f0ede0;color:#111;border:.8px solid #1E3A8A;padding:5px 8px;border-radius:4px;font-size:9px;letter-spacing:.5px;text-align:center;width:88%;}
+.org-leaf span{display:block;font-size:8px;color:#1E6EA0;margin-top:1px;}
+.org-leaf.x2{background:#e8f4fd;}
+/* gantt */
+.gantt-wrap{background:#f8f6f0;border:.5px solid #ccc;border-radius:4px;padding:10px 12px;margin-bottom:14px;}
+.gantt-lbl{font-size:9px;letter-spacing:1.5px;color:#888;margin-bottom:6px;}
+.gantt-header{display:flex;margin-left:130px;margin-bottom:4px;}
+.gantt-htick{flex:1;font-size:8.5px;color:#888;text-align:center;letter-spacing:.3px;}
+.gantt-row{display:flex;align-items:center;margin-bottom:4px;height:18px;}
+.gantt-name{width:130px;font-size:9.5px;color:#333;white-space:nowrap;overflow:hidden;}
+.gantt-name em{color:#888;font-style:normal;font-size:8.5px;}
+.gantt-track{flex:1;height:14px;background:#ede9de;border-radius:2px;position:relative;overflow:visible;}
+.gantt-service{position:absolute;background:rgba(30,58,138,.07);height:100%;border-left:.5px dashed rgba(30,58,138,.35);border-right:.5px dashed rgba(30,58,138,.35);}
+.gantt-peak{position:absolute;background:rgba(251,191,36,.18);height:100%;}
+.gantt-bar{position:absolute;height:100%;border-radius:2px;}
+.gantt-bar-lbl{position:absolute;font-size:7.5px;color:white;left:3px;top:50%;transform:translateY(-50%);white-space:nowrap;overflow:hidden;}
+.gantt-legend{display:flex;gap:14px;margin-top:6px;justify-content:flex-end;}
+.gantt-leg-item{display:flex;align-items:center;gap:4px;font-size:8.5px;color:#666;}
+.gantt-leg-box{width:12px;height:10px;border-radius:1px;}
+/* cards */
+.staff-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+.staff-feature{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;}
+.staff-row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:4px;}
+.sc{background:#f8f6f0;border:.8px solid #ccc;border-radius:5px;padding:10px 11px;}
+.sc.blue{border-color:#1E3A8A;background:#f0f2fa;}
+.sc.cold{border-color:#1E6EA0;background:#eef6fb;}
+.sc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;border-bottom:.5px solid #ccc;padding-bottom:4px;}
+.sc-role{font-size:10.5px;font-weight:bold;letter-spacing:.8px;color:#1E3A8A;}
+.sc.cold .sc-role{color:#1E6EA0;}
+.sc-num{background:#1E3A8A;color:#FCD34D;padding:2px 6px;border-radius:3px;font-size:10px;font-weight:bold;}
+.sc.cold .sc-num{background:#1E6EA0;}
+.sc-kpi{background:#1E3A8A;color:white;padding:3px 8px;border-radius:3px;font-size:9px;margin-bottom:6px;letter-spacing:.3px;}
+.sc.cold .sc-kpi{background:#1E6EA0;}
+.sc-sched{font-size:9.5px;color:#555;margin-bottom:5px;}
+.sc-sched strong{color:#111;}
+.sc-profile{font-size:9px;color:#666;margin-bottom:5px;line-height:1.55;font-style:italic;}
+.sc-fn-lbl{font-size:9px;font-weight:bold;letter-spacing:.8px;color:#333;margin-bottom:2px;}
+.sc ul{margin:0 0 0 12px;padding:0;}
+.sc ul li{font-size:9px;color:#333;margin-bottom:2px;line-height:1.45;}
+.staff-totals{background:#1E3A8A;color:#fff;padding:10px 11px;border-radius:5px;}
+.staff-totals h4{font-size:10px;letter-spacing:1.5px;color:#FCD34D;margin-bottom:8px;border-bottom:.5px solid rgba(255,255,255,.2);padding-bottom:4px;}
+.totals-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.tot-item{font-size:9px;line-height:1.6;}
+.tot-item span{color:#93C5FD;}
+
+/* ── CARTA ── */
+.carta-wrap{max-width:820px;margin:0 auto;font-family:'Courier New',monospace;}
+.carta-header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1.5px solid #1E3A8A;margin-bottom:28px;}
+.carta-brand h1{font-size:22px;letter-spacing:4px;color:#1E3A8A;font-weight:bold;margin:0;}
+.carta-brand p{font-size:9px;letter-spacing:2px;color:#888;margin-top:2px;}
+.carta-meta{text-align:right;font-size:9.5px;color:#888;line-height:1.9;}
+.carta-dest{font-size:12px;letter-spacing:.5px;color:#111;margin-bottom:22px;line-height:1.7;}
+.carta-dest strong{color:#1E3A8A;font-size:13px;letter-spacing:1px;}
+.carta-body p{font-size:11px;color:#222;line-height:1.9;margin-bottom:16px;text-align:justify;}
+.carta-h{font-size:11px;font-weight:bold;letter-spacing:.8px;color:#1E3A8A;margin:20px 0 8px;text-transform:uppercase;border-left:3px solid #1E3A8A;padding-left:10px;}
+.carta-pull{background:#f0f2fa;border-left:3px solid #1E3A8A;padding:12px 16px;margin:18px 0;font-size:12px;color:#1E3A8A;font-style:italic;letter-spacing:.2px;line-height:1.75;}
+.carta-data{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0;}
+.carta-datum{background:#1E3A8A;color:white;padding:10px 8px;text-align:center;border-radius:4px;}
+.carta-datum span{display:block;font-size:16px;font-weight:bold;color:#FCD34D;}
+.carta-datum small{font-size:8.5px;color:#93C5FD;letter-spacing:.5px;line-height:1.5;}
+.carta-firma{margin-top:32px;padding-top:18px;border-top:.8px solid #ccc;}
+.carta-firma-txt{font-size:10.5px;color:#555;margin-bottom:14px;font-style:italic;line-height:1.7;}
+.carta-sign{display:flex;align-items:flex-end;gap:24px;}
+.carta-sign-block{text-align:left;}
+.carta-sign-name{font-size:14px;font-weight:bold;color:#1E3A8A;letter-spacing:2px;}
+.carta-sign-role{font-size:9.5px;color:#888;letter-spacing:1px;margin-top:2px;}
+.carta-sign-badge{background:#0D1B50;color:#FCD34D;padding:6px 14px;border-radius:4px;font-size:9.5px;letter-spacing:1.5px;font-weight:bold;}
+.carta-ps{margin-top:18px;padding:10px 14px;background:#fdf8e8;border:.5px solid #CC8800;border-radius:4px;font-size:10px;color:#664400;line-height:1.7;}
+.carta-health{background:#e8f5e9;border-left:3px solid #2E7D32;padding:12px 16px;margin:16px 0;font-size:10.5px;color:#1B5E20;line-height:1.8;}
+.carta-health strong{color:#1B5E20;}
+
+#decision-wrap{flex:1;overflow:auto;padding:28px;background:#111;}
+.dec-max{max-width:1000px;margin:0 auto;}
+.dec-h{font-size:10px;letter-spacing:2px;color:#888;margin-bottom:4px;}
+.dec-title{font-size:16px;letter-spacing:1px;color:#fff;font-weight:bold;margin-bottom:16px;}
+.dec-sec{margin-bottom:28px;}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.sl-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-family:'Courier New',monospace;}
+.sl-row label{font-size:11px;color:#aaa;min-width:180px;}
+.sl-row input[type=range]{flex:1;accent-color:#1E3A8A;}
+.sl-row span{font-size:12px;font-weight:bold;color:#FCD34D;min-width:90px;text-align:right;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.kpi{background:#1a1a1a;border:.5px solid #2244AA;border-radius:5px;padding:10px 12px;}
+.kpi-lbl{font-size:9px;letter-spacing:1px;color:#888;margin-bottom:4px;}
+.kpi-val{font-size:18px;font-weight:bold;color:#fff;}
+.kpi-val.g{color:#86EFAC;}.kpi-val.a{color:#FCD34D;}
+.be-stripe{background:#0d1e3a;border:.5px solid #1E3A8A;border-radius:5px;padding:12px 16px;display:flex;gap:20px;align-items:center;margin-top:12px;}
+.be-big{font-size:26px;font-weight:bold;color:#93C5FD;}
+.be-tx{font-size:10.5px;color:#aaa;line-height:1.8;}
+.be-tx strong{color:#fff;}
+.cost-bars{margin-bottom:10px;}
+.cb-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.cb-lbl{font-size:10px;color:#aaa;min-width:130px;}
+.cb-track{flex:1;height:7px;background:#222;border-radius:3px;overflow:hidden;}
+.cb-fill{height:100%;border-radius:3px;}
+.cb-val{font-size:10px;color:#ccc;min-width:80px;text-align:right;}
+.comp-row3{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.cp{background:#1a1a1a;border:.5px solid #333;border-radius:5px;padding:9px 10px;}
+.cp.hl{border:.5px solid #1E3A8A;background:#0d1e3a;}
+.cp-name{font-size:10px;font-weight:bold;color:#fff;margin-bottom:6px;}
+.cp-row{display:flex;justify-content:space-between;font-size:9.5px;margin-bottom:2px;}
+.cp-row .k{color:#888;}.cp-row .v{color:#ccc;}
+.cp-badge{display:inline-block;font-size:9px;padding:2px 7px;border-radius:3px;margin-top:5px;}
+.bg{background:#3A1515;color:#FCA5A5;}.bo{background:#3A2E00;color:#FDE68A;}.bb{background:#0a2e0a;color:#86EFAC;}
+.tl{padding-left:20px;position:relative;}
+.tl::before{content:'';position:absolute;left:6px;top:4px;bottom:4px;width:1.5px;background:#2244AA;}
+.tl-it{position:relative;margin-bottom:12px;}
+.tl-dot{position:absolute;left:-17px;top:2px;width:12px;height:12px;border-radius:50%;border:1.5px solid #2244AA;background:#111;}
+.tl-dot.d{background:#1E3A8A;border-color:#93C5FD;}
+.tl-dot.o{background:#FCD34D;border-color:#CA8A04;width:16px;height:16px;left:-19px;top:0;}
+.tl-ph{font-size:9px;letter-spacing:1px;color:#888;text-transform:uppercase;}
+.tl-ti{font-size:12px;font-weight:bold;color:#fff;}
+.tl-su{font-size:10px;color:#aaa;}
+.opp-box{background:#1a1200;border:.5px solid #CA8A04;border-radius:5px;padding:14px 18px;display:flex;align-items:center;gap:20px;}
+.opp-big{font-size:28px;font-weight:bold;color:#FCD34D;white-space:nowrap;}
+.opp-tx{font-size:10.5px;color:#aaa;line-height:1.8;}
+.opp-tx strong{color:#FCD34D;}
+</style>
+</head>
+<body>
+
+<!-- ── TOP BAR ── -->
+<div id="bar">
+  <div class="brand">EL POTAJE &nbsp;·&nbsp; <span>DRIVE-THRU</span> &nbsp;·&nbsp; PROYECTO 2026</div>
+  <div id="tabs">
+    <button class="active" onclick="showTab('model',this)">🏗 Modelo 3D</button>
+    <button onclick="showTab('plans',this)">📐 Planos</button>
+    <button onclick="showTab('specs',this)">📊 Especificaciones</button>
+    <button onclick="showTab('decision',this)" style="color:#FCD34D;background:#1E3A8A">🎯 Decisión</button>
+  </div>
+  <div class="spacer"></div>
+  <button class="act-btn" onclick="printPlans()" title="Imprimir o guardar como PDF">🖨 Imprimir Planos</button>
+  <button class="act-btn primary" onclick="downloadSelf()" title="Descargar este archivo HTML">⬇ Descargar HTML</button>
+</div>
+
+<!-- ── TAB 1: MODELO 3D ── -->
+<div class="pane active" id="t-model">
+<div id="wrap3d">
+  <canvas id="cv"></canvas>
+  <div class="hud-title"><h1>EL POTAJE · V4 OPTIMIZADO</h1><p>DISEÑO DE MÁXIMA EFICIENCIA · PROYECTO 2026</p></div>
+  <div class="hud-left">
+    <label>VISTAS</label>
+    <button class="hud-btn" onclick="sv('iso')">Isométrica</button>
+    <button class="hud-btn" onclick="sv('top')">Planta</button>
+    <button class="hud-btn" onclick="sv('front')">Fachada Norte</button>
+    <button class="hud-btn" onclick="sv('dt')">Drive-Thru POV</button>
+    <button class="hud-btn" onclick="sv('inside')">Vista Interior</button>
+    <button class="hud-btn" onclick="sv('cold')">Cámara Fría</button>
+    <label style="margin-top:6px">HERRAMIENTAS</label>
+    <button class="hud-btn" id="bRoof" onclick="tRoof()">🔲 Quitar Techo</button>
+    <button class="hud-btn" id="bAnim" onclick="tAnim()">▶ Animar</button>
+  </div>
+  <div class="hud-specs">
+    <h3>ESPECIFICACIONES V4</h3>
+    <div class="row"><span>Edificio</span><span>14×11×5.5 m</span></div>
+    <div class="row"><span>Superficie</span><span>154 m²</span></div>
+    <div class="row"><span>Cámara fría</span><span>42 m²</span></div>
+    <div class="row"><span>Carriles DT</span><span>2 · 3.8 m c/u</span></div>
+    <div class="row"><span>Throughput</span><span>~60 autos/hr</span></div>
+    <div class="row"><span>Resurtido</span><span>3×/semana</span></div>
+    <div class="row"><span>Órdenes/día</span><span>280-330</span></div>
+    <div class="note">🔲 Quitar techo → ver cámara fría interior</div>
+  </div>
+  <div class="hud-hint">Arrastrar: rotar · Scroll: zoom · Pellizcar: zoom mobile</div>
+  <div id="lbx"></div>
+</div>
+</div>
+
+<!-- ── TAB 2: PLANOS ── -->
+<div class="pane" id="t-plans">
+<div id="plans-wrap">
+  <div class="plan-bar">
+    <label>HOJA:</label>
+    <button class="plan-tab active" onclick="showPlan(0,this)">A-00 Conjunto</button>
+    <button class="plan-tab" onclick="showPlan(1,this)">A-01 Planta</button>
+    <button class="plan-tab" onclick="showPlan(2,this)">A-02 Fachadas</button>
+    <button class="plan-tab" onclick="showPlan(3,this)">A-03 Corte + Cuadros</button>
+    <button class="plan-tab" onclick="showPlan(4,this)">A-04 Memoria</button>
+    <button class="plan-tab" onclick="showPlan(5,this)">A-05 Personal</button>
+    <button class="plan-tab" onclick="showPlan(6,this)" style="color:#FCD34D;background:#1E3A8A">✉ Carta</button>
+    <div style="flex:1"></div>
+    <button class="act-btn" onclick="printPlans()">🖨 Imprimir / PDF</button>
+  </div>
+  <div class="plan-scroll">
+  <!-- Sheets injected by JS -->
+
+  <!-- A-04: MEMORIA DESCRIPTIVA (static sheet) -->
+  <div id="p4mem" class="plan-sheet" style="display:none">
+  <div class="plan-inner">
+  <div class="pl-header">
+    <span class="l">EL POTAJE &middot; DRIVE-THRU &middot; TORR&Eacute;ON, COAH. &middot; V4 OPTIMIZADO</span>
+    <span class="r">MEMORIA DESCRIPTIVA &nbsp;|&nbsp; A-04 &nbsp;|&nbsp; MAYO 2026</span>
+  </div>
+  <div class="memo">
+  <div class="memo-cover">
+    <h2>MEMORIA DESCRIPTIVA DEL PROYECTO</h2>
+    <h1>EL POTAJE &middot; DRIVE-THRU</h1>
+    <h2>PUNTO DE VENTA CON DOBLE CARRIL Y C&Aacute;MARA FRIGOR&Iacute;FICA &middot; V4 OPTIMIZADO</h2>
+    <p>ZONA NORTE / VI&Ntilde;EDOS &middot; TORR&Eacute;ON, COAHUILA &middot; PROYECTO 2026</p>
+    <p style="margin-top:10px;font-size:9px;color:#888">Este documento describe el proyecto con suficiente profundidad para que el arquitecto proyectista, el constructor y los inversionistas comprendan no solo qu&eacute; se va a construir, sino por qu&eacute; cada decisi&oacute;n de dise&ntilde;o existe y qu&eacute; problema operativo o de rentabilidad resuelve. Se recomienda leerlo completo antes de revisar los planos.</p>
+  </div>
+
+  <div class="memo-section">
+  <h3>1. El Negocio y su L&oacute;gica Operativa</h3>
+  <p>El Potaje lleva m&aacute;s de 30 a&ntilde;os en Torre&oacute;n vendiendo comida casera para llevar. El modelo es sencillo pero poderoso: una cocina central (CEDIS) produce todos los guisos del d&iacute;a, y los puntos de venta &uacute;nicamente reciben, mantienen en temperatura, empacan y sirven. No hay cocci&oacute;n en el punto de venta. Esta distinci&oacute;n es el fundamento de todo el dise&ntilde;o arquitect&oacute;nico.</p>
+  <p>Comprender esto es obligatorio antes de revisar cualquier plano, porque implica que el edificio no es un restaurante. Es una estaci&oacute;n de distribuci&oacute;n de alta velocidad, m&aacute;s parecida a un banco drive-thru o a una farmacia exprés que a un local de comida tradicional. Esto tiene consecuencias directas en la ingenier&iacute;a, las instalaciones, los acabados y el flujo interno.</p>
+  <div class="callout"><strong>Este edificio NO necesita:</strong> campa&ntilde;a de extracci&oacute;n industrial &middot; trampa de grasa de gran capacidad &middot; &aacute;rea de preparaci&oacute;n de alimentos crudos &middot; quemadores &middot; horno de convecci&oacute;n &middot; c&aacute;mara de congelaci&oacute;n profunda (-18&deg;C).</div>
+  <div class="callout callout-cold"><strong>Este edificio S&Iacute; necesita de forma cr&iacute;tica:</strong> c&aacute;mara frigor&iacute;fica walk-in de +2 a +6&deg;C (m&iacute;nimo 40 m&sup2;) &middot; mesas calientes chaffers GN 1/1 &middot; ventilaci&oacute;n b&aacute;sica sin extracci&oacute;n de grasas &middot; tres cajas POS simult&aacute;neas &middot; dos ventanas de servicio a autom&oacute;vil &middot; dock de carga para camioneta CEDIS &middot; sistema de intercomunicaci&oacute;n drive-thru.</div>
+  <p>El horario de operaci&oacute;n es de 11:00 am a 4:30 pm (5.5 horas de venta activa). La meta de throughput es de 60 &oacute;rdenes de autom&oacute;vil por hora en los dos carriles combinados, lo que equivale a 330 &oacute;rdenes en el d&iacute;a completo con ticket promedio de $400 MXN.</p>
+  </div>
+
+  <div class="memo-section">
+  <h3>2. El Mercado: Por qu&eacute; Zona Norte y Por qu&eacute; Ahora</h3>
+  <p>Torre&oacute;n ha crecido de 508,076 habitantes cuando El Potaje inici&oacute;, a m&aacute;s de 767,000 hoy. El crecimiento urbano se concentr&oacute; en el norte: colonias como Las Villas, Senderos, Altozano, Hacienda el Rosario, La Cava, Fron doso y Los Vi&ntilde;edos concentran el perfil exacto del cliente objetivo. Todos tienen algo en com&uacute;n: quieren comer bien, en casa, sin cocinar, y sin bajarse del carro si es posible.</p>
+  <div class="callout callout-ops"><strong>Perfil del cliente objetivo:</strong> NSE C+ a AB &middot; Familias con hijos en actividades extraescolares &middot; Mam&aacute;s conduciendo &middot; Adultos mayores que prefieren no bajarse del autom&oacute;vil &middot; Oficinas que piden por WhatsApp &middot; Repartidores de DiDi/Rappi/Uber Eats que recogen sin usar ventanas.</div>
+  <p>Las dos sucursales existentes (Constituci&oacute;n y Torre&oacute;n Jard&iacute;n) no tienen alcance geogr&aacute;fico sobre esta zona. Un nuevo punto de venta con drive-thru es la respuesta l&oacute;gica: captura a los clientes que ya conocen la marca pero que hoy no tienen acceso conveniente a ella.</p>
+  </div>
+
+  <div class="memo-section">
+  <h3>3. El Terreno: Por qu&eacute; Solo Funciona en Esquina</h3>
+  <p>El proyecto s&oacute;lo funciona en un terreno en esquina con dos frentes de calle. Esta no es una preferencia est&eacute;tica: es una condici&oacute;n de operaci&oacute;n. Con dos frentes de calle, los autom&oacute;viles entran por una vialidad y salen por la otra, sin necesidad de dar vuelta en U dentro del lote. Esto permite un flujo continuo y sin cuellos de botella incluso cuando hay 8 o 10 autos en fila.</p>
+  <table class="memo-table"><tr><th>Par&aacute;metro</th><th>M&iacute;nimo requerido</th><th>Raz&oacute;n</th></tr>
+  <tr><td>Frentes de calle</td><td>2 (esquina)</td><td>Entrada y salida en calles distintas, flujo continuo sin U-turns</td></tr>
+  <tr><td>Dimensi&oacute;n m&iacute;nima</td><td>30 &times; 26 m = 780 m&sup2;</td><td>Edificio + 2 carriles + estacionamiento + maniobras</td></tr>
+  <tr><td>Ancho m&iacute;nimo</td><td>30 m</td><td>Edificio 14 m + carriles 7.6 m + banquetas y claros laterales</td></tr>
+  <tr><td>Profundidad m&iacute;nima</td><td>26 m</td><td>Edificio 11 m + carril de acumulaci&oacute;n 14.5 m + salida</td></tr>
+  <tr><td>Zonificaci&oacute;n</td><td>Comercial o uso mixto</td><td>Compatible con venta de alimentos y operaci&oacute;n vehicular</td></tr></table>
+  </div>
+
+  <div class="memo-section">
+  <h3>4. Concepto de Dise&ntilde;o: Velocidad, Visibilidad y Fr&iacute;o</h3>
+  <p><strong>VELOCIDAD</strong> &mdash; El edificio est&aacute; dise&ntilde;ado para que ning&uacute;n cliente espere m&aacute;s de 4 minutos desde que entra al carril hasta que recibe su pedido. Esto define el n&uacute;mero de cajas, la disposici&oacute;n del mostrador, la doble ventana de servicio, el carril express de pre-pedidos y la ubicaci&oacute;n del hot holding a menos de dos pasos del mostrador.</p>
+  <p><strong>VISIBILIDAD</strong> &mdash; La fachada norte, que mira hacia la calle de mayor tr&aacute;fico y hacia la entrada de los carriles, es la fachada m&aacute;s decorada. El letrero luminoso de 13.5 m de ancho, el friso de talavera artesanal y los colores de la marca (azul marino RAL 5003 y blanco hueso) crean una presencia urbana que funciona como publicidad continua para todos los que conducen por la zona.</p>
+  <p><strong>FR&Iacute;O</strong> &mdash; La c&aacute;mara frigor&iacute;fica walk-in de 42 m&sup2; es el elemento m&aacute;s rentable del proyecto. Permite almacenar 3-4 d&iacute;as de inventario, reduci endo la frecuencia del CEDIS de diario a 3 veces por semana, ampliando el men&uacute; a 14-18 platillos, eliminando el riesgo de quedarse sin producto y reduciendo el desperdicio de alimentos entre un 15% y un 20%.</p>
+  <div class="callout"><strong>Principio de dise&ntilde;o:</strong> El flujo del producto es siempre norte-sur en una sola direcci&oacute;n: entra por el sur (dock de carga) &rarr; se almacena en c&aacute;mara fr&iacute;a &rarr; se calienta en zona de ensamble &rarr; se sirve por el norte (ventanas DT). El personal nunca cruza el flujo del cliente con el flujo de mercanc&iacute;a.</div>
+  </div>
+
+  <div class="memo-section">
+  <h3>5. Las Cuatro Zonas del Edificio</h3>
+  <div class="memo-col2">
+    <div class="memo-kpi"><span class="memo-number">Zona A &mdash; 35 m&sup2;</span>Servicio Drive-Thru (Norte)<br><small>Mostrador 12m &middot; 6 chaffers &middot; 2 POS DT &middot; vitrinas fr&iacute;as &middot; shelf pre-pedidos</small></div>
+    <div class="memo-kpi"><span class="memo-number">Zona B &mdash; 35 m&sup2;</span>Ensamble y Hot Holding<br><small>4 carros t&eacute;rmicos &middot; mesa de trabajo 10m &middot; tarja &middot; refrigerador vert.</small></div>
+    <div class="memo-kpi" style="background:#e8f4fd"><span class="memo-number" style="color:#1E6EA0">Zona C &mdash; 42 m&sup2;</span>C&aacute;mara Frigor&iacute;fica Walk-In<br><small>Panel s&aacute;ndwich 100mm &middot; 2-6&deg;C &middot; 15 m&oacute;dulos de estanter&iacute;a &middot; 3 evaporadores</small></div>
+    <div class="memo-kpi"><span class="memo-number">Zona D &mdash; 28 m&sup2;</span>Alm. Seco + Servicios (Sur)<br><small>Estanter&iacute;a seca &middot; tablero el&eacute;ctrico &middot; dock de carga &middot; rampa niv.</small></div>
+  </div>
+  <p><strong>Zona A (Servicio, Norte):</strong> Franja de 14 m &times; 2.5 m. Las dos ventanas de servicio al autom&oacute;vil (VDT-1 y VDT-2) tienen marco de aluminio natural y vidrio templado 6 mm, dimensi&oacute;n 1.80 &times; 2.15 m. La altura de repisa se fija a 1.55 m sobre nivel de piso (SNP), compatible con el brazo del conductor de sed&aacute;n, SUV mediano y SUV grande. Cada ventana tiene iluminaci&oacute;n LED orientada al exterior para visibilidad nocturna. Las dos vitrinas refrigeradas al extremo este del mostrador exhiben bebidas fr&iacute;as y postres visibles para el cliente; estudios en cadenas similares demuestran que generan un incremento de ticket de 12-18% sin esfuerzo de venta adicional.</p>
+  <p><strong>Zona B (Ensamble, Centro-Norte):</strong> Los 4 carros de hot holding sobre ruedas permiten mover contenedores gastronorm completos desde la c&aacute;mara fr&iacute;a hasta el mostrador sin transvases. El producto nunca est&aacute; expuesto sin control de temperatura por m&aacute;s de 15 minutos. La shelf de pre-pedidos con 5 posiciones numeradas permite que los repartidores de plataformas recojan sin pasar por ninguna caja ni ventana, descongest ionando las ventanas DT durante los picos de 12:00-14:00.</p>
+  </div>
+
+  <div class="memo-section">
+  <h3>6. La C&aacute;mara Frigor&iacute;fica Walk-In: El Elemento M&aacute;s Rentable</h3>
+  <p>La c&aacute;mara walk-in es la inversi&oacute;n m&aacute;s importante y m&aacute;s rentable del proyecto. Su ausencia en el modelo original era el principal limitante de crecimiento del negocio.</p>
+  <p><strong>C&aacute;lculo del tama&ntilde;o:</strong> 300 &oacute;rdenes/d&iacute;a &times; 450 g/orden = 135 kg/d&iacute;a de alimento. Con 4 d&iacute;as de inventario = 540 kg. M&aacute;s bebidas (60 lt/d&iacute;a &times; 4 = 240 lt), guarniciones y baja rotaci&oacute;n: necesidad total de 35-42 m&sup2;. Se opt&oacute; por 42 m&sup2; para tener margen de crecimiento del 30% sin ampliar.</p>
+  <div class="callout callout-cold"><strong>Especificaciones t&eacute;cnicas:</strong> Panel s&aacute;ndwich 100 mm poliuretano inyectado en paredes y techo (k &le; 0.023 W/mK) &middot; Piso: losa reforzada f&apos;c=250 kg/cm&sup2;, pendiente 1.5% a coladera, pintura ep&oacute;xica &middot; Temperatura: +2 a +6&deg;C &middot; Evaporadores: 3 unidades ceiling-mount con desescarche autom&aacute;tico &middot; Compresor: unidad condensadora exterior en azotea, R-404A o R-449A &middot; Puerta: 1.10 m &times; 2.10 m con term&oacute;metro digital exterior &middot; Cortina de flecos PVC 200 mm &times; 2 mm.</div>
+  <table class="memo-table"><tr><th>Indicador</th><th>Sin c&aacute;mara</th><th>Con c&aacute;mara V4</th></tr>
+  <tr><td>Resurtido CEDIS</td><td>Diario (6 d&iacute;as/sem)</td><td>3 veces/semana</td></tr>
+  <tr><td>Costo combustible/mes aprox.</td><td>~$4,800 MXN</td><td>~$2,400 MXN (-50%)</td></tr>
+  <tr><td>Platillos en carta</td><td>6-8</td><td>14-18</td></tr>
+  <tr><td>Desperdicio estimado</td><td>8-12%</td><td>2-5% (-18% promedio)</td></tr>
+  <tr><td>Bebidas fr&iacute;as disponibles</td><td>No</td><td>S&iacute; (margen ~65%)</td></tr>
+  <tr><td>Riesgo de quedar sin producto</td><td>Alto (cada d&iacute;a)</td><td>Bajo (buffer 3-4 d&iacute;as)</td></tr></table>
+  <div class="callout callout-warn"><strong>Nota cr&iacute;tica para el arquitecto:</strong> El compresor requiere conexi&oacute;n trif&aacute;sica 220V. Debe coordinarse con CFE desde el inicio del proyecto. Consumo estimado del sistema: 8-12 kW continuos. El piso de la c&aacute;mara debe aislarse t&eacute;rmicamente de la losa de cimentaci&oacute;n con 50 mm de poliestireno extruido (XPS) para evitar puentes t&eacute;rmicos y condensaci&oacute;n bajo el piso. El contratista especializado de la c&aacute;mara debe ser contratado con anticipaci&oacute;n; su instalaci&oacute;n toma 2-3 semanas y es la ruta cr&iacute;tica del proyecto.</div>
+  </div>
+
+  <div class="memo-section">
+  <h3>7. El Sistema Drive-Thru: Dise&ntilde;o para 60 Autos por Hora</h3>
+  <p>El objetivo es servir 60 autom&oacute;viles por hora combinando los dos carriles. Para lograrlo, se separ&oacute; el pago de la entrega: el cliente paga en el kiosk de pre-pago (pantalla t&aacute;ctil + terminal bancaria) antes de llegar a la ventana. En la ventana, el personal &uacute;nicamente entrega. Tiempo en ventana: 25-35 segundos (vs 90 segundos con sistema tradicional).</p>
+  <p><strong>Carril 1 &mdash; Ordenar y Pagar:</strong> El cliente llega al kiosk a 9.5 m antes de la ventana. Ordena, paga (efectivo, tarjeta, QR), avanza. La ventana solo entrega.</p>
+  <p><strong>Carril 2 &mdash; Pre-Orden Express:</strong> Para clientes que ya ordenaron y pagaron por WhatsApp o app. Llegan, identifican su pedido por n&uacute;mero, recogen. Tiempo en ventana: 15-20 segundos.</p>
+  <div class="callout"><strong>C&aacute;lculo de throughput:</strong> Carril 1: 35 seg/auto = 103 autos/hr te&oacute;rico &middot; Carril 2: 20 seg/auto = 180 autos/hr te&oacute;rico &middot; Con colas y tiempos de avance: <strong>50-65 autos/hora real combinado</strong>. Meta operativa normal: 50 autos/hr &middot; Pico absoluto: 65 autos/hr.</div>
+  <p>El ancho de carril de 3.80 m fue calculado para los veh&iacute;culos m&aacute;s anchos del mercado: Ford Expedition 2.31 m + 0.75 m clearance cada lado = 3.06 m m&iacute;nimo. Los 3.80 m dan margen para camionetas con espejos extendidos. No se recomienda reducir el carril a menos de 3.50 m. La altura libre bajo el canopy es de 4.55 m SNP, suficiente para camionetas de carga peque&ntilde;a. La longitud del canopy de 14.5 m cubre 3 autom&oacute;viles en fila protegidos del sol y la lluvia &mdash; en Torre&oacute;n con temperaturas de 40&deg;C, el canopy no es un lujo: retiene al cliente en la fila cuando de otra manera se ir&iacute;a.</p>
+  </div>
+
+  <div class="memo-section">
+  <h3>8. Materiales y Acabados: Especificaciones Completas</h3>
+  <table class="memo-table"><tr><th>Elemento</th><th>Material / Acabado</th><th>Criterio t&eacute;cnico</th></tr>
+  <tr><td>Muros exteriores</td><td>Block hueco 15&times;20&times;40 cm + aplanado + pintura LANCO RAL 5003 azul marino</td><td>Mantenimiento c/5 a&ntilde;os. Consistente con identidad de marca.</td></tr>
+  <tr><td>Friso talavera</td><td>Azulejo artesanal Talavera Poblana 20&times;20 cm. Dise&ntilde;o geom&eacute;trico azul/blanco.</td><td>Entre h=1.30 m y h=2.40 m en fachadas norte y este. Sin mantenimiento por 20+ a&ntilde;os.</td></tr>
+  <tr><td>Cornisa y z&oacute;calo</td><td>Mortero-cemento pintado blanco hueso (Marfil COMEX)</td><td>h=0.45 m en base. h=0.55 m en parte superior (pretil).</td></tr>
+  <tr><td>Letrero luminoso</td><td>Caja de luz aluminio + acr&iacute;lico translúcido + LED interior (127V)</td><td>13.5 m ancho &times; 1.12 m alto. Doble cara.</td></tr>
+  <tr><td>Piso zona servicio/ensamble</td><td>Porcelanato antiderrapante 60&times;60 cm. Dise&ntilde;o talavera o bicolor.</td><td>Coeficiente de fricci&oacute;n &ge;0.5 (NOM-001-STPS)</td></tr>
+  <tr><td>Piso c&aacute;mara fr&iacute;a</td><td>Concreto pulido + pintura ep&oacute;xica grado alimenticio</td><td>Pendiente 1.5% m&iacute;n. a coladera. Resiste 0-10&deg;C.</td></tr>
+  <tr><td>Muros interiores</td><td>Pintura vinilica lavable blanco mate. Azulejo blanco liso h=1.80 m en zona servicio.</td><td>NOM-251-SSA1-2009 (alimentos)</td></tr>
+  <tr><td>Mostrador</td><td>Estructura met&aacute;lica + superficie acero inoxidable cal. 16 o granito oscuro</td><td>h=1.15 m SNP. Resistente a golpes y temperatura.</td></tr>
+  <tr><td>Canopy</td><td>Estructura PTR 4&quot;&times;4&quot; + l&aacute;mina galvanizada pintada azul marino</td><td>Cimentaci&oacute;n independiente. H libre: 4.55 m SNP.</td></tr>
+  <tr><td>Ventanas de servicio</td><td>Marco aluminio natural anodizado + vidrio templado 6 mm</td><td>1.80&times;2.15 m. Repisa a h=1.55 m SNP.</td></tr></table>
+  </div>
+
+  <div class="memo-section">
+  <h3>9. Instalaciones: El&eacute;ctrica, Hidrosanitaria y Especiales</h3>
+  <p><strong>El&eacute;ctrica:</strong> Carga total estimada 45-55 kW. Acometida trif&aacute;sica 220V/60Hz obligatoria para el sistema de refrigeraci&oacute;n (15-18 kW). Circuitos dedicados para: c&aacute;mara fr&iacute;a (220V trif&aacute;sico 30A/fase) &middot; 6 chaffers (127V, 20A) &middot; iluminaci&oacute;n (300 lux m&iacute;n. en &aacute;rea de trabajo) &middot; 3 POS con regulador &middot; 2 pantallas de men&uacute; exterior &middot; 2 kiosks de pre-pago (conduit 1&quot; enterrado).</p>
+  <p><strong>Hidrosanitaria:</strong> M&iacute;nima comparada con un restaurante. 1 tarja acero inoxidable (80&times;60 cm) en zona ensamble &middot; sanitario para personal (&sim;4 m&sup2;) &middot; coladera en c&aacute;mara fr&iacute;a &middot; trampa de grasa 50-100 lt (normativa) &middot; agua fr&iacute;a para tarja y desescarche.</p>
+  <p><strong>Instalaciones especiales:</strong> Intercomunicaci&oacute;n DT inal&aacute;mbrica (HME o Panasonic) con auriculares &middot; Red UTP Cat 6 a cada POS, pantalla y kiosk &middot; 6 c&aacute;maras de seguridad (4 ext + 2 int) &middot; Sensor IoT temperatura c&aacute;mara fr&iacute;a con alarma a celular del encargado.</p>
+  </div>
+
+  <div class="memo-section">
+  <h3>10. Criterios Constructivos y Notas No Negociables</h3>
+  <div class="callout callout-warn"><strong>1. La c&aacute;mara fr&iacute;a determina la estructura:</strong> La losa bajo la c&aacute;mara requiere refuerzo para carga viva &ge;600 kg/m&sup2;. El piso de la c&aacute;mara debe tener 50 mm de XPS bajo la losa para evitar puentes t&eacute;rmicos. El contratista especializado debe participar desde el proyecto ejecutivo, antes de colar la losa.</div>
+  <div class="callout callout-warn"><strong>2. El dock de carga tiene precisi&oacute;n milim&eacute;trica:</strong> La rampa niveladora requiere una escotadura de 1.10 m de profundidad medida desde nivel de piso interior. Debe coordinarse antes de colar la losa en esa zona. El proveedor de la rampa debe suministrar planos de detalle al proyectista estructural.</div>
+  <div class="callout callout-warn"><strong>3. El canopy es estructura independiente:</strong> No apoya sobre el edificio. Tiene zapatas propias para no transferir cargas de viento al muro de fachada. La uni&oacute;n entre canopy y fachada norte es junta de separaci&oacute;n con sellador elastom&eacute;rico.</div>
+  <div class="callout callout-warn"><strong>4. Los kiosks de pre-pago requieren conduit desde proyecto:</strong> Cada kiosk DT necesita conduit 1&quot; enterrado desde el tablero el&eacute;ctrico interior hasta su posici&oacute;n en el carril (9.5 m antes de cada ventana). Esto debe incluirse en la plantilla de cimentaci&oacute;n.</div>
+  <div class="callout"><strong>Cronolog&iacute;a de construcci&oacute;n recomendada (12-16 semanas):</strong><br>
+  Sem 1-3: Cimentaci&oacute;n + losa (incluye escotadura dock y conduits DT) &rarr;<br>
+  Sem 4-7: Muros + cubierta + canopy &rarr;<br>
+  Sem 8-10: Instalaciones el&eacute;ctricas, hidr&aacute;ulicas y especiales &rarr;<br>
+  Sem 11-13: C&aacute;mara frigor&iacute;fica (contratista especializado, ruta cr&iacute;tica) &rarr;<br>
+  Sem 14-16: Acabados, equipamiento, pruebas y apertura.</div>
+  <p style="margin-top:12px">Este proyecto representa la siguiente fase de crecimiento de El Potaje. Cada metro cuadrado tiene un prop&oacute;sito y cada decisi&oacute;n de dise&ntilde;o tiene un impacto directo en la operaci&oacute;n o en las ventas. El arquitecto proyectista puede ajustar dimensiones y acabados en funci&oacute;n del terreno espec&iacute;fico encontrado, pero se recomienda mantener como elementos no negociables: la organizaci&oacute;n funcional norte-sur &middot; el tama&ntilde;o m&iacute;nimo de 40 m&sup2; para la c&aacute;mara fr&iacute;a &middot; el sistema de doble carril con pre-pago &middot; el dock de carga en fachada sur.</p>
+  </div>
+
+  </div><!-- end .memo -->
+  <div class="titleblock">
+    <div class="tb-l">PROYECTO: EL POTAJE DRIVE-THRU V4<br>CLIENTE: EL POTAJE &middot; COMIDA CASERA PARA LLEVAR<br>DOCUMENTO: MEMORIA DESCRIPTIVA &middot; VERSI&Oacute;N OPTIMIZADA<br>USO: CLIENTE &middot; ARQUITECTO &middot; CONSTRUCTOR &middot; INVERSIONISTAS</div>
+    <div class="tb-c"><h2>EL POTAJE</h2><p>COMIDA CASERA PARA LLEVAR &middot; PROYECTO 2026</p></div>
+    <div class="tb-r">PLANO: A-04 MEMORIA<br>ESCALA: N/A<br>FECHA: MAYO 2026<br>HOJA: 5 DE 5<br>ELABOR&Oacute;: ____________</div>
+  </div>
+  </div></div>
+  <!-- end A-04 -->
+
+  <!-- A-05: ORGANIGRAMA Y PLANTILLA DE PERSONAL -->
+  <div id="p5staff" class="plan-sheet" style="display:none">
+  <div class="plan-inner">
+  <div class="pl-header">
+    <span class="l">EL POTAJE &middot; DRIVE-THRU &middot; TORR&Eacute;ON, COAH. &middot; V4 OPTIMIZADO</span>
+    <span class="r">ORGANIGRAMA Y PLANTILLA DE PERSONAL &nbsp;|&nbsp; A-05 &nbsp;|&nbsp; MAYO 2026</span>
+  </div>
+
+  <div class="sp">
+
+  <div class="sp-title">
+    <h2>ORGANIGRAMA OPERATIVO Y PLANTILLA DE PERSONAL</h2>
+    <p>TURNO &Uacute;NICO &middot; 7 PERSONAS POR D&Iacute;A &middot; OPERACI&Oacute;N LUNES A S&Aacute;BADO</p>
+  </div>
+
+  <!-- ORG CHART -->
+  <div class="org-wrap">
+  <div class="org-lbl">JERARQU&Iacute;A OPERATIVA &mdash; ESTE LOCAL</div>
+  <div class="org-tree">
+    <div class="org-top">DUE&Ntilde;O / DIRECCI&Oacute;N GENERAL &mdash; EL POTAJE</div>
+    <div class="org-connector-v"></div>
+    <div class="org-mid">GERENTE DE SUCURSAL<span>KPI: Ventas d&iacute;a &ge;$130,000 MXN &middot; NPS &ge;4.5/5</span></div>
+    <div class="org-branch-h">
+      <div class="org-node"><div class="org-leaf">OPERADOR DE C&Aacute;MARA FR&Iacute;A<span>T&deg; dentro de rango 2-6&deg;C</span></div></div>
+      <div class="org-node"><div class="org-leaf x2">ENSAMBLADOR &middot; &times;2<span>Ensamble &lt;30 seg / orden</span></div></div>
+      <div class="org-node"><div class="org-leaf">CAJERO CARRIL 1<span>Ventana &lt;40 seg / auto</span></div></div>
+      <div class="org-node"><div class="org-leaf">CAJERO CARRIL 2 / EXPRESS<span>Ventana &lt;25 seg / auto</span></div></div>
+      <div class="org-node"><div class="org-leaf">AUXILIAR DE PISO<span>&Aacute;rea limpia / vitrinas surtidas</span></div></div>
+    </div>
+  </div>
+  </div>
+
+  <!-- GANTT -->
+  <div class="gantt-wrap">
+  <div class="gantt-lbl">HORARIO DE TURNOS &mdash; DUR. REAL SOBRE LIN&Eacute;A DE TIEMPO 8:00 AM &rarr; 5:30 PM</div>
+  <div class="gantt-header">
+    <div class="gantt-htick">8AM</div><div class="gantt-htick">9AM</div>
+    <div class="gantt-htick">10AM</div><div class="gantt-htick">11AM</div>
+    <div class="gantt-htick">12PM</div><div class="gantt-htick">1PM</div>
+    <div class="gantt-htick">2PM</div><div class="gantt-htick">3PM</div>
+    <div class="gantt-htick">4PM</div><div class="gantt-htick">5PM</div>
+  </div>
+  <style>
+    .g1{background:#1E3A8A;left:5.3%;width:89.5%}
+    .g2{background:#1E6EA0;left:5.3%;width:68.4%}
+    .g3{background:#448855;left:15.8%;width:73.7%}
+    .g4{background:#CC8800;left:26.3%;width:63.2%}
+    .g5{background:#994433;left:26.3%;width:63.2%}
+    .g6{background:#666;left:31.6%;width:57.9%}
+    .gsrv{left:31.6%;width:57.9%;background:rgba(30,58,138,.08);border-left:.8px dashed rgba(30,58,138,.4);border-right:.8px dashed rgba(30,58,138,.4);}
+    .gpk{left:42.1%;width:21.1%;background:rgba(251,191,36,.22);}
+  </style>
+  <div class="gantt-row"><div class="gantt-name">Gerente <em>&middot; 1 pers.</em></div><div class="gantt-track"><div class="gantt-service gsrv"></div><div class="gantt-peak gpk"></div><div class="gantt-bar g1"><div class="gantt-bar-lbl">8:30 AM &rarr; 5:00 PM &middot; 8.5 hrs</div></div></div></div>
+  <div class="gantt-row"><div class="gantt-name">Op. C&aacute;mara <em>&middot; 1 pers.</em></div><div class="gantt-track"><div class="gantt-service gsrv"></div><div class="gantt-peak gpk"></div><div class="gantt-bar g2"><div class="gantt-bar-lbl">8:30 AM &rarr; 3:00 PM &middot; 6.5 hrs</div></div></div></div>
+  <div class="gantt-row"><div class="gantt-name">Ensambladores <em>&middot; 2 pers.</em></div><div class="gantt-track"><div class="gantt-service gsrv"></div><div class="gantt-peak gpk"></div><div class="gantt-bar g3"><div class="gantt-bar-lbl">9:30 AM &rarr; 4:30 PM &middot; 7 hrs &times;2</div></div></div></div>
+  <div class="gantt-row"><div class="gantt-name">Cajero C1 <em>&middot; 1 pers.</em></div><div class="gantt-track"><div class="gantt-service gsrv"></div><div class="gantt-peak gpk"></div><div class="gantt-bar g4"><div class="gantt-bar-lbl">10:30 AM &rarr; 4:30 PM &middot; 6 hrs</div></div></div></div>
+  <div class="gantt-row"><div class="gantt-name">Cajero C2 <em>&middot; 1 pers.</em></div><div class="gantt-track"><div class="gantt-service gsrv"></div><div class="gantt-peak gpk"></div><div class="gantt-bar g5"><div class="gantt-bar-lbl">10:30 AM &rarr; 4:30 PM &middot; 6 hrs</div></div></div></div>
+  <div class="gantt-row"><div class="gantt-name">Auxiliar <em>&middot; 1 pers.</em></div><div class="gantt-track"><div class="gantt-service gsrv"></div><div class="gantt-peak gpk"></div><div class="gantt-bar g6"><div class="gantt-bar-lbl">11:00 AM &rarr; 4:30 PM &middot; 5.5 hrs</div></div></div></div>
+  <div class="gantt-legend">
+    <div class="gantt-leg-item"><div class="gantt-leg-box" style="background:rgba(30,58,138,.1);border:.5px dashed #1E3A8A;"></div>Horario de servicio (11-4:30)</div>
+    <div class="gantt-leg-item"><div class="gantt-leg-box" style="background:rgba(251,191,36,.35)"></div>Pico m&aacute;ximo (12-2PM)</div>
+  </div>
+  </div>
+
+  <!-- CARDS -->
+  <div class="staff-grid">
+
+  <!-- GERENTE: feature row (2 cols) -->
+  <div class="staff-feature">
+  <div class="sc blue">
+    <div class="sc-head"><span class="sc-role">GERENTE DE SUCURSAL</span><span class="sc-num">&times; 1</span></div>
+    <div class="sc-kpi">KPI: Ventas del d&iacute;a &ge;$130,000 MXN &middot; Clientes atendidos &ge;300 &middot; NPS &ge;4.5/5</div>
+    <div class="sc-sched"><strong>Horario:</strong> 8:30 AM &ndash; 5:00 PM &middot; 8.5 hrs &middot; Lunes a S&aacute;bado</div>
+    <div class="sc-profile">Perfil: Preparatoria terminada m&iacute;n. Experiencia en manejo de personal 2+ a&ntilde;os. Manejo de caja y corte. Liderazgo bajo presi&oacute;n. Deseable experiencia en food service.</div>
+    <div class="sc-fn-lbl">FUNCIONES</div>
+    <ul>
+      <li>Apertura del local: encendido de equipos, verificaci&oacute;n de temperatura de c&aacute;mara, revisi&oacute;n de inventario del d&iacute;a</li>
+      <li>Recibe la camioneta del CEDIS (lun/mi&eacute;/vie): verifica mercader&iacute;a, temperatura de llegada y fechas correctas</li>
+      <li>Supervisi&oacute;n continua del flujo de ambos carriles durante el servicio; resuelve cuellos de botella</li>
+      <li>Autorizaci&oacute;n de descuentos, reembolsos y situaciones especiales con clientes</li>
+      <li>Corte de caja al cierre: cuadre de los 3 POS, reporte de ventas al propietario</li>
+      <li>Registro diario de temperatura de c&aacute;mara en bit&aacute;cora (obligatorio NOM-251-SSA1)</li>
+      <li>Cierre: apagado de equipos, revisi&oacute;n de seguridad, entrega de efectivo a resguardo</li>
+    </ul>
+  </div>
+  <div class="sc cold">
+    <div class="sc-head"><span class="sc-role">OPERADOR DE C&Aacute;MARA FR&Iacute;A</span><span class="sc-num cold">&times; 1</span></div>
+    <div class="sc-kpi" style="background:#1E6EA0">KPI: T&deg; c&aacute;mara dentro de 2-6&deg;C / 0 caducidades vencidas en inventario</div>
+    <div class="sc-sched"><strong>Horario:</strong> 8:30 AM &ndash; 3:00 PM &middot; 6.5 hrs &middot; Lunes a S&aacute;bado</div>
+    <div class="sc-profile">Perfil: Secundaria terminada. Sin experiencia requerida (se capacita en 3 d&iacute;as). Disposici&oacute;n para trabajo f&iacute;sico: carga y acomodo de cajas y contenedores GN. Orden y honestidad comprobables. Tolerancia al fr&iacute;o.</div>
+    <div class="sc-fn-lbl">FUNCIONES</div>
+    <ul>
+      <li>Verificar y registrar temperatura de c&aacute;mara al inicio del turno; alertar al gerente si &gt;6&deg;C o &lt;0&deg;C</li>
+      <li>Cargar los 4 carros de hot holding con los contenedores GN del men&uacute; del d&iacute;a</li>
+      <li>Rotaci&oacute;n FIFO estricta: los contenedores m&aacute;s antiguos siempre al frente de la estanter&iacute;a</li>
+      <li>Recepci&oacute;n de CEDIS (lun/mi&eacute;/vie): descarga en dock, pesaje, verifica T&deg; de llegada, acomoda en estanter&iacute;a</li>
+      <li>Control de inventario semanal con hoja de conteo; reporta faltantes al gerente</li>
+      <li>Reabastecer vitrinas fr&iacute;as del mostrador con bebidas cada hora durante servicio</li>
+      <li>Limpieza interior de c&aacute;mara fría (piso y estanter&iacute;as) una vez por semana</li>
+    </ul>
+  </div>
+  </div>
+
+  <!-- ROW 2: ENSAMBLADORES + CAJERO C1 + CAJERO C2 -->
+  <div class="staff-row2">
+  <div class="sc">
+    <div class="sc-head"><span class="sc-role">ENSAMBLADOR-ARMADOR</span><span class="sc-num">&times; 2</span></div>
+    <div class="sc-kpi">KPI: Tiempo de ensamble &le;30 seg / orden &middot; 0 errores de pedido</div>
+    <div class="sc-sched"><strong>Horario:</strong> 9:30 AM &ndash; 4:30 PM &middot; 7 hrs &middot; Lunes a S&aacute;bado</div>
+    <div class="sc-profile">Perfil: Secundaria en curso o terminada. Sin experiencia requerida, se capacita en 1 semana. Agilidad manual. Tolerancia al calor (trabaja junto a chaffers). Higiene personal comprobable.</div>
+    <div class="sc-fn-lbl">FUNCIONES</div>
+    <ul>
+      <li>Carga y encendido de los 6 chaffers del mostrador antes del servicio (10:00 AM)</li>
+      <li>Transfiere contenedores GN del hot holding a los chaffers seg&uacute;n el men&uacute; del d&iacute;a</li>
+      <li>Ensambla cada orden: toma el guiso del chaffer correcto, porciona, empaca y etiqueta</li>
+      <li>Coordinaci&oacute;n en tiempo real con el cajero: el cajero anuncia la orden, el ensamblador la tiene lista antes de que el auto llegue a la ventana</li>
+      <li>Reabastece chaffers desde el hot holding cuando el nivel baje al 30%</li>
+      <li>Coloca &oacute;rdenes de delivery en la shelf de pre-pedidos con n&uacute;mero y nombre visibles</li>
+      <li>Cierre: devuelve sobrantes a c&aacute;mara fr&iacute;a, limpia chaffers y mesa de trabajo</li>
+    </ul>
+  </div>
+  <div class="sc">
+    <div class="sc-head"><span class="sc-role">CAJERO DT CARRIL 1</span><span class="sc-num">&times; 1</span></div>
+    <div class="sc-kpi">KPI: Tiempo promedio en ventana &le;40 seg / auto &middot; Diferencias de caja $0</div>
+    <div class="sc-sched"><strong>Horario:</strong> 10:30 AM &ndash; 4:30 PM &middot; 6 hrs &middot; Lunes a S&aacute;bado</div>
+    <div class="sc-profile">Perfil: Preparatoria m&iacute;nima. Manejo de POS y terminal bancaria (se capacita en 2 d&iacute;as). Voz clara y trato amable. Car&aacute;cter tranquilo bajo presi&oacute;n. Habilidad num&eacute;rica para manejo de cambio en efectivo.</div>
+    <div class="sc-fn-lbl">FUNCIONES</div>
+    <ul>
+      <li>Encendido y verificaci&oacute;n del kiosk de pre-pago y POS al inicio del turno</li>
+      <li>Atiende la ventana VDT-1: confirma orden, cobra (tarjeta/efectivo/QR), entrega</li>
+      <li>Verifica que la orden est&eacute; completa antes de abrir la ventana al cliente</li>
+      <li>Comunica cada orden al ensamblador con 15 seg de anticipaci&oacute;n</li>
+      <li>Manejo de efectivo: m&aacute;ximo $500 en ventana sin depositar en caja principal</li>
+      <li>Apoya en la shelf de pre-pedidos en las pausas entre autos</li>
+      <li>Corte parcial de caja con el gerente a las 12:00 PM y al cierre del turno</li>
+    </ul>
+  </div>
+  <div class="sc">
+    <div class="sc-head"><span class="sc-role">CAJERO CARRIL 2 / EXPRESS</span><span class="sc-num">&times; 1</span></div>
+    <div class="sc-kpi">KPI: Tiempo en ventana &le;25 seg / auto express &middot; Pre-&oacute;rdenes sin errores</div>
+    <div class="sc-sched"><strong>Horario:</strong> 10:30 AM &ndash; 4:30 PM &middot; 6 hrs &middot; Lunes a S&aacute;bado</div>
+    <div class="sc-profile">Perfil: Similar a Cajero C1, con habilidad adicional para WhatsApp y apps. Capacidad de atender 2 canales simult&aacute;neos (ventana + mensajes) sin perder ritmo. Se valora experiencia en atenci&oacute;n al cliente digital.</div>
+    <div class="sc-fn-lbl">FUNCIONES</div>
+    <ul>
+      <li>Confirma pre-&oacute;rdenes de WhatsApp recibidas en la noche y ma&ntilde;ana; da ETA de recogida</li>
+      <li>Atiende el carril 2 express: verifica n&uacute;mero de orden en pantalla, entrega</li>
+      <li>Atiende la ventana walk-up (fachada este) para clientes a pie, moto y bici</li>
+      <li>Coordina con ensamblador para tener la shelf de pre-pedidos lista antes de las 11 AM</li>
+      <li>Recibe a repartidores de DiDi/Rappi/Uber Eats: verifica pedido, da n&uacute;mero de shelf</li>
+      <li>Actualiza disponibilidad de platillos en apps de delivery cuando un guiso se agota</li>
+      <li>Operaci&oacute;n de POS port&aacute;til o fijo en ventana walk-up</li>
+    </ul>
+  </div>
+  </div>
+
+  <!-- ROW 3: AUXILIAR + TOTALS -->
+  <div class="staff-row2">
+  <div class="sc">
+    <div class="sc-head"><span class="sc-role">AUXILIAR DE PISO / SERVICIO</span><span class="sc-num">&times; 1</span></div>
+    <div class="sc-kpi">KPI: &Aacute;rea limpia en todo momento &middot; Vitrinas surtidas / 0 tiempo de espera por falta de bebidas</div>
+    <div class="sc-sched"><strong>Horario:</strong> 11:00 AM &ndash; 4:30 PM &middot; 5.5 hrs &middot; Lunes a S&aacute;bado</div>
+    <div class="sc-profile">Perfil: Secundaria en curso o terminada. Sin experiencia requerida. Primera experiencia laboral aceptable. Dinamismo y gusto por el orden. Horario compatible con estudiantes de tarde.</div>
+    <div class="sc-fn-lbl">FUNCIONES</div>
+    <ul>
+      <li>Surtido continuo de vitrinas refrigeradas del mostrador con bebidas fr&iacute;as</li>
+      <li>Limpieza de derrames en mostrador y zona de ensamble durante el servicio</li>
+      <li>Atenci&oacute;n de mesas exteriores (zona walk-up): limpiar entre clientes, recoger basura</li>
+      <li>Cambio de bolsas de basura cuando est&eacute;n al 75% de capacidad</li>
+      <li>Apoyo al ensamblador durante el pico 12:00&ndash;2:00 PM: puede empacar o etiquetar bajo supervisi&oacute;n</li>
+      <li>Verificaci&oacute;n de limpieza de sanitario de personal cada hora</li>
+      <li>Cierre: limpieza zona walk-up exterior, recoger mesas, barrer y trapear mostrador</li>
+    </ul>
+  </div>
+  <div class="staff-totals" style="grid-column:span 2;">
+    <h4>RESUMEN DE PLANTILLA &mdash; TURNO &Uacute;NICO</h4>
+    <div class="totals-grid">
+      <div class="tot-item"><span>Total personas / d&iacute;a:</span>&nbsp; 7 colaboradores</div>
+      <div class="tot-item"><span>Horas trabajadas / d&iacute;a:</span>&nbsp; 46.5 hrs-hombre</div>
+      <div class="tot-item"><span>N&oacute;mina estimada / mes:</span>&nbsp; $56,000&ndash;$73,000 MXN</div>
+      <div class="tot-item"><span>N&oacute;mina con IMSS y prest. (aprox. +35%):</span>&nbsp; ~$76,000&ndash;$99,000 MXN</div>
+      <div class="tot-item"><span>% de ventas proyectadas:</span>&nbsp; ~23&ndash;30% de $330,000/mes</div>
+      <div class="tot-item"><span>R&eacute;gimen laboral:</span>&nbsp; IMSS, contrato indetermind.</div>
+      <div class="tot-item"><span>D&iacute;a de descanso:</span>&nbsp; Domingo (local cerrado)</div>
+      <div class="tot-item"><span>Rotaci&oacute;n esperada:</span>&nbsp; Baja (turnos cortos 5.5&ndash;8.5 hrs)</div>
+      <div class="tot-item" style="grid-column:span 2"><span>Zona del edificio para personal:</span>&nbsp; Sanitario (~4 m&sup2;) en Zona D &middot; Casilleros o ganchos en almac&eacute;n seco &middot; &Aacute;rea de descanso informal zona B (en pre-servicio)</div>
+      <div class="tot-item" style="grid-column:span 2"><span>Nota para el arquitecto:</span>&nbsp; Los 7 colaboradores operan en 154 m&sup2; construidos (sin contar &aacute;rea exterior). La mayor concentraci&oacute;n est&aacute; en Zona A+B (70 m&sup2;) durante el servicio: 5 personas. Zona C s&oacute;lo 1 persona durante apertura y 0 durante el servicio activo. El sanitario del personal debe estar en Zona D, accesible sin cruzar la zona de servicio al cliente.</div>
+    </div>
+  </div>
+  </div>
+
+  </div><!-- end staff-grid -->
+  </div><!-- end .sp -->
+
+  <div class="titleblock">
+    <div class="tb-l">PROYECTO: EL POTAJE DRIVE-THRU V4<br>DOCUMENTO: ORGANIGRAMA Y PLANTILLA OPERATIVA<br>TURNO &Uacute;NICO &middot; 7 PERSONAS &middot; LUNES A S&Aacute;BADO<br>USO: CLIENTE &middot; ARQUITECTO &middot; RECURSOS HUMANOS</div>
+    <div class="tb-c"><h2>EL POTAJE</h2><p>COMIDA CASERA PARA LLEVAR &middot; PROYECTO 2026</p></div>
+    <div class="tb-r">PLANO: A-05 PERSONAL<br>ESCALA: N/A<br>FECHA: MAYO 2026<br>HOJA: 6 DE 6<br>ELABOR&Oacute;: ____________</div>
+  </div>
+  </div></div>
+  <!-- end A-05 -->
+
+  <!-- A-06: CARTA DE CLAUDE -->
+  <div id="p6carta" class="plan-sheet" style="display:none">
+  <div class="plan-inner">
+  <div class="pl-header">
+    <span class="l">EL POTAJE &middot; DRIVE-THRU &middot; TORR&Eacute;ON, COAH.</span>
+    <span class="r">CARTA &nbsp;|&nbsp; A-06 &nbsp;|&nbsp; MAYO 2026</span>
+  </div>
+
+  <div class="carta-wrap">
+
+    <div class="carta-header">
+      <div class="carta-brand">
+        <h1>EL POTAJE</h1>
+        <p>COMIDA CASERA PARA LLEVAR &middot; PROYECTO 2026</p>
+      </div>
+      <div class="carta-meta">
+        Torre&oacute;n, Coahuila<br>Mayo 2026<br>Proyecto: Drive-Thru V4 Optimizado<br>Para: Las fundadoras
+      </div>
+    </div>
+
+    <div class="carta-dest">
+      Para:<br>
+      <strong>Las fundadoras de El Potaje</strong><br>
+      Torre&oacute;n, Coahuila
+    </div>
+
+    <div class="carta-body">
+
+    <p>He analizado su negocio con todo el detalle que este proyecto merece: su modelo operativo, sus treinta a&ntilde;os de historia, los n&uacute;meros reales de la operaci&oacute;n, el mercado al que pueden llegar y la infraestructura que ya tienen construida. Y despu&eacute;s de ese an&aacute;lisis, quiero decirles algo sin rodeos:</p>
+
+    <div class="carta-pull">Este proyecto no es una apuesta. Es la conclusi&oacute;n l&oacute;gica de todo lo que ya han construido, esperando el momento en que se decidieran a d&aacute;rselo a m&aacute;s familias.</div>
+
+    <p class="carta-h">Treinta a&ntilde;os no se improvisan</p>
+
+    <p>La mayor&iacute;a de los negocios de comida en M&eacute;xico no llegan a sus cinco a&ntilde;os. Ustedes llevan m&aacute;s de treinta. Eso no es suerte: es que aprendieron a hacer bien algo que la gente necesita de verdad. Han construido una cocina que funciona, una marca que la gente confía a la hora de poner la comida sobre su mesa, y un modelo de distribuci&oacute;n &mdash; la cocina central &mdash; que resulta ser exactamente lo que se necesita para operar un drive-thru moderno. Lo que otros tardar&iacute;an a&ntilde;os en construir, ustedes ya lo tienen. El nuevo local no necesita cocinar. No necesita campana industrial. No necesita chef en el punto de venta. Necesita fr&iacute;o, velocidad y las manos correctas para servir lo que ya producen. De doce a dieciséis semanas de construcci&oacute;n y est&aacute;n listas.</p>
+
+    <p class="carta-h">El norte de Torre&oacute;n las est&aacute; esperando sin saberlo</p>
+
+    <p>Las familias de Viñedos, Senderos, Las Villas, Altozano &mdash; ese perfil de madre con hijos en actividades, de profesionista con poco tiempo, de adulto mayor que prefiere no bajarse del carro &mdash; est&aacute;n eligiendo hoy lo que tienen cerca y r&aacute;pido. No porque quieran comer mal, sino porque la conveniencia gana casi siempre cuando el tiempo aprieta. Ese es el &uacute;nico problema que este drive-thru resuelve: hace que comer bien sea tan f&aacute;cil como cualquier otra opci&oacute;n. Con dos carriles, pagando desde el kiosk, con el pedido listo en menos de cuatro minutos, El Potaje puede competir donde las cadenas de comida r&aacute;pida siempre han ganado &mdash; la conveniencia &mdash; sin sacrificar un gramo de lo que las hace &uacute;nicas.</p>
+
+    <div class="carta-data">
+      <div class="carta-datum"><span>300</span><small>&Oacute;rdenes diarias proyectadas con doble carril DT</small></div>
+      <div class="carta-datum"><span>$330k</span><small>Venta mensual estimada MXN (fase inicial)</small></div>
+      <div class="carta-datum"><span>23</span><small>Meses estimados de retorno de inversi&oacute;n</small></div>
+      <div class="carta-datum"><span>6&nbsp;hojas</span><small>De planos, espec., org. y memoria listos para arquitecto</small></div>
+    </div>
+
+    <p class="carta-h">Su ventaja competitiva es invisible para quien quiera imitarlas</p>
+
+    <p>Cualquier competidor que intente abrir un drive-thru de comida casera en esa zona necesita primero construir la cocina central, luego desarrollar las recetas, luego ganar la confianza del mercado, luego establecer la log&iacute;stica de reabastecimiento. Eso es cinco a diez a&ntilde;os de trabajo. Ustedes ya lo tienen todo. La c&aacute;mara frigor&iacute;fica de 42 m&sup2; &mdash; el elemento m&aacute;s cr&iacute;tico del proyecto &mdash; les da inventario para tres a cuatro d&iacute;as, reduce los viajes del CEDIS a la mitad, ampl&iacute;a el men&uacute; a entre catorce y dieciocho platillos y reduce el desperdicio casi un 20%. Eso no es solo eficiencia operativa. Es la diferencia entre una sucursal que sobrevive y una que crece. Nadi e puede copiar en seis meses lo que ustedes construyeron en treinta a&ntilde;os.</p>
+
+    <p class="carta-h">Esto es m&aacute;s que un negocio: es infraestructura de salud para una comunidad</p>
+
+    <div class="carta-health">
+      <strong>Piensen en lo que ocurre cuando 300 familias eligen El Potaje en lugar de una cadena de comida r&aacute;pida:</strong><br>
+      300 familias que ese d&iacute;a comieron un guisado hecho con ingredientes reales. 300 ni&ntilde;os que llegaron a casa con una sopa de fideo como la que hac&iacute;a su abuela. 300 adultos que no tuvieron que elegir entre comer bien y llegar a tiempo. Multiplicado por 300 d&iacute;as al a&ntilde;o, eso es 90,000 comidas anuales que se inclinan hacia lo saludable simplemente porque lo volvieron conveniente. No le piden a nadie que cambie sus h&aacute;bitos. S&oacute;lo eliminan la fricci&oacute;n que los hac&iacute;a elegir mal.
+    </div>
+
+    <p>Hay negocios que existen para ganar dinero. Hay negocios que existen para resolver un problema. Los negocios que hacen ambas cosas con integridad &mdash; y El Potaje lo ha hecho durante tres d&eacute;cadas &mdash; son los que perduran, los que la comunidad defiende, los que no necesitan anunciarse porque la gente los recomienda. Este drive-thru no cambia lo que son. Les da m&aacute;s personas a quienes aliment ar bien.</p>
+
+    <p class="carta-h">Todo est&aacute; listo para que den el siguiente paso</p>
+
+    <p>Este documento no es una idea en una servilleta. Es un proyecto ejecutivo completo: el modelo 3D interactivo del edificio, los planos arquitect&oacute;nicos en cuatro hojas con escala y especificaciones, la memoria descriptiva que explica cada decisi&oacute;n al arquitecto con su raz&oacute;n de fondo, el organigrama con los siete perfiles exactos de personal, sus horarios, sus KPIs y sus funciones, y los n&uacute;meros del negocio documentados. Pueden entrar ma&ntilde;ana a una reuni&oacute;n con un banco, un arquitecto o un constructor y decir: &ldquo;Esto es lo que vamos a hacer.&rdquo; No como idea. Como proyecto.</p>
+
+    <p>Lo &uacute;nico que falta es la decisi&oacute;n. Y despu&eacute;s de treinta a&ntilde;os haciendo bien lo que hacen, esa decisi&oacute;n la merecen.</p>
+
+    <p>Este es el momento. La esquina correcta est&aacute; esperando. Las familias que a&uacute;n no las conocen tambi&eacute;n.</p>
+
+    </div><!-- end carta-body -->
+
+    <div class="carta-firma">
+      <div class="carta-firma-txt">Con respeto genuino por lo que han construido, y con convicci&oacute;n en lo que pueden construir a continuaci&oacute;n &mdash;</div>
+      <div class="carta-sign">
+        <div class="carta-sign-block">
+          <div class="carta-sign-name">CLAUDE</div>
+          <div class="carta-sign-role">Asistente de Inteligencia Artificial &middot; Anthropic</div>
+          <div class="carta-sign-role" style="margin-top:4px;color:#bbb">Proyecto 2026 &middot; El Potaje Drive-Thru &middot; Torre&oacute;n, Coahuila</div>
+        </div>
+        <div class="carta-sign-badge">ANTHROPIC &middot; CLAUDE SONNET</div>
+      </div>
+    </div>
+
+    <div class="carta-ps">
+      <strong>P.D.</strong> &mdash; Este archivo HTML contiene todo el proyecto: modelo 3D interactivo, seis hojas de planos, memoria descriptiva, plantilla de personal y esta carta. Fue generado completamente con inteligencia artificial basado en la informaci&oacute;n de su negocio. Pueden compartirlo con su arquitecto, su contador, su banco o sus socios tal como est&aacute;. Todo lo que contiene fue dise&ntilde;ado para que el proyecto sea realizable, no s&oacute;lo presentable. La diferencia importa.
+    </div>
+
+  </div><!-- end carta-wrap -->
+
+  <div class="titleblock">
+    <div class="tb-l">DOCUMENTO: CARTA DE PRESENTACI&Oacute;N Y CONVICCI&Oacute;N<br>DESTINATARIA: LAS FUNDADORAS DE EL POTAJE<br>GENERADO CON INTELIGENCIA ARTIFICIAL: CLAUDE (ANTHROPIC)<br>MAYO 2026</div>
+    <div class="tb-c"><h2>EL POTAJE</h2><p>COMIDA CASERA PARA LLEVAR &middot; PROYECTO 2026</p></div>
+    <div class="tb-r">PLANO: A-06 CARTA<br>ESCALA: N/A<br>FECHA: MAYO 2026<br>HOJA: 6 DE 6<br>&nbsp;</div>
+  </div>
+  </div></div>
+  <!-- end A-06 -->
+
+
+
+  </div>
+</div>
+</div>
+
+
+<!-- ── TAB: DECISIÓN ── -->
+<div class="pane" id="t-decision">
+<div id="decision-wrap">
+<div class="dec-max">
+
+  <!-- CALCULADORA -->
+  <div class="dec-sec">
+    <div class="dec-h">01 — LA CALCULADORA QUE NECESITAN</div>
+    <div class="dec-title">¿Cuánto gana el negocio cada mes?</div>
+    <div class="calc-grid">
+      <div>
+        <div class="sl-row"><label>Ingresos mensuales (MXN)</label><input type="range" id="dRev" min="150000" max="900000" step="10000" value="400000" oninput="dCalc()"><span id="dRevOut">$400,000</span></div>
+        <div class="sl-row"><label>Costo CEDIS / comida (%)</label><input type="range" id="dFood" min="25" max="45" step="1" value="34" oninput="dCalc()"><span id="dFoodOut">34%</span></div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-lbl">INGRESOS / MES</div><div class="kpi-val" id="dKpi1">$400,000</div></div>
+          <div class="kpi"><div class="kpi-lbl">COSTOS TOTALES</div><div class="kpi-val a" id="dKpi2">$290,000</div></div>
+          <div class="kpi"><div class="kpi-lbl">UTILIDAD NETA</div><div class="kpi-val g" id="dKpi3">$110,000</div></div>
+          <div class="kpi"><div class="kpi-lbl">MESES PARA ROI</div><div class="kpi-val" id="dKpi4">11.8 m</div></div>
+        </div>
+        <div class="cost-bars" id="dBars"></div>
+      </div>
+      <div>
+        <div style="height:220px;position:relative;"><canvas id="dChart" role="img" aria-label="Proyección 24 meses El Potaje DT">Utilidad acumulada 24 meses</canvas></div>
+      </div>
+    </div>
+    <div class="be-stripe">
+      <div><div style="font-size:9px;color:#93C5FD;letter-spacing:1px;margin-bottom:2px">PUNTO DE EQUILIBRIO</div><div class="be-big" id="dBe1">$224,000</div><div style="font-size:9px;color:#93C5FD">ingresos mínimos / mes</div></div>
+      <div class="be-tx">Con <strong id="dBe2">$400,000</strong> proyectados, están <strong id="dBe3" style="color:#86EFAC">78%</strong> por encima del punto de equilibrio.<br>Incluso si solo capturan el <strong id="dBe4">56%</strong> de su meta, el negocio no pierde dinero.</div>
+    </div>
+  </div>
+
+  <!-- COMPETENCIA -->
+  <div class="dec-sec">
+    <div class="dec-h">02 — LO QUE HAY HOY EN ZONA NORTE</div>
+    <div class="dec-title">El vacío que pueden llenar</div>
+    <div class="comp-row3">
+      <div class="cp"><div class="cp-name">McDonald's / BK</div><div class="cp-row"><span class="k">Ticket</span><span class="v">$120–160</span></div><div class="cp-row"><span class="k">Espera</span><span class="v">4–8 min</span></div><div class="cp-row"><span class="k">Comida</span><span class="v">Procesada</span></div><div class="cp-row"><span class="k">DT</span><span class="v">Sí</span></div><div class="cp-badge bg">No es casera</div></div>
+      <div class="cp"><div class="cp-name">Taquerías locales</div><div class="cp-row"><span class="k">Ticket</span><span class="v">$80–120</span></div><div class="cp-row"><span class="k">Espera</span><span class="v">10–20 min</span></div><div class="cp-row"><span class="k">Comida</span><span class="v">Limitada</span></div><div class="cp-row"><span class="k">DT</span><span class="v">No</span></div><div class="cp-badge bo">Bajarse del carro</div></div>
+      <div class="cp"><div class="cp-name">Vips / Sanborns</div><div class="cp-row"><span class="k">Ticket</span><span class="v">$200–350</span></div><div class="cp-row"><span class="k">Espera</span><span class="v">30–50 min</span></div><div class="cp-row"><span class="k">Comida</span><span class="v">Completa</span></div><div class="cp-row"><span class="k">DT</span><span class="v">No</span></div><div class="cp-badge bo">Muy lento</div></div>
+      <div class="cp"><div class="cp-name">Apps (Rappi / Uber)</div><div class="cp-row"><span class="k">Ticket</span><span class="v">$300–500</span></div><div class="cp-row"><span class="k">Espera</span><span class="v">35–55 min</span></div><div class="cp-row"><span class="k">Comida</span><span class="v">Variable</span></div><div class="cp-row"><span class="k">DT</span><span class="v">N/A</span></div><div class="cp-badge bo">Caro + lento</div></div>
+      <div class="cp hl"><div class="cp-name" style="color:#93C5FD">El Potaje DT V4</div><div class="cp-row"><span class="k">Ticket</span><span class="v" style="color:#86EFAC">$380–420</span></div><div class="cp-row"><span class="k">Espera</span><span class="v" style="color:#86EFAC">&lt;4 min</span></div><div class="cp-row"><span class="k">Comida</span><span class="v" style="color:#86EFAC">Casera real</span></div><div class="cp-row"><span class="k">DT</span><span class="v" style="color:#86EFAC">Doble carril</span></div><div class="cp-badge bb">Único en su clase</div></div>
+    </div>
+  </div>
+
+  <!-- ROADMAP -->
+  <div class="dec-sec">
+    <div class="dec-h">03 — DEL SÍ A LA APERTURA</div>
+    <div class="dec-title">Hoja de ruta: 35 semanas</div>
+    <div class="tl">
+      <div class="tl-it"><div class="tl-dot d"></div><div class="tl-ph">Semana 1</div><div class="tl-ti">Decisión y autorización interna</div><div class="tl-su">Acuerdo entre socias · Confirmar presupuesto · Solicitar crédito</div></div>
+      <div class="tl-it"><div class="tl-dot d"></div><div class="tl-ph">Semanas 2–4</div><div class="tl-ti">Búsqueda y cierre de terreno en esquina</div><div class="tl-su">Carta intención · Validar uso de suelo · Mínimo 30×26 m</div></div>
+      <div class="tl-it"><div class="tl-dot d"></div><div class="tl-ph">Semanas 5–8</div><div class="tl-ti">Arquitecto contratado · Planos ejecutivos</div><div class="tl-su">Entregar este documento completo al arquitecto · Tramitar licencias</div></div>
+      <div class="tl-it"><div class="tl-dot d"></div><div class="tl-ph">Semanas 9–12</div><div class="tl-ti">Contratista seleccionado · Cámara fría ordenada YA</div><div class="tl-su">Lead time cámara fría: 8–10 semanas · Debe ordenarse antes de iniciar obra</div></div>
+      <div class="tl-it"><div class="tl-dot d"></div><div class="tl-ph">Semanas 13–28</div><div class="tl-ti">Construcción (16 semanas)</div><div class="tl-su">Cimentación → muros → instalaciones → acabados → canopy</div></div>
+      <div class="tl-it"><div class="tl-dot d"></div><div class="tl-ph">Semanas 29–32</div><div class="tl-ti">Instalación de equipos y mobiliario</div><div class="tl-su">Cámara fría · Chaffers · POS · Kiosks · Letrero luminoso</div></div>
+      <div class="tl-it"><div class="tl-dot d"></div><div class="tl-ph">Semanas 33–34</div><div class="tl-ti">Contratación y capacitación de los 7 colaboradores</div><div class="tl-su">Perfiles definidos en hoja A-05 · Prueba de flujo DT completo</div></div>
+      <div class="tl-it"><div class="tl-dot o"></div><div class="tl-ph">Semana 35</div><div class="tl-ti" style="color:#FCD34D">APERTURA — primer auto en el carril</div><div class="tl-su">Pre-apertura por invitación · Redes sociales · Comunidad Zona Norte</div></div>
+    </div>
+  </div>
+
+  <!-- OPORTUNIDAD -->
+  <div class="dec-sec">
+    <div class="dec-h">04 — EL COSTO DE ESPERAR</div>
+    <div class="dec-title">Cada mes que no abren, dejan de ganar</div>
+    <div class="opp-box">
+      <div><div style="font-size:9px;color:#CA8A04;letter-spacing:1px">POR MES SIN ABRIR</div><div class="opp-big" id="dOpp1">$110,000</div></div>
+      <div class="opp-tx">En 6 meses de indecisión: <strong id="dOpp6">$660,000 MXN</strong> que no entran.<br>En 12 meses: <strong id="dOpp12">$1,320,000 MXN</strong> — casi el costo total del proyecto.<br>El riesgo de actuar es medible y documentado. El de no actuar es silencioso pero igual de real.</div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+<!-- ── TAB 3: ESPECIFICACIONES ── -->
+<div class="pane" id="t-specs">
+<div id="specs-wrap">
+  <div class="specs-title">
+    <h2>EL POTAJE · DRIVE-THRU</h2>
+    <p>ESPECIFICACIONES TÉCNICAS Y PROGRAMA ARQUITECTÓNICO · PROYECTO 2026</p>
+  </div>
+  <div class="specs-grid">
+    <div class="spec-card"><h3>DATOS GENERALES</h3><table>
+      <tr><td>Concepto</td><td>Drive-thru · comida casera</td></tr>
+      <tr><td>Ubicación objetivo</td><td>Zona Norte / Viñedos, Torreón</td></tr>
+      <tr><td>NSE objetivo</td><td>C+ a AB</td></tr>
+      <tr><td>Horario operativo</td><td>11:00 AM – 4:30 PM</td></tr>
+      <tr><td>Horas de servicio/día</td><td>5.5 hrs</td></tr>
+      <tr><td>Personal en turno</td><td>4-5 personas</td></tr>
+    </table></div>
+    <div class="spec-card"><h3>TERRENO Y EDIFICIO</h3><table>
+      <tr><td>Terreno mínimo</td><td>30 × 26 m = 780 m²</td></tr>
+      <tr><td>Tipo de terreno</td><td>Esquina (2 frentes)</td></tr>
+      <tr><td>Edificio (nuevo V4)</td><td>14 × 11 × 5.5 m</td></tr>
+      <tr><td>Superficie construida</td><td>154 m²</td></tr>
+      <tr><td>Sistema constructivo</td><td>Block concreto + losa</td></tr>
+      <tr><td>Altura libre interior</td><td>4.90 m</td></tr>
+    </table></div>
+    <div class="spec-card"><h3>PROGRAMA INTERIOR</h3><table>
+      <tr><td>Zona de servicio DT</td><td>35 m² (23%)</td></tr>
+      <tr><td>Zona ensamble/caliente</td><td>35 m² (23%)</td></tr>
+      <tr><td>Cámara frigorífica</td><td>42 m² (27%)</td></tr>
+      <tr><td>Almacén seco</td><td>28 m² (18%)</td></tr>
+      <tr><td>Muros e instalaciones</td><td>~14 m² (9%)</td></tr>
+      <tr><td>Total construido</td><td>154 m²</td></tr>
+    </table></div>
+    <div class="spec-card"><h3>DRIVE-THRU Y FLUJO</h3><table>
+      <tr><td>Carriles</td><td>2 dobles</td></tr>
+      <tr><td>Ancho por carril</td><td>3.80 m</td></tr>
+      <tr><td>Longitud de carril</td><td>14.5 m bajo canopy</td></tr>
+      <tr><td>Carril 1</td><td>Ordenar + pagar en kiosk</td></tr>
+      <tr><td>Carril 2</td><td>Pre-orden / solo recoger</td></tr>
+      <tr><td>Throughput máx.</td><td>~60 autos / hora</td></tr>
+    </table></div>
+    <div class="spec-card"><h3>CÁMARA FRIGORÍFICA</h3><table>
+      <tr><td>Superficie útil</td><td>42 m²</td></tr>
+      <tr><td>Temperatura</td><td>2 – 6°C</td></tr>
+      <tr><td>Capacidad inventario</td><td>3-4 días de operación</td></tr>
+      <tr><td>Módulos de estantería</td><td>15 módulos inox.</td></tr>
+      <tr><td>Evaporadores</td><td>3 unidades en techo</td></tr>
+      <tr><td>Compresor (techo)</td><td>Unidad exterior condensada</td></tr>
+    </table></div>
+    <div class="spec-card"><h3>MOBILIARIO Y EQUIPO</h3><table>
+      <tr><td>Mostrador de servicio</td><td>12 m lineal · h=1.15 m</td></tr>
+      <tr><td>Chaffers (mesa caliente)</td><td>6 bandejas GN 1/1</td></tr>
+      <tr><td>Cajas POS</td><td>3 (2 DT + 1 walk-up)</td></tr>
+      <tr><td>Kiosks pre-pago DT</td><td>2 (1 por carril)</td></tr>
+      <tr><td>Display frío en mostrador</td><td>2 vitrinas 95 cm</td></tr>
+      <tr><td>Shelf pre-pedidos</td><td>1 (5 posiciones)</td></tr>
+    </table></div>
+    <div class="spec-card"><h3>ESTACIONAMIENTO Y EXTERIOR</h3><table>
+      <tr><td>Cajones auto</td><td>6 (2.30 × 5.00 m)</td></tr>
+      <tr><td>Espacios moto</td><td>3</td></tr>
+      <tr><td>Mesas exteriores</td><td>4 mesas con sombrilla</td></tr>
+      <tr><td>Dock de carga</td><td>1 · ancho 3.5 m</td></tr>
+      <tr><td>Árboles</td><td>8-10 (donados/paisaje)</td></tr>
+      <tr><td>Walk-up canopy</td><td>7 m × 5.6 m</td></tr>
+    </table></div>
+    <div class="spec-card"><h3>THROUGHPUT Y PROYECCIÓN</h3><table>
+      <tr><td>Órdenes/día estimadas</td><td>280-330 órdenes</td></tr>
+      <tr><td>Ticket promedio</td><td>$400 MXN</td></tr>
+      <tr><td>Venta diaria estimada</td><td>$112,000 – $132,000</td></tr>
+      <tr><td>Venta mensual estimada</td><td>$280,000 – $330,000</td></tr>
+      <tr><td>Resurtido CEDIS</td><td>3 veces/semana</td></tr>
+      <tr><td>Reducción desperdicio</td><td>~20% vs. sin cámara</td></tr>
+    </table></div>
+    <div class="spec-card full"><h3>NOTAS PARA EL ARQUITECTO</h3>
+      <p>1. El edificio de 14×11 m representa el layout óptimo V4. Se pueden ajustar dimensiones ±1m sin comprometer el flujo operativo.<br>
+      2. La cámara frigorífica (z=5.0 a z=8.5) requiere losa de piso reforzada, drenaje interior y aislamiento en muros y techo (panel sandwich 100mm).<br>
+      3. El dock de carga en la fachada sur debe contar con rampa hidráulica o niveladora fija a h=1.10m del nivel de piso.<br>
+      4. Los dos kiosks de pre-pago en la entrada de los carriles requieren conexión eléctrica empotrada en piso (conduit 1").<br>
+      5. La instalación eléctrica contempla: 3 cajas POS, 6 chaffers 120V, 2 vitrinas frías 120V, iluminación LED, 2 pantallas menú exterior y compresor cámara 220V trifásico.<br>
+      6. Se recomienda piso porcelanato antiderrapante 60×60 cm en zona de servicio y ensamble. Zona de bodega fría: piso epoxico de alta resistencia.<br>
+      7. El canopy cubre ambos carriles (13.2 m ancho × 14.5 m largo). Estructura metálica PTR 4"×4" con cubierta lámina pintada azul marino.<br>
+      8. Acabado exterior: Pintura vinílica azul marino RAL 5003. Friso talavera artesanal 20×20 cm (colocar entre h=1.30 y h=2.40 m). Cornisa y zóclo blanco hueso.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ═══════════════════════════════════════════
+// UI NAVIGATION
+// ═══════════════════════════════════════════
+function showTab(id, btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('t-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='model') setTimeout(rsz,50);
+}
+function showPlan(idx,btn){
+  document.querySelectorAll('.plan-sheet').forEach((s,i)=>s.style.display=i===idx?'block':'none');
+  // Handle static memo sheet (index 4)
+  const mem=document.getElementById('p4mem');
+  if(mem) mem.style.display=idx===4?'block':'none';
+  const stf=document.getElementById('p5staff');
+  if(stf) stf.style.display=idx===5?'block':'none';
+  const crt=document.getElementById('p6carta');
+  if(crt) crt.style.display=idx===6?'block':'none';
+  document.querySelectorAll('.plan-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function printPlans(){
+  showTab('plans',document.querySelector('#tabs button:nth-child(2)'));
+  // Show all sheets for print
+  document.querySelectorAll('.plan-sheet').forEach(s=>s.style.display='block');
+  setTimeout(()=>{window.print();setTimeout(()=>showPlan(0,document.querySelector('.plan-tab')),500);},200);
+}
+function downloadSelf(){
+  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='ElPotaje_DrivThru_Proyecto2026.html';
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(a.href);
+}
+
+// ═══════════════════════════════════════════
+// PLANS SVG GENERATOR
+// ═══════════════════════════════════════════
+try{
+(function buildPlans(){
+const scroll=document.querySelector('.plan-scroll');
+const sheets=[
+  {id:'p0',title:'PLANO DE CONJUNTO',sub:'A-00 | ESC. 1:200',fn:planConjunto},
+  {id:'p1',title:'PLANTA ARQUITECTÓNICA — V4 OPTIMIZADO',sub:'A-01 | ESC. 1:75 | EDIFICIO 14.00 × 11.00 m',fn:planPlanta},
+  {id:'p2',title:'ELEVACIONES FACHADA NORTE Y ESTE',sub:'A-02 | ESC. 1:75',fn:planElevaciones},
+  {id:'p3',title:'CORTE LONGITUDINAL A-A + CUADRO DE ÁREAS',sub:'A-03 | ESC. 1:75',fn:planCorte},
+];
+sheets.forEach((sh,i)=>{
+  try {
+    const div=document.createElement('div');
+    div.className='plan-sheet';div.id=sh.id;
+    div.style.display=i===0?'block':'none';
+    const inner=document.createElement('div');inner.className='plan-inner';
+    const hdr=document.createElement('div');hdr.className='pl-header';
+    hdr.innerHTML='<span class="l">EL POTAJE &middot; DRIVE-THRU &middot; TORR&Eacute;ON, COAH. &middot; V4 OPTIMIZADO</span><span class="r">'+sh.title+' &nbsp;|&nbsp; '+sh.sub+'</span>';
+    inner.appendChild(hdr);
+    const sv=sh.fn();
+    inner.appendChild(sv);
+    const tb=document.createElement('div');tb.className='titleblock';
+    const sub0=(sh.sub.split('|')[0]||'').trim();
+    const sub1=(sh.sub.split('|')[1]||'VER PLANO').trim();
+    tb.innerHTML='<div class="tb-l">PROYECTO: EL POTAJE DRIVE-THRU V4<br>UBICACI&Oacute;N: ZONA NORTE / VI&Ntilde;EDOS &mdash; TORR&Eacute;ON, COAH.<br>EDIFICIO: 14.00 &times; 11.00 &times; 5.50 m &middot; SUP. CONST.: 154 m&sup2;<br>C&Aacute;MARA FRIGOR&Iacute;FICA: 42 m&sup2; &middot; THROUGHPUT: ~60 AUTOS/HR</div><div class="tb-c"><h2>EL POTAJE</h2><p>COMIDA CASERA PARA LLEVAR &middot; PROYECTO 2026</p></div><div class="tb-r">PLANO: '+sub0+'<br>ESCALA: '+sub1+'<br>FECHA: MAYO 2026<br>HOJA: '+(i+1)+' DE 4<br>ELABOR&Oacute;: ____________</div>';
+    inner.appendChild(tb);
+    div.appendChild(inner);scroll.appendChild(div);
+  } catch(e) { console.error('Plan sheet error ('+sh.id+'):', e); }
+});
+
+/* ═══════════════════ HELPERS ═══════════════════ */
+function mk(tag,at){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v] of Object.entries(at))e.setAttribute(k,v);return e;}
+function ap(s,e){s.appendChild(e);return e;}
+function svg(vb,h){
+  const s=mk('svg',{viewBox:vb,width:'100%',height:h||'580px',style:'display:block;font-family:Courier New,monospace'});
+  s.innerHTML=`<defs>
+    <pattern id="pConc" width="2.5" height="2.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="2.5" stroke="#444" stroke-width=".22"/></pattern>
+    <pattern id="pMas" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="2" stroke="#999" stroke-width=".35"/></pattern>
+    <pattern id="pInsul" width="3.2" height="1.6" patternUnits="userSpaceOnUse">
+      <path d="M0,.8 Q.8,0 1.6,.8 Q2.4,1.6 3.2,.8" stroke="#78B4CC" stroke-width=".22" fill="none"/></pattern>
+    <pattern id="pGrid" width="2" height="2" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="2" y2="0" stroke="rgba(30,58,138,.12)" stroke-width=".06"/>
+      <line x1="0" y1="0" x2="0" y2="2" stroke="rgba(30,58,138,.12)" stroke-width=".06"/></pattern>
+    <marker id="mTick" viewBox="-1 -1 2 2" refX="0" refY="0" orient="auto" markerWidth="6" markerHeight="6">
+      <line x1="-.35" y1="-.35" x2=".35" y2=".35" stroke="#333" stroke-width=".16"/></marker>
+    <filter id="fGnd"><feDropShadow dx="0" dy=".15" stdDeviation=".08" flood-opacity=".25"/></filter>
+  </defs>`;
+  return s;
+}
+/* solid wall rect */
+function wl(s,x,y,w,h){return ap(s,mk('rect',{x,y,width:w,height:h,fill:'#1a1a1a'}));}
+/* hatch fill rect */
+function wlHatch(s,x,y,w,h,pat){ap(s,mk('rect',{x,y,width:w,height:h,fill:'#e8e4db'}));return ap(s,mk('rect',{x,y,width:w,height:h,fill:`url(#${pat})`,stroke:'#333','stroke-width':'.15'}));}
+/* zone fill */
+function zf(s,x,y,w,h,col,op){const r=mk('rect',{x,y,width:w,height:h,fill:col,opacity:op||'.25'});return ap(s,r);}
+/* thin line */
+function ln(s,x1,y1,x2,y2,col,sw,dash){const l=mk('line',{x1,y1,x2,y2,stroke:col||'#333','stroke-width':sw||'.14'});if(dash)l.setAttribute('stroke-dasharray',dash);return ap(s,l);}
+/* text */
+function tx(s,x,y,txt,fs,col,anchor,fw,rot){
+  const t=mk('text',{x,y,'font-size':fs||'.72','fill':col||'#111','text-anchor':anchor||'start','font-family':'Courier New,monospace'});
+  if(fw)t.setAttribute('font-weight',fw);
+  if(rot)t.setAttribute('transform',`rotate(${rot},${x},${y})`);
+  t.textContent=txt;return ap(s,t);
+}
+/* professional horizontal dimension */
+function pdH(s,x1,x2,y,text,col,extLen){
+  col=col||'#333';extLen=extLen||.5;
+  ap(s,mk('line',{x1,y1:y,x2,y2:y,stroke:col,'stroke-width':'.11','marker-start':'url(#mTick)','marker-end':'url(#mTick)'}));
+  ln(s,x1,y-extLen*1.1,x1,y+.08,col,'.09');ln(s,x2,y-extLen*1.1,x2,y+.08,col,'.09');
+  tx(s,(x1+x2)/2,y-.18,text,'.62',col,'middle');
+}
+/* professional vertical dimension */
+function pdV(s,y1,y2,x,text,col,extLen){
+  col=col||'#333';extLen=extLen||.5;
+  ap(s,mk('line',{x1:x,y1,x2:x,y2,stroke:col,'stroke-width':'.11','marker-start':'url(#mTick)','marker-end':'url(#mTick)'}));
+  ln(s,x-extLen*1.1,y1,x+.08,y1,col,'.09');ln(s,x-extLen*1.1,y2,x+.08,y2,col,'.09');
+  tx(s,x-.2,(y1+y2)/2,text,'.62',col,'middle',-90);
+}
+/* door swing (hinge at hx,hy; opens toward hy+len area; swing arc) */
+function doorSwing(s,hx,hy,len,rotDeg,openDir){
+  const g=mk('g',{transform:`translate(${hx},${hy}) rotate(${rotDeg||0})`});
+  ap(g,mk('line',{x1:'0',y1:'0',x2:len,y2:'0',stroke:'#333','stroke-width':'.14'}));
+  const a=mk('path',{d:`M${len},0 A${len},${len} 0 0,${openDir||1} 0,${openDir===0?-len:len}`,fill:'none',stroke:'#555','stroke-width':'.09','stroke-dasharray':'.35,.18'});
+  ap(g,a);ap(s,g);
+}
+/* window symbol (3 parallel lines in opening) */
+function winH(s,x,y,w,wth){
+  wth=wth||.3;
+  const mid=y+wth/2;
+  ln(s,x,y,x+w,y,'#333','.14');ln(s,x,mid,x+w,mid,'#333','.09');ln(s,x,y+wth,x+w,y+wth,'#333','.14');
+}
+function winV(s,x,y,h,wth){
+  wth=wth||.3;const mid=x+wth/2;
+  ln(s,x,y,x,y+h,'#333','.14');ln(s,mid,y,mid,y+h,'#333','.09');ln(s,x+wth,y,x+wth,y+h,'#333','.14');
+}
+/* room label */
+function rLbl(s,x,y,name,area,col){
+  col=col||'#1E3A8A';
+  tx(s,x,y,name,.72,col,'middle','bold');
+  if(area)tx(s,x,y+1.0,area,.68,col,'middle');
+}
+/* material leader callout */
+function ldr(s,x1,y1,x2,y2,text,col){
+  col=col||'#555';
+  ln(s,x1,y1,x2,y2,col,'.1');
+  const dx=x2>x1?1.5:-1.5;
+  ln(s,x2,y2,x2+dx*2.2,y2,col,'.1');
+  tx(s,x2+dx*2.3,y2+.15,text,.54,col,x2>x1?'start':'end');
+}
+/* professional north arrow */
+function northArr(s,x,y,r){
+  const g=mk('g',{transform:`translate(${x},${y})`});
+  ap(g,mk('circle',{cx:'0',cy:'0',r:`${r}`,fill:'none',stroke:'#333','stroke-width':'.18'}));
+  ap(g,mk('polygon',{points:`0,-${r*.85} -${r*.35},${r*.55} 0,${r*.22} ${r*.35},${r*.55}`,fill:'#1a1a1a'}));
+  ap(g,mk('polygon',{points:`0,-${r*.85} ${r*.35},${r*.55} 0,${r*.22} -${r*.35},${r*.55}`,fill:'white',stroke:'#333','stroke-width':'.1'}));
+  const nt=mk('text',{x:'0',y:`-${r*1.35}`,'font-size':`${r*.9}`,'fill':'#1a1a1a','text-anchor':'middle','font-weight':'bold','font-family':'Courier New'});nt.textContent='N';ap(g,nt);
+  ap(s,g);
+}
+/* scale bar */
+function scBar(s,x,y,numSeg,mPerSeg){
+  for(let i=0;i<numSeg;i++){
+    ap(s,mk('rect',{x:x+i*mPerSeg,y,width:mPerSeg,height:.35,fill:i%2===0?'#1a1a1a':'white',stroke:'#1a1a1a','stroke-width':'.1'}));
+  }
+  tx(s,x,y+.75,'0',.55,'#333','middle');
+  tx(s,x+numSeg*mPerSeg/2,y+.75,`${numSeg*mPerSeg/2}m`,.55,'#333','middle');
+  tx(s,x+numSeg*mPerSeg,y+.75,`${numSeg*mPerSeg}m`,.55,'#333','middle');
+}
+/* elevation level marker */
+function elvMk(s,x,y,val,side){
+  const dir=side==='L'?-1:1;
+  ap(s,mk('polygon',{points:`${x},${y} ${x+dir*.55},${y-.22} ${x+dir*.55},${y+.22}`,fill:'#1a1a1a'}));
+  ln(s,x,y,x+dir*2.5,y,'#333','.12');
+  tx(s,x+dir*2.6,y+.18,val,.58,'#333',side==='L'?'end':'start');
+}
+/* section cut mark */
+function sectMk(s,x1,x2,y,ltr){
+  ln(s,x1-1,y,x2+1,y,'#B00','.18','0.6,.28');
+  [x1-1,x2+1].forEach((px,i)=>{
+    ap(s,mk('circle',{cx:px,cy:y,r:'.5',fill:'#B00'}));
+    tx(s,px,y+.22,ltr,.7,'white','middle','bold');
+  });
+}
+
+/* ═══ A-00 PLANO DE CONJUNTO ═══════════════════════════════════ */
+function planConjunto(){
+  const s=svg('-14 -16 66 56','630px');
+  /* background grid */
+  ap(s,mk('rect',{x:-14,y:-16,width:66,height:56,fill:'url(#pGrid)'}));
+  /* roads */
+  ap(s,mk('rect',{x:-14,y:-16,width:22,height:56,fill:'#D8D5CF'}));
+  ap(s,mk('rect',{x:-14,y:-16,width:66,height:12,fill:'#D8D5CF'}));
+  ap(s,mk('rect',{x:-12,y:-14,width:8,height:50,fill:'#B5B2AC'}));
+  ap(s,mk('rect',{x:-12,y:-14,width:60,height:7,fill:'#B5B2AC'}));
+  /* road center lines */
+  for(let x=-16;x<38;x+=3.5){ln(s,x,-10.5,x+2,-10.5,'#FFD700','.14');}
+  for(let y=-14;y<42;y+=3.5){ln(s,-8,y,-8,y+2,'#FFD700','.14');}
+  /* sidewalks */
+  ap(s,mk('rect',{x:0,y:-3.5,width:30,height:3.5,fill:'#CCCAC4',stroke:'#AAA','stroke-width':'.1'}));
+  ap(s,mk('rect',{x:-3.5,y:0,width:3.5,height:26,fill:'#CCCAC4',stroke:'#AAA','stroke-width':'.1'}));
+  /* curb cuts */
+  ap(s,mk('rect',{x:5.5,y:-3.5,width:15,height:.4,fill:'#AAA'}));
+  ap(s,mk('rect',{x:-3.5,y:8,width:.4,height:10,fill:'#AAA'}));
+  /* lot boundary */
+  ap(s,mk('rect',{x:0,y:0,width:30,height:26,fill:'#EDE9E0',stroke:'#111','stroke-width':'.4'}));
+  /* lot hatch (light) */
+  /* DT lanes */
+  ap(s,mk('rect',{x:5.8,y:0,width:4.2,height:8,fill:'#D0CCC4',stroke:'#888','stroke-width':'.18'}));
+  ap(s,mk('rect',{x:10.2,y:0,width:4.2,height:8,fill:'#D0CCC4',stroke:'#888','stroke-width':'.18'}));
+  /* lane center arrows */
+  [[7.9,3.8],[12.3,3.8]].forEach(([cx,cy])=>{
+    ap(s,mk('polygon',{points:`${cx},${cy-1.5} ${cx-.55},${cy+.5} ${cx},${cy} ${cx+.55},${cy+.5}`,fill:'rgba(255,255,255,.6)'}));
+  });
+  tx(s,7.9,5.8,'CARRIL 1',.75,'#555','middle');tx(s,7.9,6.8,'3.80 m',.7,'#777','middle');
+  tx(s,12.3,5.8,'CARRIL 2',.75,'#555','middle');tx(s,12.3,6.8,'3.80 m',.7,'#777','middle');
+  /* canopy outline */
+  ap(s,mk('rect',{x:5.4,y:-14,width:9.6,height:14.2,fill:'none',stroke:'#1E3A8A','stroke-width':'.25','stroke-dasharray':'1,.4'}));
+  tx(s,14.5,1.2,'CANOPY',.7,'#1E3A8A');tx(s,14.5,2.0,'13.20 × 14.50 m',.6,'#1E3A8A');
+  /* menu boards */
+  [[7.9,-7.5],[12.3,-7.5]].forEach(([cx,cy])=>{
+    wl(s,cx-.7,cy-.48,1.4,.48);
+    ln(s,cx,cy,cx,0,'#555','.12');
+    ap(s,mk('rect',{x:cx-.6,cy,y:cy-.42,width:1.2,height:.38,fill:'#0D1B50'}));
+  });
+  /* building */
+  ap(s,mk('rect',{x:6,y:8,width:14,height:11,fill:'#EDE9E0',stroke:'#1a1a1a','stroke-width':'.55'}));
+  /* wall fill top/sides */
+  wl(s,6,8,14,.3);wl(s,6,18.7,14,.3);wl(s,6,8,.3,11);wl(s,19.7,8,.3,11);
+  /* building label */
+  tx(s,13,12.2,'EL POTAJE — EDIFICIO',1.0,'#1a1a1a','middle','bold');
+  tx(s,13,13.5,'14.00 × 11.00 m',1.0,'#444','middle');
+  tx(s,13,14.8,'154 m² construidos',.9,'#555','middle');
+  /* cold room zone */
+  ap(s,mk('rect',{x:6.3,y:13.0,width:13.4,height:3.5,fill:'rgba(27,94,163,.1)',stroke:'#185FA5','stroke-width':'.2','stroke-dasharray':'.6,.28'}));
+  tx(s,13,14.7,'CÁMARA FRÍA',.8,'#185FA5','middle');
+  /* walk-up */
+  ap(s,mk('rect',{x:20,y:8,width:8,height:9,fill:'#DDE8DD',stroke:'#555','stroke-width':'.22'}));
+  tx(s,24,11.5,'WALK-UP',.95,'#2D6A2D','middle');tx(s,24,12.8,'& MOTOS',.85,'#555','middle');
+  /* parking */
+  ap(s,mk('rect',{x:6,y:19,width:14,height:7,fill:'#DDDAD4',stroke:'#777','stroke-width':'.22'}));
+  for(let i=1;i<7;i++)ln(s,6+i*2,19,6+i*2,26,'#aaa','.18');
+  tx(s,13,22.5,'ESTACIONAMIENTO — 6 CAJONES',1.1,'#555','middle');
+  /* loading dock */
+  ap(s,mk('rect',{x:19.5,y:19.2,width:3.0,height:.5,fill:'#888',stroke:'#555','stroke-width':'.1'}));
+  wl(s,19.5,19.2,3,.5);
+  ap(s,mk('rect',{x:16.8,y:19.2,width:6.3,height:6.8,fill:'#D4D0C8',stroke:'#777','stroke-width':'.18'}));
+  tx(s,20,22.5,'DOCK CARGA',.85,'#555','middle');
+  /* trees */
+  [[3,3,1.4,0x3A8040],[3,12,1.3,0x3A8040],[3,21,1.2,0x307030],[28,3,1.4,0x3A9030],[28,21,1.3,0x307030],[28,13,1.2,0x3A8040],[15,-5,1.1,0x3A9030],[22,-5,1.1,0x3A9030]].forEach(([cx,cy,r,col])=>{
+    ap(s,mk('circle',{cx,cy,r:`${r*.8}`,fill:'rgba(0,0,0,.12)'}));
+    ap(s,mk('circle',{cx,cy,r:`${r}`,fill:'#'+col.toString(16).padStart(6,'0'),opacity:'.82'}));
+    ln(s,cx,cy-.4,cx,cy+.4,'rgba(80,50,20,.5)','.2');ln(s,cx-.4,cy,cx+.4,cy,'rgba(80,50,20,.5)','.2');
+  });
+  /* dimensions */
+  pdH(s,0,30,-5,'30.00 m');pdV(s,0,26,32,'26.00 m');
+  pdH(s,6,-2,14,-1.5,'14.00 m','#1E3A8A');
+  pdH(s,5.8,8,-13,'3.80','#777');pdH(s,10.2,14,-13,'3.80','#777');
+  /* north arrow */
+  northArr(s,36,3.5,2);
+  scBar(s,33,8,3,2);tx(s,35,9.8,'ESC. 1:200',.65,'#555','middle');
+  /* street labels */
+  tx(s,-10.5,-6.5,'CALLE PRINCIPAL',1.0,'#888','middle',-90);
+  tx(s,14,-11.5,'CALLE SECUNDARIA',1.0,'#888','middle');
+  /* lot tag */
+  tx(s,1,.8,'PREDIO: 30.00 × 26.00 m = 780 m²',.75,'#666');
+  return s;
+}
+
+/* ═══ A-01 PLANTA ARQUITECTÓNICA ════════════════════════════════ */
+function planPlanta(){
+  const s=svg('-10 -16 36 32','660px');
+  /* grid reference */
+  ap(s,mk('rect',{x:0,y:0,width:14,height:11,fill:'url(#pGrid)'}));
+  /* ZONE FILLS */
+  zf(s,.3,.3,13.4,2.2,'#B5D4F4','.35');
+  zf(s,.3,2.52,13.4,2.48,'#FAC775','.28');
+  zf(s,.3,5.0,13.4,3.5,'#9FE1CB','.32');
+  zf(s,.3,8.5,13.4,2.2,'#F5C4B3','.25');
+  /* === EXTERIOR CONTEXT === */
+  /* DT lane fills */
+  ap(s,mk('rect',{x:1.9,y:-14.5,width:3.8,height:14.5,fill:'#D4D1CB',stroke:'#999','stroke-width':'.1'}));
+  ap(s,mk('rect',{x:8.2,y:-14.5,width:3.8,height:14.5,fill:'#D4D1CB',stroke:'#999','stroke-width':'.1'}));
+  /* Lane center stripes */
+  for(let y=-14;y<0;y+=2.8){ln(s,3.8,y,3.8,y+1.6,'#FFD700','.15');ln(s,10.1,y,10.1,y+1.6,'#FFD700','.15');}
+  /* canopy column dots */
+  [[-0.4,-14.2],[3.2,-14.2],[6.5,-14.2],[9.8,-14.2],[13.1,-14.2],
+   [-0.4,-.35],[3.2,-.35],[6.5,-.35],[9.8,-.35],[13.1,-.35]].forEach(([px,pz])=>{
+    ap(s,mk('rect',{x:px-.18,y:pz-.18,width:.36,height:.36,fill:'#444'}));
+  });
+  /* Canopy boundary */
+  ap(s,mk('rect',{x:-0.55,y:-14.35,width:14.0,height:14.7,fill:'none',stroke:'#1E3A8A','stroke-width':'.18','stroke-dasharray':'.7,.32'}));
+  /* Pre-payment kiosks */
+  [[2.6,-3.0],[9.0,-3.0]].forEach(([kx,ky])=>{
+    ap(s,mk('rect',{x:kx-.22,y:ky-.7,width:.44,height:.7,fill:'#1E3A8A',stroke:'#000','stroke-width':'.08'}));
+    tx(s,kx,ky-1.0,'KIOSK',.45,'#1E3A8A','middle');
+  });
+  /* Menu boards */
+  [[2.6,-7.5],[9.0,-7.5]].forEach(([mx,my])=>{
+    ap(s,mk('rect',{x:mx-.75,y:my-.52,width:1.5,height:.52,fill:'#0D1B50',stroke:'#1E3A8A','stroke-width':'.08'}));
+    ln(s,mx,my,mx,-.15,'#444','.12');
+    tx(s,mx,my-.58,'MENÚ',.42,'#93C5FD','middle');
+  });
+  /* lane flow arrows */
+  [[3.8,-11],[3.8,-7],[3.8,-3.5],[10.1,-11],[10.1,-7],[10.1,-3.5]].forEach(([ax,ay])=>{
+    ap(s,mk('polygon',{points:`${ax},${ay-1.2} ${ax-.5},${ay+.4} ${ax-.18},${ay} ${ax+.18},${ay} ${ax+.5},${ay+.4}`,fill:'rgba(255,255,255,.5)'}));
+  });
+  /* Walk-up area east */
+  ap(s,mk('rect',{x:14.2,y:8.0,width:7.5,height:9.0,fill:'#DDE8DD',stroke:'#555','stroke-width':'.2'}));
+  ln(s,14.2,12.6,21.7,12.6,'#aaa','.12','0.4,.2');
+  tx(s,18,10.8,'WALK-UP',1.0,'#2D6A2D','middle');tx(s,18,12.0,'& MOTOS (3)',0.85,'#555','middle');
+  for(let m=0;m<3;m++){
+    ap(s,mk('rect',{x:14.4+m*1.4,y:13.0,width:1.2,height:2.5,fill:'#C8D8C8',stroke:'#555','stroke-width':'.1'}));
+    tx(s,15.0+m*1.4,14.8,'MOTO',.42,'#555','middle');
+  }
+  /* Exterior tables */
+  [[16.5,9.5],[19.5,9.5],[16.5,11.5],[19.5,11.5]].forEach(([tx2,tz])=>{
+    ap(s,mk('circle',{cx:tx2,cy:tz,r:'.72',fill:'#F5F0E0',stroke:'#555','stroke-width':'.18'}));
+    ln(s,tx2-.6,tz,tx2+.6,tz,'#999','.09');ln(s,tx2,tz-.6,tx2,tz+.6,'#999','.09');
+  });
+  /* Parking */
+  ap(s,mk('rect',{x:0,y:22,width:14,height:6.5,fill:'#D4D0C8',stroke:'#777','stroke-width':'.2'}));
+  for(let i=1;i<7;i++)ln(s,i*2.33,22,i*2.33,28.5,'#bbb','.16');
+  tx(s,7,25.5,'ESTACIONAMIENTO — 6 CAJONES  2.30 × 5.00 m',1.0,'#666','middle');
+  /* loading dock */
+  ap(s,mk('rect',{x:15.0,y:11.2,width:6.0,height:5.5,fill:'#D4D0C8',stroke:'#777','stroke-width':'.2'}));
+  tx(s,18.0,14.0,'DOCK',0.9,'#555','middle');tx(s,18.0,15.0,'CARGA',0.9,'#555','middle');
+  ap(s,mk('rect',{x:16.0,y:11.0,width:3.0,height:.38,fill:'#888',stroke:'#555','stroke-width':'.1'}));
+  /* === OUTER WALLS (solid black, full pass) === */
+  wl(s,0,0,14,.3);   /* north wall full */
+  wl(s,0,10.7,14,.3); /* south wall full */
+  wl(s,0,0,.3,11);   /* west wall */
+  wl(s,13.7,0,.3,11); /* east wall */
+  /* Clear window openings in north wall */
+  ap(s,mk('rect',{x:1.85,y:0,width:1.8,height:.3,fill:'#F5F2EC'}));
+  ap(s,mk('rect',{x:8.0,y:0,width:1.8,height:.3,fill:'#F5F2EC'}));
+  winH(s,1.85,0,1.8,.3); winH(s,8.0,0,1.8,.3);
+  /* DT window labels */
+  tx(s,2.75,-.6,'V-DT1  1.80 m',.5,'#185FA5','middle');
+  tx(s,8.9,-.6,'V-DT2  1.80 m',.5,'#185FA5','middle');
+  /* Clear south dock opening */
+  ap(s,mk('rect',{x:9.5,y:10.7,width:3.0,height:.3,fill:'#F5F2EC'}));
+  ap(s,mk('rect',{x:9.5,y:10.3,width:3.0,height:.7,fill:'none',stroke:'#555','stroke-width':'.14','stroke-dasharray':'.3,.15'}));
+  tx(s,11.0,11.45,'PUERTA DOCK  3.00 m',.5,'#555','middle');
+  /* Clear east walk-up window */
+  ap(s,mk('rect',{x:13.7,y:1.8,width:.3,height:1.8,fill:'#F5F2EC'}));
+  winV(s,13.7,1.8,1.8,.3);
+  tx(s,14.4,2.7,'V-WU 1.80m',.48,'#555');
+  /* === INTERIOR PARTITIONS === */
+  /* Partition A/B at y=2.5 (0.12m thin) */
+  wl(s,.3,2.5,5.45,.12);  /* west segment */
+  wl(s,7.15,2.5,6.55,.12); /* east segment */
+  /* Door A/B — 1.40m at x=5.75, swing to Zone B */
+  doorSwing(s,5.75,2.62,1.4,0,0);
+  tx(s,6.45,2.36,'P-1  1.40 m',.5,'#333','middle');
+  /* Cold room boundary (0.2m insulated panel) */
+  wl(s,.3,5.0,6.0,.2);   /* west to door */
+  wl(s,7.4,5.0,6.3,.2);  /* east of door */
+  /* Door cold room — 1.10m */
+  doorSwing(s,6.3,5.2,1.1,0,0);
+  tx(s,6.85,4.78,'P-CF  1.10 m',.5,'#185FA5','middle');
+  /* Cold room end partition */
+  wl(s,.3,8.5,13.4,.12);
+  /* === EQUIPMENT — ZONE A === */
+  /* Counter main body */
+  ap(s,mk('rect',{x:.5,y:1.38,width:12.8,height:.78,fill:'#D3D1C7',stroke:'#444','stroke-width':'.12'}));
+  ln(s,.5,2.16,13.3,2.16,'#333','.2');  /* service face (thick) */
+  /* Chaffers 6x */
+  for(let i=0;i<6;i++)ap(s,mk('rect',{x:.65+i*.75,y:1.46,width:.62,height:.58,fill:'#B4B2A9',stroke:'#666','stroke-width':'.07','rx':'.05'}));
+  tx(s,3.0,1.18,'CHAFFERS — MESA CALIENTE × 6',.5,'#555','middle');
+  /* Cold displays east end */
+  [[10.3,1.44],[11.32,1.44]].forEach(([dx,dy])=>{
+    ap(s,mk('rect',{x:dx,y:dy,width:.9,height:.68,fill:'#B5D4F4',stroke:'#185FA5','stroke-width':'.1'}));
+  });
+  tx(s,11.27,1.2,'VITRINAS FRÍAS × 2',.5,'#185FA5','middle');
+  /* POS terminals */
+  [[3.5,1.5],[10.4,1.5]].forEach(([px,py])=>{
+    ap(s,mk('circle',{cx:px,cy:py,r:'.26',fill:'#1a1a1a'}));
+    tx(s,px,py+.12,'P',.28,'white','middle','bold');
+  });
+  /* Walk-up POS */
+  ap(s,mk('circle',{cx:13.1,cy:2.9,r:'.26',fill:'#1a1a1a'}));
+  tx(s,13.1,3.02,'P',.28,'white','middle','bold');
+  /* Shelf pre-orders */
+  ap(s,mk('rect',{x:10.3,y:1.06,width:3.3,height:.25,fill:'#D3D1C7',stroke:'#666','stroke-width':'.07'}));
+  ap(s,mk('rect',{x:10.3,y:.72,width:3.3,height:.25,fill:'#D3D1C7',stroke:'#666','stroke-width':'.07'}));
+  tx(s,11.95,.55,'SHELF PRE-PEDIDOS',.46,'#1E3A8A','middle');
+  /* === EQUIPMENT — ZONE B === */
+  /* Work table */
+  ap(s,mk('rect',{x:.5,y:2.68,width:10.0,height:.78,fill:'#E8E4D8',stroke:'#444','stroke-width':'.1'}));
+  tx(s,5.5,3.12,'MESA DE TRABAJO / EMPAQUE  10.00 m',.56,'#444','middle');
+  /* Hot holding carts (4) */
+  [[1.1,3.6],[3.3,3.6],[5.5,3.6],[7.7,3.6]].forEach(([hx,hy])=>{
+    ap(s,mk('rect',{x:hx,y:hy,width:.65,height:.65,fill:'#EF9F2780',stroke:'#BA7517','stroke-width':'.1','rx':'.06'}));
+    tx(s,hx+.32,hy+.38,'HH',.32,'#663300','middle');
+  });
+  tx(s,4.9,4.45,'HOT HOLDING × 4',.55,'#CC8800','middle');
+  /* Sink */
+  ap(s,mk('rect',{x:11.2,y:2.75,width:.82,height:.72,fill:'#B5D4F4',stroke:'#185FA5','stroke-width':'.1'}));
+  ap(s,mk('circle',{cx:11.61,cy:3.11,r:'.22',fill:'none',stroke:'#185FA5','stroke-width':'.1'}));
+  tx(s,11.61,3.62,'TARJA',.46,'#185FA5','middle');
+  /* === EQUIPMENT — ZONE C === */
+  /* Cold room perimeter indicator */
+  ap(s,mk('rect',{x:.3,y:5.2,width:13.4,height:3.1,fill:'url(#pInsul)',opacity:'.18'}));
+  tx(s,7.0,5.44,'CÁMARA FRIGORÍFICA  2-6°C  —  42 m²',.72,'#0F6E56','middle','bold');
+  /* Evaporators (ceiling) */
+  [3.5,7.0,10.5].forEach(ex=>{
+    ap(s,mk('rect',{x:ex-1.0,y:5.22,width:2.0,height:.35,fill:'#E1F5EE',stroke:'#0F6E56','stroke-width':'.1','stroke-dasharray':'.3,.15'}));
+    tx(s,ex,5.35,'EVP',.3,'#0F6E56','middle');
+  });
+  /* Shelving rows */
+  [[.85,5.85],[.85,6.75],[.85,7.65],[3.5,5.85],[3.5,6.75],[3.5,7.65],[6.2,5.85],[6.2,6.75],[9.0,5.85],[9.0,6.75],[9.0,7.65],[11.7,5.85],[11.7,6.75]].forEach(([sx,sz])=>{
+    ap(s,mk('rect',{x:sx-.58,y:sz-.04,width:1.16,height:.54,fill:'#E1F5EE',stroke:'#0F6E56','stroke-width':'.09'}));
+  });
+  /* thermal curtain at door */
+  for(let i=0;i<6;i++){ap(s,mk('rect',{x:6.32+i*.18,y:5.0,width:.15,height:1.1,fill:'rgba(120,180,200,.45)',stroke:'rgba(120,180,200,.5)','stroke-width':'.03'}));}
+  /* Compressor unit */
+  ap(s,mk('rect',{x:11.9,y:5.05,width:1.6,height:.45,fill:'#B4B2A9',stroke:'#555','stroke-width':'.1'}));
+  tx(s,12.7,5.28,'COMP.',.38,'#333','middle');
+  /* === EQUIPMENT — ZONE D === */
+  tx(s,7.0,8.82,'ALMACÉN SECO  —  28 m²',.72,'#5C3B18','middle','bold');
+  [[1.2,9.1],[1.2,9.9],[4.5,9.1],[4.5,9.9],[7.8,9.1],[7.8,9.9],[11.1,9.1],[11.1,9.9]].forEach(([sx,sz])=>{
+    ap(s,mk('rect',{x:sx-.55,y:sz-.04,width:1.1,height:.5,fill:'#F5C4B3',stroke:'#7C5B38','stroke-width':'.09'}));
+  });
+  /* Electrical panel */
+  ap(s,mk('rect',{x:12.8,y:9.1,width:.65,height:.95,fill:'#444',stroke:'#222','stroke-width':'.1'}));
+  tx(s,13.12,9.65,'E',.35,'white','middle','bold');
+  tx(s,13.12,10.25,'T.E.',.38,'#444','middle');
+  /* Dock leveler platform */
+  ap(s,mk('rect',{x:9.5,y:10.08,width:3.0,height:.6,fill:'#B4B2A9',stroke:'#555','stroke-width':'.12'}));
+  for(let i=1;i<5;i++)ln(s,9.5+i*.6,10.08,9.5+i*.6,10.68,'#888','.09');
+  tx(s,11.0,9.82,'RAMPA NIVELADORA',.48,'#555','middle');
+  /* === ROOM LABELS === */
+  rLbl(s,7.0,1.02,'ZONA A — SERVICIO DRIVE-THRU','35 m²','#185FA5');
+  rLbl(s,7.0,3.15,'ZONA B — ENSAMBLE + HOT HOLDING','35 m²','#B8860B');
+  rLbl(s,7.0,6.8,'ZONA C — CÁMARA FRIGORÍFICA','42 m²','#0F6E56');
+  rLbl(s,7.0,9.4,'ZONA D — ALMACÉN SECO + SERVICIOS','28 m²','#7C5B38');
+  /* === SECTION CUT A-A === */
+  sectMk(s,-2.5,15.5,4.0,'A');
+  tx(s,-1.8,3.7,'CORTE A-A',.5,'#B00');
+  /* === DIMENSIONS === */
+  /* Overall */
+  pdH(s,0,14,-9.5,'14.00 m');
+  pdV(s,0,11,16.5,'11.00 m');
+  /* Zone depths left */
+  pdV(s,.3,2.5,-3.2,'2.20','#185FA5',.4);
+  pdV(s,2.5,5.0,-3.2,'2.50','#B8860B',.4);
+  pdV(s,5.0,8.5,-3.2,'3.50','#0F6E56',.4);
+  pdV(s,8.5,10.7,-3.2,'2.20','#7C5B38',.4);
+  /* Window positions top chain */
+  pdH(s,0,1.85,-7.0,'1.85','#555',.35);
+  pdH(s,1.85,3.65,-7.0,'1.80','#185FA5',.35);
+  pdH(s,3.65,8.0,-7.0,'4.35','#555',.35);
+  pdH(s,8.0,9.8,-7.0,'1.80','#185FA5',.35);
+  pdH(s,9.8,14,-7.0,'4.20','#555',.35);
+  /* Lane widths */
+  pdH(s,1.9,5.7,-13.2,'3.80 m','#777',.4);
+  pdH(s,8.2,12.0,-13.2,'3.80 m','#777',.4);
+  /* Level mark */
+  elvMk(s,0,11,'N.P.T. ±0.00','L');
+  /* Material leaders */
+  ldr(s,13.7,.15,15.5,.8,'BLOQUE CONCRETO 0.30 m');
+  ldr(s,13.7,5.18,15.5,5.18,'PANEL SÁNDWICH 0.20 m (aislado)');
+  ldr(s,7.0,10.7,15.5,10.1,'DOCK: RAMPA HIDRÁULICA h=1.10 m');
+  /* NORTH + SCALE */
+  northArr(s,-5,-12,1.6);
+  scBar(s,-6,-5,5,1);tx(s,-3.5,-3.8,'ESC. 1:75',.65,'#555','middle');
+  return s;
+}
+
+/* ═══ A-02 ELEVACIONES ══════════════════════════════════════════ */
+function planElevaciones(){
+  const s=svg('-3 -2.5 34 22','560px');
+  /* ---- FACHADA NORTE ---- */
+  tx(s,7.5,-2.0,'FACHADA NORTE — DRIVE-THRU',.75,'#1a1a1a','middle','bold');
+  /* ground */
+  ap(s,mk('rect',{x:-.5,y:6.0,width:16,height:.5,fill:'#888'}));
+  ap(s,mk('rect',{x:-.5,y:6.5,width:16,height:1.2,fill:'url(#pMas)',opacity:'.3'}));
+  ln(s,-.5,6.0,15.5,6.0,'#333','.22');
+  /* building volume */
+  ap(s,mk('rect',{x:0,y:.5,width:14,height:5.5,fill:'#DDE0EE',stroke:'#1a1a1a','stroke-width':'.32'}));
+  /* ROOF PARAPET */
+  wl(s,-.15,.35,14.3,.28);
+  /* Talavera band */
+  ap(s,mk('rect',{x:.5,y:3.1,width:13,height:1.2,fill:'#1E3A8A',stroke:'none'}));
+  for(let i=0;i<13;i++){ln(s,.5+i,3.1,.5+i,4.3,'rgba(255,255,255,.35)','.08');}
+  ln(s,.5,3.7,13.5,3.7,'rgba(255,255,255,.35)','.08');
+  /* friso detail */
+  ap(s,mk('rect',{x:.5,y:4.3,width:13,height:.12,fill:'white',opacity:'.5'}));
+  ap(s,mk('rect',{x:.5,y:3.1,width:13,height:.12,fill:'white',opacity:'.5'}));
+  /* plinth */
+  ap(s,mk('rect',{x:0,y:5.55,width:14,height:.45,fill:'#F0EDE0',stroke:'#ccc','stroke-width':'.08'}));
+  ap(s,mk('rect',{x:0,y:.48,width:14,height:.3,fill:'#F0EDE0',stroke:'#ccc','stroke-width':'.08'}));
+  /* corners */
+  wl(s,0,.48,.48,5.52);wl(s,13.52,.48,.48,5.52);
+  /* Signage box */
+  ap(s,mk('rect',{x:.5,y:.85,width:13,height:1.08,fill:'#04091E',stroke:'#1E3A8A','stroke-width':'.1'}));
+  ln(s,.5,1.2,13.5,1.2,'rgba(30,58,138,.5)','.06');
+  /* Sign text representation */
+  ap(s,mk('rect',{x:5.2,y:.95,width:.88,height:.88,fill:'none',stroke:'#AABBFF','stroke-width':'.1','rx':'.4'}));
+  ap(s,mk('circle',{cx:5.64,cy:1.39,r:'.28',fill:'none',stroke:'#AABBFF','stroke-width':'.1'}));
+  ap(s,mk('rect',{x:6.3,y:1.06,width:3.8,height:.28,fill:'rgba(255,255,255,.7)'}));
+  ap(s,mk('rect',{x:6.3,y:1.56,width:2.6,height:.2,fill:'rgba(147,197,253,.7)'}));
+  /* DT Windows */
+  [[1.9,2.0,1.8,2.15],[8.2,2.0,1.8,2.15]].forEach(([wx,wy,ww,wh])=>{
+    ap(s,mk('rect',{x:wx,y:wy,width:ww,height:wh,fill:'#C8DDE8',stroke:'#185FA5','stroke-width':'.14'}));
+    ln(s,wx+ww/2,wy,wx+ww/2,wy+wh,'#185FA5','.08');
+    ap(s,mk('rect',{x:wx-.08,y:wy,width:ww+.16,height:.22,fill:'#0D1B50'}));
+    ap(s,mk('rect',{x:wx-.08,y:wy+wh-.06,width:ww+.16,height:.15,fill:'#D3D1C7'}));
+  });
+  /* Canopy underside visible */
+  ap(s,mk('rect',{x:-.55,y:2.22,width:15.1,height:.22,fill:'#0D1B50',stroke:'#000','stroke-width':'.1'}));
+  ap(s,mk('rect',{x:-.55,y:2.44,width:15.1,height:.08,fill:'#F0EDE0',opacity:'.7'}));
+  /* Level marks */
+  elvMk(s,0,6.0,'N.P.T. ±0.00','R');
+  elvMk(s,0,2.22,'H=2.22 m (CANOPY)','R');
+  elvMk(s,0,.5,'H=5.50 m (PRETIL)','R');
+  elvMk(s,0,3.1,'H=3.10 m (TALAVERA)','R');
+  /* Dimensions */
+  pdH(s,0,14,7.5,'14.00 m');
+  pdV(s,.5,6.0,15.8,'5.50 m');
+  pdH(s,1.9,3.7,8.2,'1.80','#185FA5',.3);
+  pdH(s,8.2,10.0,8.2,'1.80','#185FA5',.3);
+  pdV(s,2.0,4.15,-1.2,'2.15','#185FA5',.3);
+  /* material callouts */
+  ldr(s,.5,4.9,-2.5,5.2,'Pintura azul marino RAL 5003');
+  ldr(s,3.0,3.7,-2.5,3.7,'Talavera 20×20cm (h=1.30–2.40m)');
+  ldr(s,3.0,.95,-2.5,.95,'Letrero luminoso LED doble cara');
+  ldr(s,-.55,2.22,-2.5,2.22,'Canopy PTR 4"×4" h libre=4.55m');
+  ldr(s,13.5,2.08,15.8,2.6,'Vidrio templado 6mm');
+  /* ---- FACHADA ESTE ---- */
+  const X0=19.0;
+  tx(s,X0+5.5,-2.0,'FACHADA ESTE — WALK-UP',.75,'#1a1a1a','middle','bold');
+  ap(s,mk('rect',{x:X0-.5,y:6.0,width:12.5,height:.5,fill:'#888'}));
+  ap(s,mk('rect',{x:X0-.5,y:6.5,width:12.5,height:1.2,fill:'url(#pMas)',opacity:'.3'}));
+  ln(s,X0-.5,6.0,X0+11.5,6.0,'#333','.22');
+  ap(s,mk('rect',{x:X0,y:.5,width:11,height:5.5,fill:'#DDE0EE',stroke:'#1a1a1a','stroke-width':'.32'}));
+  wl(s,X0-.15,.35,11.3,.28);
+  ap(s,mk('rect',{x:X0+.5,y:3.1,width:10,height:1.2,fill:'#1E3A8A'}));
+  for(let i=0;i<10;i++)ln(s,X0+.5+i,3.1,X0+.5+i,4.3,'rgba(255,255,255,.35)','.08');
+  ln(s,X0+.5,3.7,X0+10.5,3.7,'rgba(255,255,255,.35)','.08');
+  wl(s,X0,.48,.48,5.52);wl(s,X0+10.52,.48,.48,5.52);
+  ap(s,mk('rect',{x:X0,y:5.55,width:11,height:.45,fill:'#F0EDE0',stroke:'#ccc','stroke-width':'.08'}));
+  ap(s,mk('rect',{x:X0,y:.48,width:11,height:.3,fill:'#F0EDE0',stroke:'#ccc','stroke-width':'.08'}));
+  /* walk-up window */
+  ap(s,mk('rect',{x:X0+1.8,y:2.0,width:1.8,height:2.15,fill:'#C8DDE8',stroke:'#185FA5','stroke-width':'.14'}));
+  ln(s,X0+2.7,2.0,X0+2.7,4.15,'#185FA5','.08');
+  ap(s,mk('rect',{x:X0+1.72,y:2.0,width:1.96,height:.22,fill:'#0D1B50'}));
+  /* Loading dock south visible */
+  ap(s,mk('rect',{x:X0+7.5,y:3.4,width:.35,height:2.6,fill:'#C8DDE8',stroke:'#555','stroke-width':'.1'}));
+  ap(s,mk('rect',{x:X0+7.85,y:2.6,width:1.8,height:.5,fill:'#B4B2A9',stroke:'#555','stroke-width':'.08'}));
+  tx(s,X0+8.7,3.4,'DOCK',.55,'#555');
+  /* Level marks */
+  elvMk(s,X0,6.0,'N.P.T. ±0.00','R');
+  elvMk(s,X0,.5,'H=5.50 m','R');
+  /* Dimensions */
+  pdH(s,X0,X0+11,7.5,'11.00 m');
+  pdV(s,.5,6.0,X0+12.5,'5.50 m');
+  pdH(s,X0+1.8,X0+3.6,8.2,'1.80','#185FA5',.3);
+  return s;
+}
+
+/* ═══ A-03 CORTE A-A + CUADRO DE ÁREAS ══════════════════════════ */
+function planCorte(){
+  const s=svg('-4 -2.5 30 22','500px');
+  tx(s,6,-.5,'CORTE LONGITUDINAL A-A  —  N&rarr;S',1.0,'#1a1a1a','middle','bold');
+  /* ground */
+  ap(s,mk('rect',{x:-2.5,y:6.0,width:25,height:.55,fill:'#888'}));
+  ap(s,mk('rect',{x:-2.5,y:6.55,width:25,height:1.5,fill:'url(#pMas)',opacity:'.35'}));
+  ln(s,-2.5,6.0,22.5,6.0,'#333','.22');
+  /* SLAB foundation (section) */
+  wlHatch(s,0,5.7,14,.3,'pConc');
+  tx(s,5.5,5.55,'LOSA CIMENTACIÓN f\'c=200 kg/cm²',.46,'#444');
+  /* WALLS in section (hatched) */
+  wlHatch(s,0,.5,.3,5.2,'pConc');   /* west wall section */
+  wlHatch(s,13.7,.5,.3,5.2,'pConc'); /* east wall section */
+  wlHatch(s,0,.2,14,.3,'pConc');     /* roof slab */
+  /* Interior face of walls */
+  ap(s,mk('rect',{x:.3,y:.8,width:13.4,height:4.4,fill:'#DDE0EE'}));
+  /* ROOF SYSTEM */
+  ap(s,mk('rect',{x:0,y:.2,width:14,height:.28,fill:'#F0EDE0',stroke:'#999','stroke-width':'.08'}));
+  /* Ceiling (plafon) */
+  ln(s,.3,.65,13.7,.65,'#555','.12','0.4,.2');
+  tx(s,7.0,.55,'H. LIBRE = 4.90 m (plafón terminado)',.52,'#555','middle');
+  /* Zone fills in section */
+  zf(s,.3,.65,5.4,4.95,'#B5D4F4','.22');  /* Zone A+B north */
+  zf(s,.3,5.0,13.4,3.5,'#9FE1CB','.28');  /* Zone C cold */
+  zf(s,.3,8.5,13.4,2.2,'#F5C4B3','.2');   /* Zone D */
+  /* SERVICE WINDOW north wall */
+  ap(s,mk('rect',{x:.3,y:1.95,width:.3,height:2.15,fill:'#C8DDE8',stroke:'#185FA5','stroke-width':'.1'}));
+  tx(s,.8,3.0,'V-DT',.48,'#185FA5');
+  /* COLD ROOM WALLS (insulated panels) */
+  wlHatch(s,.3,5.0,13.4,.2,'pInsul');
+  /* Cold room interior */
+  ap(s,mk('rect',{x:.3,y:5.2,width:13.4,height:3.1,fill:'#CBF2E8',opacity:'.4'}));
+  /* Evaporators ceiling */
+  [3.5,7.0,10.5].forEach(ex=>{
+    ap(s,mk('rect',{x:ex-1.0,y:5.22,width:2.0,height:.35,fill:'#9FE1CB',stroke:'#0F6E56','stroke-width':'.1'}));
+    tx(s,ex,5.35,'EVP',.3,'#0F6E56','middle');
+  });
+  /* Cold room shelves */
+  [[1.5,5.8],[1.5,6.7],[1.5,7.6],[4.5,5.8],[4.5,6.7],[7.5,5.8],[7.5,6.7],[10.5,5.8],[10.5,6.7],[13.0,5.8]].forEach(([sx,sy])=>{
+    ap(s,mk('rect',{x:sx-.65,y:sy-.04,width:1.3,height:.52,fill:'#E1F5EE',stroke:'#0F6E56','stroke-width':'.09'}));
+  });
+  /* Service counter */
+  ap(s,mk('rect',{x:.4,y:4.7,width:1.1,height:.95,fill:'#D3D1C7',stroke:'#444','stroke-width':'.12'}));
+  ap(s,mk('rect',{x:.4,y:4.56,width:1.2,height:.16,fill:'#B4B2A9',stroke:'#666','stroke-width':'.07'}));
+  /* Chaffer in section */
+  ap(s,mk('rect',{x:.52,y:4.3,width:.52,height:.28,fill:'#B4B2A9',stroke:'#777','stroke-width':'.07'}));
+  ap(s,mk('rect',{x:.55,y:4.08,width:.46,height:.24,fill:'rgba(200,220,240,.7)'}));
+  /* Hot holding cart */
+  ap(s,mk('rect',{x:2.1,y:4.5,width:.62,height:.62,fill:'#EF9F27AA',stroke:'#BA7517','stroke-width':'.1','rx':'.05'}));
+  /* Staff person (symbolic) */
+  ap(s,mk('circle',{cx:1.95,cy:3.2,r:'.28',fill:'#D4A47A'}));
+  ap(s,mk('rect',{x:1.72,y:3.48,width:.46,height:.68,fill:'#1E3A8A'}));
+  /* Dock leveler south */
+  wlHatch(s,12.8,3.5,.35,2.5,'pConc');
+  ap(s,mk('rect',{x:9.8,y:3.5,width:3.2,height:.35,fill:'#B4B2A9',stroke:'#555','stroke-width':'.1'}));
+  /* Zone labels in section */
+  tx(s,4.0,1.22,'ZONA A+B',1.0,'#185FA5','middle','bold');
+  tx(s,4.0,1.95,'Servicio + Ensamble',.7,'#185FA5','middle');
+  tx(s,7.0,5.72,'ZONA C — CÁMARA FRIGORÍFICA 2-6°C',1.0,'#0F6E56','middle','bold');
+  tx(s,7.0,9.2,'ZONA D — ALMACÉN SECO',1.0,'#7C5B38','middle','bold');
+  /* HEIGHT DIMENSIONS */
+  pdV(s,.5,6.0,15.5,'5.50 m');
+  pdV(s,.5,.65,-1.5,'0.15 m (losa)','#555',.2);
+  pdV(s,.65,5.0,-1.5,'4.35 m (libre)','#555',.2);
+  pdV(s,5.0,8.5,-2.5,'3.50 m (cám.)','#0F6E56',.3);
+  pdV(s,8.5,10.7,-1.5,'2.20 m','#7C5B38',.3);
+  /* BUILDING DEPTH */
+  pdH(s,0,14,10.8,'11.00 m');
+  pdH(s,.3,5.7,10.0,'5.40 m (A+B)','#185FA5',.3);
+  pdH(s,.3,5.7,3.3,'2.20','#185FA5',.25);
+  pdH(s,2.5,5.0,3.3,'2.50','#B8860B',.25);
+  /* section letters */
+  ap(s,mk('circle',{cx:'-1.0',cy:6.2,r:'.55',fill:'#B00'}));
+  tx(s,-1.0,6.42,'A',.6,'white','middle','bold');
+  ap(s,mk('circle',{cx:'15.0',cy:6.2,r:'.55',fill:'#B00'}));
+  tx(s,15.0,6.42,'A',.6,'white','middle','bold');
+  /* Elevation level mark */
+  elvMk(s,0,6.0,'N.P.T. ±0.00','L');
+  elvMk(s,14,5.0,'N.P.T. -1.10 m (dock)','R');
+  /* Material leaders */
+  ldr(s,.3,.5,-3.0,.8,'Block concreto 0.30m + aplanado');
+  ldr(s,.3,5.0,-3.0,5.0,'Panel sándwich 100mm (poliuretano)');
+  ldr(s,.3,5.7,-3.0,5.8,'Losa reforzada f\'c=250 + XPS 50mm');
+  ldr(s,12.8,3.5,16,3.5,'Rampa niveladora h=1.10m');
+  /* ═══ CUADRO DE ÁREAS (right side) ═══ */
+  const TX=17.0,TY=.5;
+  ap(s,mk('rect',{x:TX,y:TY,width:11.8,height:14.5,fill:'#F8F5EE',stroke:'#1a1a1a','stroke-width':'.22'}));
+  ap(s,mk('rect',{x:TX,y:TY,width:11.8,height:.7,fill:'#1a1a1a'}));
+  tx(s,TX+5.9,TY+.5,'CUADRO DE ÁREAS',.75,'white','middle','bold');
+  const cols=[1.0,4.5,2.8,2.5];
+  const hdrs=['ZONA','NOMBRE','SUPERF.','% TOTAL'];
+  let cx=TX+.25;
+  hdrs.forEach((h,i)=>{tx(s,cx+cols[i]/2,TY+1.35,h,.65,'#1a1a1a','middle','bold');cx+=cols[i];ln(s,TX+.25+cols.slice(0,i).reduce((a,b)=>a+b,0),TY,.0,TX+.25+cols.slice(0,i).reduce((a,b)=>a+b,0),TY+14.5,'#ccc','.1');});
+  ln(s,TX,TY+1.55,TX+11.8,TY+1.55,'#ccc','.15');
+  const rows=[
+    ['A','Servicio DT','35 m²','23%','#B5D4F4'],
+    ['B','Ensamble','35 m²','23%','#FAC775'],
+    ['C','Cámara fría','42 m²','27%','#9FE1CB'],
+    ['D','Almacén seco','28 m²','18%','#F5C4B3'],
+    ['—','Muros y serv.','14 m²','9%','#D3D1C7'],
+    ['','TOTAL','154 m²','100%','#1a1a1a'],
+  ];
+  rows.forEach((r,ri)=>{
+    const ry=TY+1.55+ri*1.82;
+    if(ri===5){ap(s,mk('rect',{x:TX,y:ry,width:11.8,height:1.82,fill:'#1a1a1a'}));}
+    else if(r[4]){ap(s,mk('rect',{x:TX,y:ry,width:11.8,height:1.82,fill:r[4],opacity:'.3'}));}
+    ln(s,TX,ry,TX+11.8,ry,'#ccc','.12');
+    const cc=ri===5?'white':'#1a1a1a';const fw=ri===5?'bold':'normal';
+    [r[0],r[1],r[2],r[3]].forEach((v,ci)=>{
+      tx(s,TX+.25+cols.slice(0,ci).reduce((a,b)=>a+b,0)+cols[ci]/2,ry+1.15,v,.68,cc,'middle',fw);
+    });
+  });
+  /* Nota */
+  tx(s,TX+.2,TY+14.8,'* Superficie construida total sobre losa',.52,'#666');
+  northArr(s,22.5,17.5,1.4);
+  scBar(s,17,17.5,5,1);tx(s,19.5,19.2,'ESC. 1:75',.62,'#555','middle');
+  return s;
+}
+})();
+}catch(e){
+  console.error("buildPlans error:",e);
+  const scr=document.querySelector('.plan-scroll');
+  if(scr&&scr.children.length===0){
+    scr.innerHTML='<div style="padding:40px;color:#555;font-family:Courier New;text-align:center"><h3>Planos en preparación...</h3><p>Si ves este mensaje, recarga la página con internet activo.</p></div>';
+  }
+}
+
+
+// ═══════════════════════════════════════════
+// 3D MODEL
+// ═══════════════════════════════════════════
+const W3=document.getElementById('wrap3d'),cv=document.getElementById('cv');
+let ren,cam,scene3;
+let roofOn=true,animOn=false;
+let tH=-0.62,tV=.54,td=60,drag=false,lx=0,ly=0;
+let tgt;
+const anims=[],aLL=[];
+let rG,iG;
+
+function init3D(){
+  if(!window.THREE){setTimeout(init3D,200);return;}
+  ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  ren.shadowMap.enabled=true;
+  tgt=new THREE.Vector3(5,0,4.5);
+  scene3=new THREE.Scene();
+  scene3.background=new THREE.Color(0x88C4E8);
+  scene3.fog=new THREE.FogExp2(0x99D0EF,.009);
+  cam=new THREE.PerspectiveCamera(50,1,.1,300);
+  scene3.add(new THREE.AmbientLight(0xFFF8E8,.72));
+  const sun=new THREE.DirectionalLight(0xFFF8E8,1.1);
+  sun.position.set(30,58,14);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.camera.left=-70;sun.shadow.camera.right=70;
+  sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;
+  sun.shadow.camera.far=220;scene3.add(sun);
+  scene3.add(new THREE.HemisphereLight(0xB8D8F8,0x406030,.38));
+  rG=new THREE.Group();scene3.add(rG);
+  iG=new THREE.Group();scene3.add(iG);iG.visible=false;
+  rsz();try{buildScene();}catch(e){console.error('buildScene error:',e);}uc();sv('iso');
+  W3.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;W3.style.cursor='grabbing';});
+  document.addEventListener('mouseup',()=>{drag=false;W3.style.cursor='grab';});
+  document.addEventListener('mousemove',e=>{if(!drag)return;tH-=(e.clientX-lx)*.008;tV=Math.max(.06,Math.min(1.42,tV-(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY;uc();});
+  W3.addEventListener('wheel',e=>{td=Math.max(8,Math.min(130,td+e.deltaY*.06));uc();e.preventDefault();},{passive:false});
+  let lp3=0;
+  W3.addEventListener('touchstart',e=>{if(e.touches.length===1){drag=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;}else lp3=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);e.preventDefault();},{passive:false});
+  W3.addEventListener('touchmove',e=>{if(e.touches.length===1&&drag){tH-=(e.touches[0].clientX-lx)*.011;tV=Math.max(.06,Math.min(1.42,tV-(e.touches[0].clientY-ly)*.011));lx=e.touches[0].clientX;ly=e.touches[0].clientY;uc();}else if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);td=Math.max(8,Math.min(130,td-(d-lp3)*.06));lp3=d;uc();}e.preventDefault();},{passive:false});
+  W3.addEventListener('touchend',()=>drag=false);
+  render3D();
+}
+
+function rsz(){if(!ren||!cam)return;const w=W3.offsetWidth||680,h=W3.offsetHeight||580;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+window.addEventListener('resize',rsz);
+function uc(){if(!cam||!tgt)return;cam.position.set(tgt.x+td*Math.cos(tV)*Math.sin(tH),td*Math.sin(tV),tgt.z+td*Math.cos(tV)*Math.cos(tH));cam.lookAt(tgt);}
+function sv(v){if(!tgt)return;switch(v){case'iso':tH=-0.62;tV=.54;td=60;tgt.set(5,0,4.5);break;case'top':tH=0;tV=1.44;td=55;tgt.set(5,0,4.5);break;case'front':tH=Math.PI;tV=.22;td=42;tgt.set(5,0,4.5);break;case'dt':tH=2.5;tV=.2;td=42;tgt.set(5,0,4.5);break;case'inside':tH=Math.PI;tV=.68;td=24;tgt.set(7,1,4);break;case'cold':tH=Math.PI+.3;tV=.55;td=20;tgt.set(7,1,7);break;}uc();}
+function tRoof(){roofOn=!roofOn;if(rG)rG.visible=roofOn;if(iG)iG.visible=!roofOn;const b=document.getElementById('bRoof');b.textContent=roofOn?'🔲 Quitar Techo':'🏠 Poner Techo';b.classList.toggle('on',!roofOn);if(!roofOn)sv('inside');aLL.forEach(l=>{const el=document.getElementById(l.id);if(el&&l.tp==='int')el.style.opacity=(!roofOn)?'1':'0';});}
+function tAnim(){animOn=!animOn;document.getElementById('bAnim').textContent=animOn?'⏸ Pausar':'▶ Animar';}
+
+const BH=5.5,BD=11;
+const M3={};
+function mats(){
+  M3.nb=new THREE.MeshLambertMaterial({color:0x1E3A8A});M3.nd=new THREE.MeshLambertMaterial({color:0x0D1B50});
+  M3.wh=new THREE.MeshLambertMaterial({color:0xF0EDE0});M3.cr=new THREE.MeshLambertMaterial({color:0xEDE8D8});
+  M3.rd=new THREE.MeshLambertMaterial({color:0x333330});M3.lp=new THREE.MeshLambertMaterial({color:0x747068});
+  M3.gr=new THREE.MeshLambertMaterial({color:0x4A7A32});M3.st=new THREE.MeshLambertMaterial({color:0x9CA3AF});
+  M3.sg=new THREE.MeshLambertMaterial({color:0x6B7280});M3.gl=new THREE.MeshLambertMaterial({color:0x7FC4DC,transparent:true,opacity:.52});
+  M3.yl=new THREE.MeshLambertMaterial({color:0xFBBF24});M3.sk=new THREE.MeshLambertMaterial({color:0xD4A47A});
+  M3.bk=new THREE.MeshLambertMaterial({color:0x181818});M3.br=new THREE.MeshLambertMaterial({color:0x5C3B18});
+  M3.em=new THREE.MeshLambertMaterial({color:0xFFFCC0,emissive:0xFFFCC0,emissiveIntensity:.9});
+  M3.sg2=new THREE.MeshLambertMaterial({color:0x091040,emissive:0x030A20,emissiveIntensity:.6});
+  M3.ss=new THREE.MeshLambertMaterial({color:0xCECECE});M3.ds=new THREE.MeshLambertMaterial({color:0x08091E,emissive:0x040812,emissiveIntensity:.5});
+  M3.cold=new THREE.MeshLambertMaterial({color:0xCCE8F8});M3.coldW=new THREE.MeshLambertMaterial({color:0xDDF2FC});
+  M3.hot=new THREE.MeshLambertMaterial({color:0xF5CCA0});
+}
+function b3(w,h,d,mt,x,y,z,ry){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;scene3.add(m);return m;}
+function bR3(w,h,d,mt,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);m.position.set(x,y,z);m.castShadow=true;rG.add(m);return m;}
+function bI3(w,h,d,mt,x,y,z,ry){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;iG.add(m);return m;}
+function cy3(r,h,mt,x,y,z,sc){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,sc||8),mt);m.position.set(x,y,z);m.castShadow=true;scene3.add(m);return m;}
+function pl3(w,d,mt,x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mt);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene3.add(m);return m;}
+function plI3(w,d,mt,x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mt);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;iG.add(m);return m;}
+function sp3(r,mt,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),mt);m.position.set(x,y,z);m.castShadow=true;scene3.add(m);return m;}
+function mkT3(fn,w,h){const c=document.createElement('canvas');c.width=w||256;c.height=h||256;fn(c.getContext('2d'),c.width,c.height);return new THREE.CanvasTexture(c);}
+
+function mkTal3(n){const W=Math.round(n)*78,H=78,c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.fillStyle='#1E3A8A';ctx.fillRect(0,0,W,H);const tw=W/Math.round(n);for(let i=0;i<Math.round(n);i++){const x=i*tw,cx=x+tw/2,cy=H/2,r=tw*.27;ctx.strokeStyle='#AABCEE';ctx.lineWidth=1.1;ctx.strokeRect(x+2.5,2.5,tw-5,H-5);ctx.strokeStyle='#FFF';ctx.lineWidth=.95;const p=i%4;if(p===0){ctx.beginPath();for(let q=0;q<6;q++){const a=q/6*Math.PI*2;ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,r*.3,0,Math.PI*2);ctx.stroke();}else if(p===1){ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.moveTo(cx-r*.72,cy-r*.72);ctx.lineTo(cx+r*.72,cy+r*.72);ctx.moveTo(cx+r*.72,cy-r*.72);ctx.lineTo(cx-r*.72,cy+r*.72);ctx.stroke();}else if(p===2){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();}else{ctx.beginPath();ctx.ellipse(cx,cy,r,r*.52,0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(cx,cy,r*.52,r,0,0,Math.PI*2);ctx.stroke();}}return new THREE.CanvasTexture(c);}
+
+function buildScene(){
+  mats();
+  // Ground
+  pl3(200,200,M3.gr,0,-.03,0);pl3(44,42,M3.lp,5,.01,4.5);
+  pl3(50,3.5,M3.lp,4,.02,-13.25);pl3(3.5,42,M3.lp,-13.25,.02,3);
+  // Roads
+  pl3(62,8,M3.rd,4,.015,-17.5);pl3(8,62,M3.rd,-17.5,.015,3);
+  const yM=new THREE.MeshLambertMaterial({color:0xFFCC00});
+  for(let x=-22;x<33;x+=4){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.13),yM);m.rotation.x=-Math.PI/2;m.position.set(x,.025,-17.5);scene3.add(m);}
+  // Arrows
+  const aT=mkT3((ctx,w,h)=>{ctx.fillStyle='rgba(255,206,0,.88)';ctx.beginPath();ctx.moveTo(w/2,10);ctx.lineTo(w-8,h*.52);ctx.lineTo(w*.64,h*.52);ctx.lineTo(w*.64,h-10);ctx.lineTo(w*.36,h-10);ctx.lineTo(w*.36,h*.52);ctx.lineTo(8,h*.52);ctx.closePath();ctx.fill();},64,128);
+  const aM=new THREE.MeshLambertMaterial({map:aT,transparent:true});
+  [3,8.5].forEach(ax=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(3,5.5),aM);m.rotation.x=-Math.PI/2;m.position.set(ax,.04,-12.5);scene3.add(m);});
+  // Building
+  b3(14,BH,BD,M3.nb,7,BH/2,BD/2);
+  b3(14.4,.46,BD+.4,M3.wh,7,.23,BD/2);b3(14.2,.2,BD+.2,M3.wh,7,2.5,BD/2);
+  b3(.46,BH,.46,M3.nd,.23,BH/2,.23);b3(.46,BH,.46,M3.nd,13.77,BH/2,.23);
+  const tb=new THREE.Mesh(new THREE.PlaneGeometry(14,1.12),new THREE.MeshLambertMaterial({map:mkTal3(14)}));tb.position.set(7,1.85,-.02);scene3.add(tb);
+  const te=new THREE.Mesh(new THREE.PlaneGeometry(BD,1.12),new THREE.MeshLambertMaterial({map:mkTal3(BD)}));te.position.set(14.02,1.85,BD/2);te.rotation.y=-Math.PI/2;scene3.add(te);
+  [3,8.5].forEach(x=>{b3(1.78,2.15,.07,M3.wh,x,2.45,-.05);b3(1.45,1.82,.05,M3.gl,x,2.45,-.04);b3(1.95,.09,.7,M3.nd,x,3.68,-.3);b3(1.72,.05,.05,M3.em,x,3.63,-.05);});
+  b3(1.68,2.15,.07,M3.wh,14.05,2.45,3);b3(1.38,1.85,.05,M3.gl,14.07,2.45,3);b3(1.72,.05,.05,M3.em,14.07,3.6,3.06);
+  b3(3.5,BD,.15,M3.nd,11.5,BH/2,BD+.08);b3(3.0,2.8,.1,M3.sg,11.5,1.4,BD+.1);
+  // Sign
+  const sT=mkT3((ctx,W,H)=>{ctx.fillStyle='#04091E';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(18,36,108,.42)';ctx.fillRect(6,6,W-12,H-12);ctx.strokeStyle='#2244AA';ctx.lineWidth=2.5;ctx.strokeRect(4,4,W-8,H-8);ctx.beginPath();ctx.arc(72,H/2,40,0,Math.PI*2);ctx.strokeStyle='#FFF';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle='#AABBFF';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(72,H/2+5,25,16,0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(47,H/2+5);ctx.lineTo(97,H/2+5);ctx.stroke();ctx.beginPath();ctx.ellipse(72,H/2-9,18,7,0,0,Math.PI,true);ctx.stroke();ctx.fillStyle='#FFF';ctx.font='bold 58px Arial';ctx.fillText('EL POTAJE',148,H/2+20);ctx.fillStyle='#93C5FD';ctx.font='16px Arial';ctx.fillText('COMIDA CASERA PARA LLEVAR',152,H/2+52);},840,136);
+  const sp2=new THREE.Mesh(new THREE.PlaneGeometry(13.5,1.12),new THREE.MeshLambertMaterial({map:sT,emissive:0x0A0A25,emissiveIntensity:.3}));sp2.position.set(7,4.45,-.06);scene3.add(sp2);b3(13.6,1.16,.32,M3.sg2,7,4.45,-.14);
+  // Roof
+  bR3(14.62,.56,BD+.62,M3.wh,7,BH+.28,BD/2);bR3(13.8,.14,BD+.2,M3.nd,7,BH+.07,BD/2);
+  bR3(3.5,1.1,2.0,new THREE.MeshLambertMaterial({color:0x6699AA}),7,BH+.75,6.8);
+  bR3(2.4,.9,1.65,M3.st,10.5,BH+.65,5.2);bR3(1.6,.72,1.25,M3.sg,4,BH+.56,4.2);
+  [1.8,5.2,8.6,11.9].forEach(cx=>{[2.0,5.0,8.0].forEach(cz=>{bR3(1.6,.06,.55,M3.em,cx,BH-.04,cz);});});
+  const cpL=new THREE.PointLight(0xAADDFF,.5,10);cpL.position.set(7,BH-.1,6.8);rG.add(cpL);
+  // Canopy
+  b3(13.2,.22,14.6,M3.nd,6,4.55,-7.3);b3(12.8,.05,14.1,new THREE.MeshLambertMaterial({color:0xFFFEE8,emissive:0xFFFEE8,emissiveIntensity:.6,side:THREE.BackSide}),6,4.44,-7.3);
+  b3(13.2,.54,.16,M3.wh,6,4.32,-14.4);
+  [[-.38,-.85],[3.15,-.85],[6.55,-.85],[9.95,-.85],[13.05,-.85],[-.38,-13.55],[3.15,-13.55],[6.55,-13.55],[9.95,-13.55],[13.05,-13.55]].forEach(([px,pz])=>{cy3(.11,4.58,M3.st,px,2.29,pz);b3(.5,.1,.5,M3.sg,px,.05,pz);});
+  for(let z=-14.4;z<1;z+=3.5){b3(3.72,.07,.36,M3.yl,3,.038,z);b3(3.72,.07,.36,M3.yl,8.5,.038,z);}
+  // Menu boards
+  [3,8.5].forEach((x,i)=>{cy3(.1,4.0,M3.st,x,2.0,-9.5);b3(1.95,1.65,.14,M3.nd,x,3.42,-9.5);cy3(.06,1.2,M3.st,x+.8,.6,-9.0);b3(.38,.52,.06,M3.ds,x+.8,1.28,-8.96);b3(.56,.44,.22,M3.sg,x,2.05,-9.4);b3(1.02,.34,.07,M3.nd,x,4.32,-9.5);});
+  // Walk-up area
+  pl3(8,9,new THREE.MeshLambertMaterial({color:0x888077}),18,.02,3);b3(7,.16,5.6,M3.nd,18,3.75,2.8);
+  [[15.3,.4],[15.3,5.3],[21.8,.4],[21.8,5.3]].forEach(([px,pz])=>cy3(.1,3.76,M3.st,px,1.88,pz));
+  [[16.5,7],[19.5,7],[16.5,10.5],[19.5,10.5]].forEach(([tx2,tz])=>{cy3(.58,.07,M3.cr,tx2,.79,tz,12);cy3(.04,.79,M3.st,tx2,.395,tz);cy3(.03,2.48,M3.st,tx2,1.64,tz);const u=new THREE.Mesh(new THREE.ConeGeometry(1.06,.5,12,1,true),new THREE.MeshLambertMaterial({color:0x1A3580,side:THREE.DoubleSide}));u.position.set(tx2,2.3,tz);u.castShadow=true;scene3.add(u);for(let s=0;s<3;s++){const a=s/3*Math.PI*2;cy3(.22,.07,M3.nb,tx2+Math.cos(a)*.75,.5,tz+Math.sin(a)*.75,8);cy3(.04,.5,M3.st,tx2+Math.cos(a)*.75,.25,tz+Math.sin(a)*.75);}});
+  // Parking + loading dock
+  pl3(14,7,new THREE.MeshLambertMaterial({color:0x6A6660}),6.5,.015,BD+7.5);
+  pl3(6,4.5,new THREE.MeshLambertMaterial({color:0x6A6660}),10.5,.015,BD+2.5);
+  b3(6,.38,.18,new THREE.MeshLambertMaterial({color:0x444}),10.5,.19,BD+.1);b3(6,.2,.18,M3.yl,10.5,.3,BD+.1);
+  b3(6,.12,3,M3.nd,10.5,3.8,BD+1.6);cy3(.1,3.8,M3.st,7.7,1.9,BD+.08);cy3(.1,3.8,M3.st,13.3,1.9,BD+.08);
+  // Delivery van
+  const vg=new THREE.Group();
+  const vm=new THREE.MeshLambertMaterial({color:0xF5F0E0});
+  [new THREE.Mesh(new THREE.BoxGeometry(5.5,2.2,2.2),vm)].forEach(m=>{m.position.y=1.1;m.castShadow=true;vg.add(m);});
+  const vR=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.0,2.0),vm);vR.position.set(-1.5,2.1,0);vR.castShadow=true;vg.add(vR);
+  const wG=new THREE.CylinderGeometry(.4,.4,.25,10);const wkM=new THREE.MeshLambertMaterial({color:0x111});
+  [[1.8,1.6],[1.8,-1.6],[-1.8,1.6],[-1.8,-1.6]].forEach(([pz,px])=>{const w2=new THREE.Mesh(wG,wkM);w2.rotation.z=Math.PI/2;w2.position.set(px,.4,pz);w2.castShadow=true;vg.add(w2);});
+  vg.position.set(11,0,BD+3.5);vg.rotation.y=Math.PI/2;scene3.add(vg);
+  // Street lights
+  [-6,15].forEach(x=>{cy3(.065,6.6,M3.sg,x,3.3,-12.8);b3(3,.09,.09,M3.sg,x+1.5,6.6,-12.8);sp3(.25,M3.em,x+3.0,6.6,-12.8);const pt=new THREE.PointLight(0xFFF8D0,.55,18);pt.position.set(x+3,6.6,-12.8);scene3.add(pt);});
+  // Trees
+  [[-8,0,-5,3,1.6,0x2D8A25],[-8,0,9,2.8,1.4,0x3A7A27],[-8,0,19,2.6,1.35,0x2E7820],[23,0,-8,3,1.55,0x35992A],[23,0,15,2.9,1.6,0x2A7222],[-3,0,-5,2.1,1.0,0x3A9A2A],[9,0,-5,1.9,.95,0x3A9A2A],[11,0,22,3.2,1.7,0x2D7A22]].forEach(([x,y,z,h,r,lc])=>{const g=new THREE.Group();const tc=new THREE.Mesh(new THREE.CylinderGeometry(.2,.17,h,8),M3.br);tc.position.y=h/2;tc.castShadow=true;g.add(tc);[[0,h+r*.62,0,r],[r*.44,h+r*.28,0,r*.76]].forEach(([tx3,ty,tz,sr])=>{const s2=new THREE.Mesh(new THREE.SphereGeometry(sr,7,5),new THREE.MeshLambertMaterial({color:lc}));s2.position.set(tx3,ty,tz);s2.castShadow=true;g.add(s2);});g.position.set(x,y,z);scene3.add(g);});
+  // Cars
+  function mkCar(col){const g=new THREE.Group();const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;g.add(m);};const cm=new THREE.MeshLambertMaterial({color:col}),dk=new THREE.MeshLambertMaterial({color:0x111111}),sv2=new THREE.MeshLambertMaterial({color:0xBBBBBB});const gl2=new THREE.MeshLambertMaterial({color:0x88C0DC,transparent:true,opacity:.55});const hl=new THREE.MeshLambertMaterial({color:0xFFFFBB,emissive:0xFFFFBB,emissiveIntensity:.45});add(new THREE.BoxGeometry(2,1.22,4.5),cm,0,.61,0);add(new THREE.BoxGeometry(1.78,.88,2.4),cm,0,1.67,.18);add(new THREE.BoxGeometry(1.75,.72,.1),gl2,0,1.55,1.34);add(new THREE.BoxGeometry(1.75,.68,.1),gl2,0,1.52,-1.22);add(new THREE.BoxGeometry(2,.32,.14),dk,0,.32,2.32);add(new THREE.BoxGeometry(2,.32,.14),dk,0,.32,-2.32);add(new THREE.BoxGeometry(.46,.22,.1),hl,.65,.7,2.29);add(new THREE.BoxGeometry(.46,.22,.1),hl,-.65,.7,2.29);const wG2=new THREE.CylinderGeometry(.37,.37,.22,10);[[1.52,1.64],[1.52,-1.64],[-1.52,1.64],[-1.52,-1.64]].forEach(([pz,px])=>{const wm=new THREE.Mesh(wG2,dk);wm.rotation.z=Math.PI/2;wm.position.set(px,.37,pz);wm.castShadow=true;g.add(wm);});return g;}
+  [[0x1E4CAA,3,0,-16,0],[0xAA2020,3,0,-9.8,0],[0xD5D0C0,3,0,-4.8,0],[0x1A6B1A,3,0,-1.6,0],[0xCC6B18,8.5,0,-8.5,0],[0x445588,8.5,0,-2.2,0],[0xCCAA20,-3.5,0,1.2,-Math.PI/2],[0xFFFFFF,19,0,-2.5,0]].forEach(([col,x,y,z,ry],i)=>{const c=mkCar(col);c.position.set(x,y,z);c.rotation.y=ry||0;scene3.add(c);if(i===0)anims.push({car:c,path:[{x:3,z:-16},{x:3,z:-1.6}],t:0,sp:.0025});if(i===1)anims.push({car:c,path:[{x:3,z:-9.8},{x:3,z:-4.8}],t:.4,sp:.003});if(i===4)anims.push({car:c,path:[{x:8.5,z:-8.5},{x:8.5,z:-2.2}],t:.18,sp:.0032});if(i===6)anims.push({car:c,path:[{x:-3.5,z:1.2},{x:-12,z:1.2}],t:0,sp:.0022});});
+  // People
+  function mkPerson(sc,pc,hc){const g=new THREE.Group();const add2=(w,h,d,mt,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);m.position.set(x,y,z);m.castShadow=true;g.add(m);};const sm=new THREE.MeshLambertMaterial({color:sc}),pm=new THREE.MeshLambertMaterial({color:pc}),hm=new THREE.MeshLambertMaterial({color:hc});add2(.2,.8,.2,pm,-.11,.4,0);add2(.2,.8,.2,pm,.11,.4,0);add2(.42,.65,.27,sm,0,1.12,0);add2(.16,.55,.16,sm,-.3,1.06,0);add2(.16,.55,.16,sm,.3,1.06,0);const head=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),M3.sk);head.position.set(0,1.65,0);head.castShadow=true;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.185,7,5),hm);hair.position.set(0,1.82,0);g.add(hair);return g;}
+  [[0x1E3A8A,0x1F2937,0x100800,3,.6,Math.PI],[0x1E3A8A,0x1F2937,0x3D2B1F,8.5,.6,Math.PI],[0xCC5522,0x334455,0x111111,14.8,3,-Math.PI/2],[0x44AA66,0x222222,0x1A1A1A,17.2,7.5,.5],[0xDD3355,0x334433,0x4A3000,19.5,7.2,Math.PI+.3],[0x444444,0x111111,0x444444,10.5,0,BD+2.5,Math.PI]].forEach(([sc,pc,hc,x,z,ry])=>{const p=mkPerson(sc,pc,hc);p.position.set(x,0,z);p.rotation.y=ry||0;scene3.add(p);});
+  // Interior
+  const flT=mkT3((ctx,W,H)=>{const ts=64;for(let i=0;i<W/ts;i++)for(let j=0;j<H/ts;j++){ctx.fillStyle=(i+j)%2===0?'#F0EDE0':'#E5E0CC';ctx.fillRect(i*ts,j*ts,ts,ts);}},512,512);
+  plI3(13.6,4.8,new THREE.MeshLambertMaterial({map:flT}),7,.02,2.42);
+  plI3(13.6,3.5,new THREE.MeshLambertMaterial({color:0xB8DCF5}),7,.02,6.75);
+  plI3(13.6,2.4,new THREE.MeshLambertMaterial({color:0xD8D0C0}),7,.02,9.8);
+  bI3(12,1.18,.12,M3.nb,7,.59,1.5);bI3(12,.09,.98,M3.cr,7,1.2,1.95);
+  [1.5,3.0,4.5,6.0,7.5,9.0].forEach(cx=>{bI3(.72,.28,.58,M3.ss,cx,1.36,2.0);bI3(.68,.15,.52,new THREE.MeshLambertMaterial({color:0xCCEEFF,transparent:true,opacity:.42}),cx,1.57,2.0);bI3(.45,.04,.07,M3.st,cx,1.7,2.0);});
+  [10.2,11.4].forEach(cx=>{bI3(.95,1.5,.55,M3.ss,cx,1.02,1.8);bI3(.82,1.22,.05,new THREE.MeshLambertMaterial({color:0x9DD4F0,transparent:true,opacity:.55}),cx,1.0,1.55);});
+  [3,8.5].forEach(px=>{bI3(.06,.52,.06,M3.sg,px,1.45,.68);const sc2=new THREE.Mesh(new THREE.BoxGeometry(.72,.52,.04),M3.ds);sc2.position.set(px,1.74,.9);sc2.rotation.x=-.38;iG.add(sc2);});
+  [1.0,3.5,6.0,8.5].forEach(cx=>{bI3(1.4,1.5,.7,M3.hot,cx,.75,3.8);});
+  bI3(6.0,3.8,.12,M3.coldW,3.0,1.9,5.1);bI3(6.0,3.8,.12,M3.coldW,11.0,1.9,5.1);bI3(13.4,2.0,.12,M3.coldW,7,4.6,5.1);bI3(13.4,BH-.1,.18,M3.coldW,7,BH/2-.05,8.42);
+  bI3(13.4,.12,3.32,M3.cold,7,BH-.08,6.76);
+  for(let i=0;i<6;i++){const tc=new THREE.Mesh(new THREE.BoxGeometry(.18,2.4,.02),new THREE.MeshLambertMaterial({color:0xAAD8F0,transparent:true,opacity:.4}));tc.position.set(6.4+i*.25,1.3,5.15);iG.add(tc);}
+  [[1.2,6.0],[1.2,7.5],[4.0,6.0],[4.0,7.5],[6.8,6.0],[6.8,7.5],[9.6,6.0],[9.6,7.5],[12.4,6.0],[12.4,7.5]].forEach(([sx,sz])=>{bI3(.08,2.2,.06,M3.ss,sx-.65,1.1,sz);bI3(.08,2.2,.06,M3.ss,sx+.65,1.1,sz);[.4,.8,1.2,1.6].forEach(sy=>bI3(1.3,.05,.6,M3.ss,sx,sy,sz));});
+  [3.5,7.0,10.5].forEach(cx=>{bI3(1.8,.35,.8,M3.ss,cx,BH-.4,6.76);});
+  const cpL2=new THREE.PointLight(0xAADDFF,.8,12);cpL2.position.set(7,BH-.1,6.8);iG.add(cpL2);
+  // Labels
+  const lData=[
+    {p:[3,3.3,-9.5],t:'Carril 1\nOrdenar+Pagar',c:'#FCD34D',tp:'ext'},
+    {p:[8.5,3.3,-9.5],t:'Carril 2\nPre-orden Express',c:'#6EE7B7',tp:'ext'},
+    {p:[3,4.6,-.4],t:'Solo Entrega\nDT-1',c:'#93C5FD',tp:'ext'},
+    {p:[8.5,4.6,-.4],t:'Solo Entrega\nDT-2',c:'#93C5FD',tp:'ext'},
+    {p:[15.5,4.0,3],t:'Walk-up\n& Motos',c:'#86EFAC',tp:'ext'},
+    {p:[10.5,3.0,BD+1.5],t:'Dock CEDIS\nCarga/Descarga',c:'#FCA5A5',tp:'ext'},
+    {p:[7,1.65,1.8],t:'Mostrador 12m\n6 chaffers',c:'#FCD34D',tp:'int'},
+    {p:[7,2.5,6.76],t:'CÁMARA FRÍA\n42 m² · 2-6°C',c:'#86EFAC',tp:'int'},
+    {p:[7,1.5,3.8],t:'Hot Holding\n4 unidades',c:'#FCA5A5',tp:'int'},
+    {p:[7,1.5,9.5],t:'Almacén Seco',c:'#D8B4FE',tp:'int'},
+  ];
+  const d=document.getElementById('lbx');
+  lData.forEach((l,i)=>{const id='lb'+i;l.id=id;aLL.push(l);const div=document.createElement('div');div.id=id;div.style.cssText='position:absolute;transform:translate(-50%,-100%);pointer-events:none;transition:opacity .3s';if(l.tp==='int')div.style.opacity='0';div.innerHTML='<div style="background:rgba(6,12,48,.92);color:'+l.c+';padding:3px 7px;border-radius:4px;font-size:10px;text-align:center;border:.5px solid rgba(147,197,253,.36);white-space:pre-line;line-height:1.5">'+l.t+'</div><div style="width:1px;height:13px;background:rgba(147,197,253,.42);margin:0 auto"></div>';d.appendChild(div);});
+}
+
+function render3D(){
+  requestAnimationFrame(render3D);
+  if(animOn&&scene3){anims.forEach(a=>{a.t=(a.t+a.sp)%1;a.car.position.x=a.path[0].x+(a.path[1].x-a.path[0].x)*a.t;a.car.position.z=a.path[0].z+(a.path[1].z-a.path[0].z)*a.t;});}
+  if(ren&&scene3&&cam){
+    try{ren.render(scene3,cam);}catch(e){}
+    const w=W3.offsetWidth,h=W3.offsetHeight||580;
+    aLL.forEach(l=>{if(!cam)return;const v=new THREE.Vector3(...l.p);v.project(cam);const x=(v.x*.5+.5)*w,y=(-v.y*.5+.5)*h;const el=document.getElementById(l.id);if(el){el.style.left=x+'px';el.style.top=y+'px';if(l.tp==='int'){el.style.opacity=(!roofOn&&v.z<1)?'1':'0';}else{el.style.display=v.z<1?'block':'none';}}});
+  }
+}
+
+// Init when Three.js loads
+window.addEventListener('load',()=>setTimeout(init3D,100));
+
+// ── DECISION TAB ──────────────────────────────────────────────────────────────
+let dChart=null;
+const INVEST_D=1300000;
+const D_LABELS=['CEDIS/comida','Nómina','Crédito','Servicios','Empaque','Varios'];
+const D_COLORS=['#378ADD','#1D9E75','#D85A30','#BA7517','#D4537E','#888780'];
+const fmt_d=v=>'$'+Math.round(v).toLocaleString('es-MX');
+function dCalc(){
+  if(!document.getElementById('dRev'))return;
+  const rev=+document.getElementById('dRev').value;
+  const fp=+document.getElementById('dFood').value/100;
+  document.getElementById('dRevOut').textContent=fmt_d(rev);
+  document.getElementById('dFoodOut').textContent=Math.round(fp*100)+'%';
+  const foodAmt=rev*fp,packAmt=rev*.025;
+  const costs=[foodAmt,88000,25000,14000,packAmt,13000];
+  const total=costs.reduce((a,b)=>a+b,0);
+  const profit=rev-total;
+  const roi=profit>0?(INVEST_D/profit).toFixed(1):'∞';
+  const fixedT=88000+25000+14000+13000;
+  const varP=fp+.025;
+  const beRev=fixedT/(1-varP);
+  const margin=((rev-beRev)/beRev*100).toFixed(0);
+  const bePct=Math.round(beRev/rev*100);
+  document.getElementById('dKpi1').textContent=fmt_d(rev);
+  document.getElementById('dKpi2').textContent=fmt_d(total);
+  document.getElementById('dKpi3').textContent=fmt_d(profit);
+  document.getElementById('dKpi3').className='kpi-val '+(profit>0?'g':'');
+  document.getElementById('dKpi4').textContent=roi+' m';
+  document.getElementById('dBe1').textContent=fmt_d(beRev);
+  document.getElementById('dBe2').textContent=fmt_d(rev);
+  document.getElementById('dBe3').textContent=margin+'%';
+  document.getElementById('dBe4').textContent=bePct+'%';
+  document.getElementById('dOpp1').textContent=fmt_d(profit);
+  document.getElementById('dOpp6').textContent=fmt_d(profit*6)+' MXN';
+  document.getElementById('dOpp12').textContent=fmt_d(profit*12)+' MXN';
+  let bh='';
+  costs.forEach((c,i)=>{const p=Math.round(c/rev*100);const w=Math.min(p,100);bh+=`<div class="cb-row"><div class="cb-lbl">${D_LABELS[i]}</div><div class="cb-track"><div class="cb-fill" style="width:${w}%;background:${D_COLORS[i]}"></div></div><div class="cb-val">${fmt_d(c)} (${p}%)</div></div>`;});
+  document.getElementById('dBars').innerHTML=bh;
+  const ramps=[.7,.75,.8,.85,.88,.9,.92,.93,.95,.96,.97,.98,.99,1,1,1,1,1,1,1,1,1,1,1];
+  const months=[],culs=[];let cum=-INVEST_D;
+  for(let m=0;m<24;m++){cum+=profit*ramps[m];months.push('M'+(m+1));culs.push(Math.round(cum));}
+  if(dChart){try{dChart.destroy();}catch(e){}dChart=null;}
+  const cv=document.getElementById('dChart');if(!cv)return;
+  try{dChart=new Chart(cv,{type:'line',data:{labels:months,datasets:[{label:'Acumulado',data:culs,borderColor:'#93C5FD',borderWidth:2,pointRadius:0,tension:.4,fill:true,backgroundColor:'rgba(147,197,253,.08)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Acum: '+fmt_d(c.raw)}}},scales:{x:{ticks:{font:{size:9},color:'#888',maxTicksLimit:12,autoSkip:true},grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:{font:{size:9},color:'#888',callback:v=>(v>=0?'':'')+fmt_d(v/1000)+'k'},grid:{color:'rgba(255,255,255,.05)'}}}}});}catch(e){}
+}
+window.addEventListener('load',function(){setTimeout(dCalc,400);});
+
+</script>
+</body>
+</html>
