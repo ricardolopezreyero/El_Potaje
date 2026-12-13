@@ -9,6 +9,19 @@ Tres pantallas comparten los mismos pedidos (D1 `elpotaje`, tabla `pedidos`). To
 | Ventanilla | /ventanilla/ | Permiso `ventanilla` | Capturan pedidos de quien llega en persona y entregan |
 | Tablero | /tablero/ | Permiso `tablero` | Dueñas: pedidos, corte, usuarios, precios… |
 
+## Antes de entrar: «Por qué El Potaje es así»
+Todo el equipo (dueñas, encargadas, cocina y ventanilla) la ve antes de entrar por primera vez a Preparación, Ventanilla o el Tablero. No es para los comensales.
+
+1. **Seis láminas:** la frase, comida de verdad hecha hoy, fácil de pedir, rápido, simple (de 21 a 13 en el menú y de 41 a 13 en la cocina) y enfoque (enchiladas, arroz, frijoles, aguas y torta).
+2. **Un texto de dos minutos:** lo que queremos; por qué eso obliga a ser simples; por qué enchiladas, arroz, frijoles y lo demás; qué nos da ser simples; y lo que le pedimos a cada quien.
+3. La casilla «Lo leí y entiendo» se activa solo al llegar al final del texto. Hay que marcarla para entrar.
+
+No se puede saltar. No hay botón para cerrar, y el servidor contesta 428 a todo lo del equipo hasta que la persona la lee (`POST /api/equipo/filosofia`, guardado en `ajustes` como `filosofia:<correo>`). En «Usuarios y permisos» se ve quién ya la leyó y quién la tiene pendiente, y hay un botón para volver a verla.
+
+El texto vive en `publico/equipo/filosofia.js`. Si se cambia, se sube `FILOSOFIA_V` en `src/pedidos.js` y todos la vuelven a leer.
+
+Lo que no lleva, a propósito: el porcentaje de la venta que son enchiladas. Todavía no tenemos ese dato. Cuando las dueñas lo saquen de sus números, se agrega.
+
 ## Estados y canales
 `nuevo` → `preparando` (lo tomó alguien) → `listo` (empacado) → `entregado`. También existe `cancelado`.
 

@@ -15,6 +15,10 @@ Seis anuncios verticales, cada uno con una razón para pedir: la familia, sin ba
 - Pestaña, ZIP y documento: `python3 -I herramientas/anuncios/armar.py` genera `publico/anuncios/el-potaje-anuncios-instagram.zip` y [docs/anuncios/anuncios-instagram.md](docs/anuncios/anuncios-instagram.md).
 - **Antes de prender:** los pedidos ya llegan al tablero, pero el cobro sigue simulado. Hay que cobrar de verdad primero. También hay que confirmar «sin conservadores añadidos» y los ingredientes de la región con cocina. No se usan «orgánico» ni «saludable» como promesa.
 
+## Por qué El Potaje es así (equipo)
+
+Antes de entrar por primera vez a Preparación, Ventanilla o el Tablero, cada persona del equipo ve seis láminas y lee un texto de dos minutos: comida de verdad, fácil y rápida, y por eso simple, con las enchiladas al centro. No se puede saltar, y en «Usuarios y permisos» se ve quién ya lo leyó.
+
 ## Preparación · https://elpotaje.capitaltorreon.com/preparar/
 
 La pantalla de la cocina. De 1 a 5 personas toman pedidos («Tomar el siguiente» o «Lo tomo»), palomean cada línea y tocan **«Empacado y listo para entregar»**. Al comensal de la app le llega el aviso al teléfono: «#321 ya está empacado y listo para entregar en Torreón Jardín». Si no tiene avisos activados, le llega por correo. Nadie puede tomar un pedido que ya tiene otra persona. Los de la app (📱) y los del drive-thru (🚗) se distinguen por color y se pueden filtrar.

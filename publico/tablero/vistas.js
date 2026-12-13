@@ -28,7 +28,7 @@ async function pintarHoy() {
   $('lista').innerHTML = LISTA.map((x) => { const a = x.auto ? x.auto() : null, si = a || !!L[x.k];
     return `<li class="${si ? 'si' : ''}">${x.auto ? `<span class="ck">${si ? '✓' : ''}</span>` : `<button class="ck" data-ck="${x.k}" aria-label="Marcar">${si ? '✓' : ''}</button>`}<div><b>${x.t}</b><span>${x.s}${x.auto ? ' Se marca solo.' : ''}${x.ir ? ` <a data-ir="${x.ir}">Ir →</a>` : ''}</span></div></li>`; }).join('');
   const prox = ps.filter((p) => p.estado !== 'entregado').sort((a, b) => a.recoge - b.recoge).slice(0, 8);
-  $('hoyProx').innerHTML = prox.length ? prox.map((p) => `<li class="${p.llego ? 'llego' : ''}"><b>${hm(p.recoge)}</b><span>#${esc(p.folio)} · ${esc(p.cliente || 'Cliente')}${p.llego ? ` · <b style="font-size:13px;color:var(--na)">bahía ${p.bahia}</b>` : ''}</span><em>${pesos(p.total)}</em></li>`).join('') : '<li><span class="nota" style="margin:0">No hay pedidos pendientes para hoy.</span></li>';
+  $('hoyProx').innerHTML = prox.length ? prox.map((p) => `<li class="${p.llego ? 'llego' : ''}"><b>${hm(p.recoge)}</b><span>${p.canal === 'drive' ? '🚗 V-' + esc(p.folio) + ' · ' + esc(p.auto || 'Ventanilla') : '#' + esc(p.folio) + ' · ' + esc(p.cliente || 'Cliente')}${p.llego && p.canal !== 'drive' ? ` · <b style="font-size:13px;color:var(--na)">${p.bahia ? 'bahía ' + p.bahia : 'en la ventanilla'}</b>` : ''}</span><em>${pesos(p.total)}</em></li>`).join('') : '<li><span class="nota" style="margin:0">No hay pedidos pendientes para hoy.</span></li>';
 }
 document.addEventListener('click', (e) => {
   const c = e.target.closest('[data-ck]'); if (c) { T.aj.lista = { ...(T.aj.lista || {}) }; T.aj.lista[c.dataset.ck] = !T.aj.lista[c.dataset.ck]; guardarAjustes(); pintarHoy(); return; }

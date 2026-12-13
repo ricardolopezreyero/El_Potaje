@@ -10,6 +10,7 @@ const EQ = { pase: '', yo: null, suc: localStorage.ep_eq_suc || '', sonido: loca
 async function api(ruta, op = {}) {
   const r = await fetch(ruta, { ...op, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + EQ.pase, ...(op.headers || {}) } });
   const d = await r.json().catch(() => ({}));
+  if (r.status === 428) { location.reload(); throw Object.assign(new Error('filosofia'), { s: 428, d }); }   // cambió la filosofía: a leerla otra vez
   if (!r.ok) throw Object.assign(new Error(d.error || r.status), { s: r.status, d });
   return d;
 }
@@ -44,6 +45,8 @@ async function entrar(nombre, permisos, alEntrar) {
   if (!EQ.pase) { puerta(nombre, 'Entra con tu cuenta de Google. Si es tu primera vez, pide a una de las dueñas que te dé acceso.'); if (L && L.al) L.al((q) => { if (q && !EQ.yo) entrar(nombre, permisos, alEntrar); }); return; }
   try { EQ.yo = await api('/api/equipo/yo'); } catch (e) { if (e.s === 401) return puerta(nombre, 'Tu sesión venció. Entra otra vez con Google.'); return puerta(nombre, 'No se pudo conectar. Revisa el internet y recarga.'); }
   if (!permisos.some((p) => EQ.yo.permisos.includes(p))) return puerta(nombre, `<b>${esc(EQ.yo.email)}</b> todavía no tiene permiso para ${esc(nombre.toLowerCase())}. Pide a una de las dueñas que te lo dé en el tablero → Usuarios, o entra con otra cuenta.`, true);
+  // antes de entrar, todo el equipo lee «Por qué El Potaje es así» (no se puede saltar)
+  if (window.Filosofia && !EQ.leyo) return Filosofia.exigir({ yo: EQ.yo, enviar: (v) => post('/api/equipo/filosofia', { v }), alTerminar: () => { EQ.leyo = true; EQ.yo.filosofia = EQ.yo.filosofiaV; entrar(nombre, permisos, alEntrar); } });
   $('vEntrar').hidden = true; $('vApp').hidden = false;
   const ini = (EQ.yo.nombre || EQ.yo.email || '?').replace(/^(ing|lic|dr|dra)\.?\s+/i, '')[0].toUpperCase();
   $('yo').innerHTML = EQ.yo.foto ? `<img src="${esc(EQ.yo.foto.replace(/=s\d+(-[a-z0-9]+)*$/i, '=s96-c'))}" alt="" referrerpolicy="no-referrer">` : esc(ini);

@@ -25,6 +25,7 @@ Este es un activo de la empresa: se usa igual en todos lados (letrero, app, prop
 ## Dónde va
 
 - **Proyecto** (elpotaje.capitaltorreon.com): portada «Inicio», barra de arriba en todas las pestañas, pie de cada pestaña, letrero de la propuesta, vista 3D, descripción para WhatsApp.
+- **Equipo** (/preparar/, /ventanilla/, /tablero/): «Por qué El Potaje es así», que todo el equipo lee antes de entrar.
 - **App de pedidos** (/pedir/): pantalla de entrar, pie del menú, pantalla de «Listo», descripción al instalarla y al compartirla.
 - **Por hacer, cuando exista**: letrero del local, bolsa, sello del folio, recibo, redes, uniformes y la firma de cada correo.
 

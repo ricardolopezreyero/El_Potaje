@@ -7,7 +7,9 @@
 //   GET  /api/avisos/llave · POST /api/avisos/ultimo {endpoint} → llave pública y el texto del último aviso (lo lee el service worker)
 // Equipo (cabecera authorization: Bearer <pase>). Cada persona tiene permisos: preparar · ventanilla · disponible · tablero · precios · usuarios.
 // Los correos del secreto DUENAS tienen todos y no se pueden quitar.
-//   GET  /api/equipo/yo                      → quién es, sus permisos y su sucursal
+//   GET  /api/equipo/yo                      → quién es, sus permisos, su sucursal y si ya leyó la filosofía
+//   POST /api/equipo/filosofia {v}            → marca que ya leyó «Por qué El Potaje es así» (versión v)
+//   Sin leer la versión vigente (FILOSOFIA_V), el resto de la API del equipo contesta 428.
 //   GET/PUT/DELETE /api/equipo/usuarios      → agregar, cambiar y quitar personas (permiso usuarios)
 //   GET  /api/cocina/pedidos?suc=&donde=     → los pedidos del día y lo pendiente, más quién está en turno
 //   POST /api/cocina/{tomar|siguiente|soltar|listo|entregado|regresar|llego|cancelar}  → el pedido avanza; «listo» le avisa al comensal
@@ -40,6 +42,8 @@ async function quien(pase, env, u) {
   return verificarPase(pase, HOST);
 }
 
+// «Por qué El Potaje es así»: todo el equipo la lee antes de entrar. Si se cambia el texto, se sube el número y la vuelven a leer.
+export const FILOSOFIA_V = 1;
 const fijas = (env) => String(env.DUENAS || "").split(",").map((x) => x.trim().toLowerCase()).filter(correoOk);
 // quién llama y qué puede hacer
 async function persona(req, env, u) {
@@ -53,6 +57,7 @@ async function persona(req, env, u) {
     const r = await env.DB.prepare("SELECT nombre, permisos, suc FROM usuarios WHERE correo = ?").bind(email).first();
     if (r) { try { JSON.parse(r.permisos).forEach((x) => PERMISOS.includes(x) && a.permisos.add(x)); } catch {} a.suc = SUCS.includes(r.suc) ? r.suc : ""; if (r.nombre) a.nombre = r.nombre; }
   }
+  a.filosofia = (await leer(env, "filosofia:" + email, {})).v || 0;
   return a;
 }
 const puede = (a, ...ps) => ps.some((x) => a.permisos.has(x));
@@ -163,16 +168,26 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
   if (!/^\/api\/(tablero|equipo|cocina|ventanilla)\//.test(p)) return null;
   const a = await persona(req, env, u);
   if (a.error) return a.error;
-  const yo = { email: a.email, nombre: a.nombre, foto: a.foto, permisos: [...a.permisos], suc: a.suc, fija: a.fija };
+  const yo = { email: a.email, nombre: a.nombre, foto: a.foto, permisos: [...a.permisos], suc: a.suc, fija: a.fija, filosofia: a.filosofia, filosofiaV: FILOSOFIA_V };
   if (p === "/api/equipo/yo") return json(yo);
   if (p === "/api/tablero/yo") return json({ ...yo, duena: puede(a, "tablero") });
+  if (p === "/api/equipo/filosofia" && m === "POST") {
+    if (!a.permisos.size) return prohibido(a);
+    const d = await req.json().catch(() => ({}));
+    if (Number(d.v) !== FILOSOFIA_V) return json({ error: "versión", v: FILOSOFIA_V }, 409);
+    await escribir(env, "filosofia:" + a.email, { v: FILOSOFIA_V, t: Date.now(), nombre: a.nombre });
+    return json({ ok: true, v: FILOSOFIA_V });
+  }
+  // no se la pueden saltar: sin leerla, nada más del equipo responde
+  if (a.permisos.size && a.filosofia < FILOSOFIA_V) return json({ error: "filosofia", v: FILOSOFIA_V }, 428);
 
   // ═══ Usuarios y permisos ═══
   if (p === "/api/equipo/usuarios") {
     if (!puede(a, "usuarios")) return prohibido(a);
     if (m === "GET") {
       const r = await env.DB.prepare("SELECT correo, nombre, permisos, suc, alta, por, visto, visto_donde FROM usuarios ORDER BY alta").all();
-      return json({ fijas: fijas(env), usuarios: (r.results || []).filter((x) => !fijas(env).includes(x.correo)).map((x) => ({ ...x, permisos: JSON.parse(x.permisos || "[]") })) });
+      const fl = {}; ((await env.DB.prepare("SELECT k, v FROM ajustes WHERE k LIKE 'filosofia:%'").all()).results || []).forEach((x) => { try { const o = JSON.parse(x.v); fl[x.k.slice(10)] = o.v >= FILOSOFIA_V ? o.t : 0; } catch {} });
+      return json({ fijas: fijas(env), filosofia: fl, usuarios: (r.results || []).filter((x) => !fijas(env).includes(x.correo)).map((x) => ({ ...x, permisos: JSON.parse(x.permisos || "[]"), filosofia: fl[x.correo] || 0 })) });
     }
     if (m === "PUT") {
       const d = await req.json().catch(() => ({}));
