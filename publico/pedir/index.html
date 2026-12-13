@@ -928,7 +928,7 @@ function mostrarListo(p){
     [...$('lEstado').children].forEach((el,i)=>el.classList.toggle('on',i<=paso));
     if(paso>=2)notificar();avisaTx();camino();calif();};
   pintarRecu(p);instalable();
-  estado();clearInterval(reloj);let vuelta=0;reloj=setInterval(()=>{if(p.sid&&vuelta++%2===0)refrescarEstados().then(estado);else estado();},5000);refrescarEstados().then(estado);
+  estado();clearInterval(reloj);let vuelta=0;reloj=setInterval(()=>{if(document.hidden)return;if(p.sid)refrescarEstados().then(estado);else estado();},4000);refrescarEstados().then(estado);
 }
 $('bOtra').onclick=()=>{clearInterval(reloj);entrarMenu();};
 // recordatorio semanal voluntario: un aviso antes de su hora, sin cobro automático
@@ -1015,7 +1015,8 @@ function pintarEnCurso(){const p=S.pedidos.find(vigente);$('enCurso').hidden=!p;
   $('enCurso').innerHTML=`<i></i><span><small>${et} · #${p.folio}</small><b>${d==='Hoy'?'Hoy':d} a ${alas(p.hora)} · ${SUC.find(s=>s.id===p.suc).nombre}</b></span><em>Ver ›</em>`;
   $('enCurso').onclick=()=>mostrarListo(p);}
 function entrarMenu(){regTodo();ver('vMenu');cabecera();pintarMenu();irPendiente();refrescarEstados().then(c=>{if(c)pintarEnCurso();});}
-setInterval(()=>{if(!$('vMenu').hidden&&S.pedidos&&S.pedidos.some(vigente))refrescarEstados().then(c=>{if(c)pintarEnCurso();});},20000);
+setInterval(()=>{if(!document.hidden&&!$('vMenu').hidden&&S.pedidos&&S.pedidos.some(vigente))refrescarEstados().then(c=>{if(c)pintarEnCurso();});},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.pedidos&&S.pedidos.some(vigente))refrescarEstados().then(c=>{if(c){pintarEnCurso();if(!$('vListo').hidden)estado();}});});
 
 // ═══ Instalar como app ═══
 let promptInst=null;

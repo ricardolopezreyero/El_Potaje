@@ -105,3 +105,36 @@ function hojaAgotados(ids, alGuardar) {
     try { const r = await api('/api/tablero/agotado', { method: 'PUT', body: JSON.stringify({ ids: [...s] }) }); alGuardar(r.ids); hojaAgotados(r.ids, alGuardar); toast(s.has(id) ? 'Apagado: hoy ya no se puede pedir.' : 'Prendido otra vez.'); }
     catch (er) { toast(er.s === 403 ? 'No tienes permiso para apagar productos.' : 'No se guardó: revisa el internet.'); } };
 }
+
+// ── confirmar para no equivocarse ──
+// lo que se confirma al empacar: cada producto, cada extra (crema, salsa, queso) y los cubiertos
+function confirmables(p) {
+  const ids = Object.keys(p.items), out = [];
+  const main = ids.filter((id) => !id.includes('@')), sueltos = ids.filter((id) => id.includes('@') && !p.items[id.split('@')[1]]);
+  [...main, ...sueltos].forEach((id) => {
+    const c = reg(id) || CAT[id] || CAT[id.split('@')[0]];
+    out.push({ k: id, n: p.items[id], t: c ? c.nombre : id, col: colorSab(id), extra: id.includes('@') });
+    ids.filter((k) => k.endsWith('@' + id)).forEach((k) => { const s = CAT[k.split('@')[0]]; out.push({ k, n: p.items[k], t: s ? s.nombre : k, de: c ? (c.corto || c.nombre) : '', extra: true }); });
+  });
+  if (p.cubiertos) out.push({ k: 'cubiertos', n: 1, t: 'Cubiertos y servilletas', extra: true });
+  return out;
+}
+const porCobrar = (p) => (p.canal === 'app' && !p.pagado) || p.pago === 'por cobrar';
+// antes de entregar: que sea el pedido correcto, que vayan los extras y, si falta, que se cobró
+function hojaEntrega(p, alConfirmar) {
+  const extras = confirmables(p).filter((x) => x.extra), cobra = porCobrar(p);
+  const quien = p.canal === 'drive' ? `Es <b>${esc(folioDe(p))} · ${esc(p.auto || 'ventanilla')}</b>` : `Le preguntaste su nombre y es <b>${esc(p.recoge_por || p.cliente || 'el cliente')}</b>, folio <b>${esc(folioDe(p))}</b>`;
+  const ck = (k, html) => `<label class="ent-ck"><input type="checkbox" data-ck="${k}"><span>${html}</span></label>`;
+  $('hoja').innerHTML = `<h3>Entregar ${esc(folioDe(p))}</h3><p>Confirma antes de entregar. Así no se va un pedido equivocado ni sin sus extras.</p>
+    <div class="ent">${ck('quien', quien)}${extras.map((x, i) => ck('x' + i, x.k === 'cubiertos' ? 'Van <b>cubiertos y servilletas</b>' : `Va${x.n > 1 ? 'n' : ''} <b>${x.n > 1 ? x.n + '× ' : ''}${esc(x.t)}</b>${x.de ? ' <small>(para ' + esc(x.de) + ')</small>' : ''}`)).join('')}
+    ${cobra ? `<div class="ent-cobro"><b>Cobra ${pesos(p.total)}</b><div class="seg" id="entPago"><button data-c="efectivo">Cobré en efectivo</button><button data-c="tarjeta">Cobré con tarjeta</button></div></div>` : `<div class="ent-pagado">✓ Ya está pagado (${esc(p.canal === 'app' ? 'en la app' : p.pago || 'pagado')})</div>`}</div>
+    <div class="acc" style="display:flex;gap:8px;margin-top:16px"><button class="btn sec" id="hCerrar">Cancelar</button><button class="btn ok" id="entOk" style="flex:1" disabled>Confirmar entrega</button></div>`;
+  $('hoja').hidden = $('velo').hidden = false;
+  let cobrado = '';
+  const cerrar = () => { $('hoja').hidden = $('velo').hidden = true; $('hoja').onclick = null; };
+  const revisa = () => { const todo = [...$('hoja').querySelectorAll('[data-ck]')].every((c) => c.checked) && (!cobra || cobrado); $('entOk').disabled = !todo; $('entOk').textContent = todo ? 'Confirmar entrega' : 'Marca todo para entregar'; };
+  $('hoja').onchange = revisa; revisa();
+  $('hoja').onclick = (e) => { const b = e.target.closest('[data-c]'); if (!b) return; cobrado = b.dataset.c; [...$('entPago').children].forEach((x) => x.classList.toggle('on', x === b)); revisa(); };
+  $('hCerrar').onclick = cerrar; $('velo').onclick = cerrar;
+  $('entOk').onclick = () => { cerrar(); alConfirmar(cobrado); };
+}

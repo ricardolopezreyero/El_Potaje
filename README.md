@@ -25,7 +25,7 @@ La pantalla de la cocina. De 1 a 5 personas toman pedidos («Tomar el siguiente�
 
 ## Ventanilla · https://elpotaje.capitaltorreon.com/ventanilla/
 
-Para quien llega en persona: se captura el pedido con el mismo menú, precios y combos que la app, y entra a preparación como 🚗 Drive-thru con folio V-1, V-2… En «Por entregar» está lo empacado, quién ya llegó y qué falta cobrar. Detalle de las tres pantallas en [docs/operacion/04-preparacion-y-ventanilla.md](docs/operacion/04-preparacion-y-ventanilla.md).
+Para quien llega en persona: se captura el pedido con el mismo menú, precios y combos que la app, y entra a preparación como 🚗 Drive-thru con folio V-1, V-2… En «Por entregar» está lo empacado, quién ya llegó y qué falta cobrar. Las tres pantallas se actualizan solas cada pocos segundos. Las tarjetas entran y salen con animación y se pintan de rojo, ámbar o naranja cuando algo urge. Antes de mandar, empacar o entregar, se confirma lo que lleva cada pedido (crema extra, cubiertos, cobro). Detalle en [docs/operacion/04-preparacion-y-ventanilla.md](docs/operacion/04-preparacion-y-ventanilla.md). Empaques: [docs/operacion/05-empaques.md](docs/operacion/05-empaques.md).
 
 ## Tablero de las dueñas · https://elpotaje.capitaltorreon.com/tablero/
 

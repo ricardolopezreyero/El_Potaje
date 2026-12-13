@@ -41,7 +41,22 @@ $('menu').onclick = (e) => { const a = e.target.closest('[data-add]'), k = e.tar
 $('tChips').innerHTML = ['Blanco', 'Negro', 'Gris', 'Rojo', 'Azul', 'Sedán', 'Camioneta', 'A pie'].map((t) => `<button data-ch="${t}">${t}</button>`).join('');
 $('tChips').onclick = (e) => { const b = e.target.closest('[data-ch]'); if (!b) return; const v = $('tAuto').value.trim(); $('tAuto').value = (v ? v + ' · ' : '') + b.dataset.ch.toLowerCase(); $('tAuto').focus(); };
 $('tPago').onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b) return; V.pago = b.dataset.p; [...$('tPago').children].forEach((x) => x.classList.toggle('on', x === b)); };
-$('tMandar').onclick = async () => {
+// antes de mandarlo, se le lee al cliente: lo que lleva, extras, cubiertos, cómo paga y el total
+$('tMandar').onclick = () => {
+  const ids = Object.keys(V.c); if (!ids.length) return;
+  const k = cuentaDe(V.c), cub = $('tCub').checked, pago = { efectivo: 'Paga en efectivo', tarjeta: 'Paga con tarjeta', 'por cobrar': 'Paga al entregar' }[V.pago];
+  $('hoja').innerHTML = `<h3>Léeselo al cliente</h3><p>Repite el pedido en voz alta antes de mandarlo. Si algo no es, corrígelo aquí.</p>
+    <ul class="lineas">${ids.map((id) => `<li><b>${V.c[id]}×</b><span>${esc(CAT[id].nombre)}</span></li>`).join('')}${cub ? '<li class="sub"><b>+</b> Cubiertos y servilletas</li>' : ''}</ul>
+    <div class="tot" style="margin-top:10px"><span>${esc(pago)}${$('tAuto').value.trim() ? ' · ' + esc($('tAuto').value.trim()) : ''}</span><b>${pesos(k.total)}</b></div>
+    <label class="ent-ck" style="margin-top:12px"><input type="checkbox" id="lcOk"><span>Se lo leí y me dijo que <b>sí es su pedido</b></span></label>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" id="hCerrar">Corregir</button><button class="btn na" id="lcMandar" style="flex:1" disabled>Mandar a preparación</button></div>`;
+  $('hoja').hidden = $('velo').hidden = false;
+  const cerrar = () => { $('hoja').hidden = $('velo').hidden = true; };
+  $('hCerrar').onclick = cerrar; $('velo').onclick = cerrar; $('hoja').onclick = null;
+  $('lcOk').onchange = () => { $('lcMandar').disabled = !$('lcOk').checked; };
+  $('lcMandar').onclick = () => { cerrar(); mandar(); };
+};
+async function mandar() {
   $('tMandar').disabled = true;
   try {
     const r = await post('/api/ventanilla/pedidos', { suc: EQ.suc, items: V.c, total: cuentaDe(V.c).total, auto: $('tAuto').value.trim(), pago: V.pago, cubiertos: $('tCub').checked });
@@ -54,7 +69,7 @@ $('tMandar').onclick = async () => {
     else toast(e.s === 403 ? 'No tienes permiso de ventanilla.' : 'No se mandó: revisa el internet.');
     pintarTicket();
   }
-};
+}
 
 // ── por entregar ──
 async function cargar() {
@@ -68,16 +83,17 @@ async function cargar() {
     $('turno').innerHTML = turnoHTML(V.turno); pintarEntregar();
   } catch (e) { if (e.s === 401) location.reload(); }
 }
-const cobra = (p) => (p.canal === 'app' && !p.pagado) || p.pago === 'por cobrar';
+const cobra = porCobrar;
 function card(p, tipo) {
   const est = p.estado === 'listo' ? `<div class="est ok">Empacado por ${esc(p.prepara_nombre || '')} a las ${hm(p.listo_en)}</div>` : p.estado === 'preparando' ? `<div class="est prep">Lo está preparando ${esc(p.prepara_nombre || '')}</div>` : p.estado === 'entregado' ? `<div class="est">Entregado a las ${hm(p.entregado_en)}</div>` : '<div class="est">En cola de preparación</div>';
   const llego = p.canal === 'app' ? (p.llego ? `<div class="est rojo">Ya llegó${p.bahia ? ' · bahía ' + p.bahia : ''}</div>` : `<div class="est">Pasa a las ${hm(p.recoge)}</div>`) : '';
   let acc = '';
-  if (tipo === 'listo') acc = (cobra(p) ? `<button class="btn ok" data-a="entregado" data-c="efectivo">Cobré efectivo · ${pesos(p.total)}</button><button class="btn ok" data-a="entregado" data-c="tarjeta">Cobré tarjeta</button>` : '<button class="btn ok" data-a="entregado">Entregado</button>') + (p.canal === 'app' && !p.llego ? '<button class="btn sec chico" data-a="llego">Llegó</button>' : '');
+  if (tipo === 'listo') acc = `<button class="btn ok" data-a="entregar">${cobra(p) ? 'Cobrar ' + pesos(p.total) + ' y entregar' : 'Entregar'}</button>` + (p.canal === 'app' && !p.llego ? '<button class="btn sec chico" data-a="llego">Llegó</button>' : '');
   if (tipo === 'app') acc = '<button class="btn" data-a="llego">Llegó</button>';
   if (tipo === 'prep' && p.canal === 'drive' && p.estado === 'nuevo') acc = '<button class="btn mal chico" data-a="cancelar">Cancelar</button>';
   if (tipo === 'hecho') acc = '<button class="btn sec chico" data-a="regresar">Deshacer</button>';
-  return `<article class="ped ${p.canal} ${p.estado === 'listo' ? 'listo' : ''} ${p.llego && p.estado === 'listo' ? 'llego' : ''}" data-id="${p.id}"><div class="cab"><span class="fo">${folioDe(p)}</span>${canalHTML(p)}</div>
+  const al = tipo === 'hecho' ? null : alertaDe(p);
+  return `<article class="ped ${p.canal} ${p.estado === 'listo' ? 'listo' : ''} ${p.llego && p.estado === 'listo' ? 'llego' : ''} ${alertaClase(al)}" data-id="${p.id}">${alertaHTML(al)}<div class="cab"><span class="fo">${folioDe(p)}</span>${canalHTML(p)}</div>
     <div class="quien">${esc(nombreDe(p))}</div>${llego}${est}${cobra(p) && tipo !== 'hecho' ? `<span class="cobrar">Por cobrar ${pesos(p.total)}</span>` : ''}
     <details><summary>Ver lo que lleva</summary>${lineasHTML(p.items)}</details>${acc ? `<div class="acc">${acc}</div>` : ''}</article>`;
 }
@@ -88,11 +104,11 @@ function pintarEntregar() {
   const app = ps.filter((p) => p.canal === 'app' && !p.llego && ['nuevo', 'preparando'].includes(p.estado)).sort((a, b) => a.recoge - b.recoge);
   const prep = ps.filter((p) => ['nuevo', 'preparando'].includes(p.estado) && !(p.canal === 'app' && !p.llego)).sort(orden);
   const hechos = ps.filter((p) => p.estado === 'entregado').sort((a, b) => b.entregado_en - a.entregado_en).slice(0, 12);
-  const vacio = (t) => `<div class="vacio">${t}</div>`;
-  $('eListos').innerHTML = listos.map((p) => card(p, 'listo')).join('') || vacio('Nada empacado todavía. Suena la campana cuando preparación termine uno.');
-  $('eApp').innerHTML = app.map((p) => card(p, 'app')).join('') || vacio('Nadie de la app está por llegar.');
-  $('ePrep').innerHTML = prep.map((p) => card(p, 'prep')).join('') || vacio('Nada en preparación.');
-  $('eHechos').innerHTML = hechos.map((p) => card(p, 'hecho')).join('') || vacio('Todavía no se entrega nada hoy.');
+  const vacio = (t) => `<div class="vacio">${t}</div>`, t = (xs, tipo) => xs.map((p) => ({ id: p.id, html: card(p, tipo) }));
+  pintarVivo($('eListos'), t(listos, 'listo'), vacio('Nada empacado todavía. Suena la campana cuando preparación termine uno.'));
+  pintarVivo($('eApp'), t(app, 'app'), vacio('Nadie de la app está por llegar.'));
+  pintarVivo($('ePrep'), t(prep, 'prep'), vacio('Nada en preparación.'));
+  pintarVivo($('eHechos'), t(hechos, 'hecho'), vacio('Todavía no se entrega nada hoy.'));
   $('nEnt').textContent = listos.length || '';
 }
 $('eBusca').addEventListener('input', pintarEntregar);
@@ -114,10 +130,11 @@ async function accion(a, id, extra = {}) {
 $('vEntregar').onclick = (e) => {
   const b = e.target.closest('[data-a]'); if (!b) return; const id = b.closest('[data-id]').dataset.id;
   if (b.dataset.a === 'llego') return hojaBahia(id);
+  if (b.dataset.a === 'entregar') { const p = V.ped.find((x) => x.id === id); if (p) hojaEntrega(p, (cobrado) => accion('entregado', id, cobrado ? { cobrado } : {})); return; }
   if (b.dataset.a === 'cancelar' && !confirm('¿Cancelar este pedido de la ventanilla?')) return;
-  b.disabled = true; accion(b.dataset.a, id, b.dataset.c ? { cobrado: b.dataset.c } : {});
+  b.disabled = true; accion(b.dataset.a, id);
 };
 $('tabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; V.tab = b.dataset.t; [...$('tabs').children].forEach((x) => x.classList.toggle('on', x === b)); $('vTomar').hidden = V.tab !== 'tomar'; $('vEntregar').hidden = V.tab !== 'entregar'; scrollTo(0, 0); };
 
-addEventListener('load', () => setTimeout(() => entrar('Ventanilla', ['ventanilla', 'preparar', 'tablero'], (cambio) => { if (cambio) V.vistosListos = null; pintarMenu(); pintarTicket(); cargar(); if (!V.reloj) V.reloj = setInterval(cargar, 5000); }), 50));
+addEventListener('load', () => setTimeout(() => entrar('Ventanilla', ['ventanilla', 'preparar', 'tablero'], (cambio) => { if (cambio) V.vistosListos = null; pintarMenu(); pintarTicket(); cargar(); if (!V.reloj) V.reloj = setInterval(() => { if (!document.hidden) cargar(); }, 3000); }), 50));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && EQ.yo) cargar(); });

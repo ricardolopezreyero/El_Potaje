@@ -13,8 +13,8 @@ const hm = (t) => { const d = new Date(t), h = d.getHours(), m = d.getMinutes();
 const nomDia = (off) => off === 0 ? 'HOY' : off === 1 ? 'MAÑANA' : DIAS[new Date(d0(off)).getDay()].toUpperCase();
 const fechaC = (off) => { const d = new Date(d0(off)); return d.getDate() + ' ' + MES[d.getMonth()]; };
 const abierto = (t) => { const d = new Date(t); return HORARIO.dias.includes(d.getDay()) && !HORARIO.cerrado.includes(String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); };
-const ESTADO = { nuevo: 'POR PREPARAR', preparando: 'PREPARANDO', listo: 'LISTO', entregado: 'ENTREGADO' };
-const SIG = { nuevo: ['preparando', 'Empezar'], preparando: ['listo', 'Listo'], listo: ['entregado', 'Entregado'] };
+const ESTADO = { nuevo: 'EN COLA', preparando: 'PREPARANDO', listo: 'EMPACADO Y LISTO', entregado: 'ENTREGADO' };
+const SIG = { nuevo: ['preparando', 'Empezar'], preparando: ['listo', 'Empacado y listo'], listo: ['entregado', 'Entregado'] };
 
 const T = { pase: '', yo: null, ped: [], ej: [], aj: null, vista: 'hoy', pDia: 0, dDia: 0, colchon: +(localStorage.ep_colchon || 10), hor: +(localStorage.ep_hor || 7), suc: localStorage.ep_suc || '', sonido: localStorage.ep_sonido === '1', vistos: null, usarEj: null };
 const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add('si'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('si'), 3200); };
@@ -45,7 +45,11 @@ async function arrancar() {
   await Promise.all([cargarAjustes(), cargarPedidos(true)]);
   T.ej = historiaEjemplo(d0());
   const bh = location.hash && document.querySelector(`#nav [data-v="${location.hash.slice(1)}"]`); if (bh) bh.click(); else pintar();
-  setInterval(() => cargarPedidos(false).then(() => { if (T.vista === 'pedidos') pintarPedidos(); else if (T.vista === 'hoy') pintarHoy(); }), 15000);
+  // en vivo: cada 5 s en Pedidos y Hoy; en las demás secciones, cada 30 s. Con la pestaña escondida no pide nada.
+  let tic = 0;
+  setInterval(() => { tic++; if (document.hidden) return; if (!['pedidos', 'hoy'].includes(T.vista) && tic % 6) return;
+    cargarPedidos(false).then(() => { if (T.vista === 'pedidos') pintarPedidos(); else if (T.vista === 'hoy') pintarHoy(); }); }, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarPedidos(false).then(() => { if (T.vista === 'pedidos') pintarPedidos(); else if (T.vista === 'hoy') pintarHoy(); }); });
 }
 addEventListener('load', () => setTimeout(arrancar, 50));
 
@@ -59,7 +63,7 @@ async function cargarPedidos(todo) {
   const ids = new Set(T.ped.map((p) => p.id));
   if (T.vistos) { const llegaron = nuevos.filter((p) => !T.vistos.has(p.id)); if (llegaron.length) { llegaron.forEach((p) => p._nuevo = 1); if (T.sonido) campana(); toast(llegaron.length === 1 ? `Pedido nuevo #${llegaron[0].folio} · ${hm(llegaron[0].recoge)}` : `${llegaron.length} pedidos nuevos`); } }
   T.vistos = ids;
-  $('pAct').textContent = 'Actualizado ' + hm(Date.now()) + ' · se actualiza solo cada 15 segundos';
+  $('pAct').textContent = 'Actualizado ' + hm(Date.now()) + ' · en vivo, cada 5 segundos';
   $('sEstado').textContent = 'En vivo · ' + hm(Date.now()); $('sEstado').parentNode.classList.remove('mal');
 }
 async function cargarAjustes() {
@@ -91,7 +95,7 @@ $('bMenu').onclick = () => $('vApp').classList.add('menu'); $('velo').onclick = 
 $('fSuc').onchange = (e) => { T.suc = e.target.value; localStorage.ep_suc = T.suc; pintar(); };
 function pintar() {
   avisoEjemplo();
-  ({ hoy: pintarHoy, pedidos: pintarPedidos, producir: pintarProducir, compras: pintarCompras, precios: pintarPrecios, menu: pintarAgotado, clientes: pintarClientes, corte: pintarCorte, historial: pintarHistorial, recetas: pintarRecetas, ubicaciones: pintarUbicaciones, equipo: pintarEquipo })[T.vista]();
+  ({ hoy: pintarHoy, pedidos: pintarPedidos, producir: pintarProducir, compras: pintarCompras, precios: pintarPrecios, menu: pintarAgotado, clientes: pintarClientes, corte: pintarCorte, historial: pintarHistorial, recetas: pintarRecetas, ubicaciones: pintarUbicaciones, empaques: () => {}, equipo: pintarEquipo })[T.vista]();
 }
 
 // ═══ PEDIDOS ═══
@@ -103,7 +107,8 @@ function lineas(items) {
 function tarjeta(p) {
   const suc = (SUC.find((s) => s.id === p.suc) || {}).nombre || p.suc, sig = SIG[p.estado];
   const tags = [p.canal === 'drive' ? (p.pagado ? `<span class="tag ok">Pagó en ${esc(p.pago)}</span>` : '<span class="tag na">Cobra al entregar</span>') : p.pagado ? '<span class="tag ok">Pagado en la app</span>' : '<span class="tag na">Paga al recoger</span>', p.recoge_por ? `<span class="tag az">Recoge ${esc(p.recoge_por)}</span>` : '', p.factura ? '<span class="tag">Factura</span>' : '', p.cubiertos ? '<span class="tag">Con cubiertos</span>' : '', p.origen && p.origen.anuncio ? `<span class="tag">Anuncio ${esc(p.origen.anuncio)}</span>` : '', new Date(p.creado).toDateString() !== new Date(p.recoge).toDateString() ? '<span class="tag az">Programado</span>' : ''].join('');
-  return `<div class="ped ${p.llego && p.estado !== 'entregado' ? 'llego' : ''} ${p._nuevo ? 'nuevoP' : ''}" data-id="${p.id}">
+  const al = window.alertaDe ? alertaDe(p) : null;
+  return `<div class="ped ${p.llego && p.estado !== 'entregado' ? 'llego' : ''} ${al ? alertaClase(al) : ''}" data-id="${p.id}">${al ? alertaHTML(al) : ''}
     ${p.llego && p.estado !== 'entregado' ? `<div class="bah">🚗 ${p.canal === 'drive' ? 'EN LA VENTANILLA' : 'LLEGÓ · ' + (p.bahia ? 'BAHÍA ' + p.bahia : 'VENTANILLA')} · ${hm(p.llego)}</div>` : ''}
     <div class="t"><b>${hm(p.recoge)}</b><span>${p.canal === 'drive' ? 'V-' : '#'}${esc(p.folio)}</span><em>${pesos(p.total)}</em></div>
     <div class="q">${p.canal === 'drive' ? '<span class="tag dr">🚗 Drive-thru</span> ' + esc(p.auto || 'Ventanilla') : '<span class="tag ap">📱 App</span> ' + esc(p.cliente || 'Cliente')} · ${esc(suc)}</div>
@@ -118,7 +123,7 @@ function pintarPedidos() {
   const ps = del(T.pDia).sort((a, b) => a.recoge - b.recoge);
   $('pTit').textContent = T.pDia === 0 ? 'Pedidos de hoy' : T.pDia === 1 ? 'Pedidos para mañana' : 'Pedidos del ' + DIAS[new Date(d0(T.pDia)).getDay()] + ' ' + fechaC(T.pDia);
   const venta = ps.reduce((a, p) => a + p.total, 0), porHacer = ps.filter((p) => p.estado === 'nuevo').length, conRes = ps.filter((p) => Object.keys(p.items).some((k) => /(^|_)res(_|$)/.test(k))).length;
-  $('pKpis').innerHTML = `<div class="kpi"><b>${ps.length}</b><span>pedidos</span></div><div class="kpi na"><b>${porHacer}</b><span>por preparar</span></div><div class="kpi"><b>${pesos(venta)}</b><span>venta</span></div><div class="kpi"><b>${ps.length ? pesos(venta / ps.length) : '—'}</b><span>ticket promedio</span></div><div class="kpi res"><b>${conRes}</b><span>llevan verdes de res</span></div>`;
+  $('pKpis').innerHTML = `<div class="kpi"><b>${ps.length}</b><span>pedidos</span></div><div class="kpi na"><b>${porHacer}</b><span>en cola</span></div><div class="kpi"><b>${pesos(venta)}</b><span>venta</span></div><div class="kpi"><b>${ps.length ? pesos(venta / ps.length) : '—'}</b><span>ticket promedio</span></div><div class="kpi res"><b>${conRes}</b><span>llevan verdes de res</span></div>`;
   const nN = todos.filter((p) => p.estado === 'nuevo' && p.recoge >= d0() && p.recoge < d0(1)).length; $('nNuevos').hidden = !nN; $('nNuevos').textContent = nN;
   // lo que hay que tener para lo ya pedido de ese día
   const pr = aProduccion(ps.reduce((a, p) => sumar(a, unidadesDe(p.items)), {}), T.aj);
@@ -126,16 +131,22 @@ function pintarPedidos() {
   const otros = [['arroz', 'L de arroz'], ['frijoles', 'L de frijoles'], ['jamaica', 'L de jamaica'], ['limon', 'L de limón'], ['torta', 'tortas']].filter(([k]) => pr[k]).map(([k, t]) => `<b>${num(pr[k], 1)}</b> ${t}`);
   $('pTira').innerHTML = ps.length ? `Para lo ya pedido: ${enc.concat(otros).join(' · ')}. <a href="#producir" onclick="document.querySelector('#nav [data-v=producir]').click();return false">Ver cuánto producir →</a>` : 'Todavía no hay pedidos para este día. En cuanto alguien pida en la app, aparece aquí.';
   const cols = ['nuevo', 'preparando', 'listo', 'entregado'];
-  $('kanban').innerHTML = cols.map((c) => { const xs = ps.filter((p) => p.estado === c); return `<div class="col"><h3><span>${ESTADO[c]}</span><span>${xs.length}</span></h3>${xs.map(tarjeta).join('') || '<div class="vacio">—</div>'}</div>`; }).join('');
+  // columnas en vivo: se arman una vez y luego solo entra, sale o cambia la tarjeta que se movió
+  if (!$('kanban')._cols) { $('kanban').innerHTML = cols.map((c) => `<div class="col"><h3><span>${ESTADO[c]}</span><span id="kn_${c}">0</span></h3><div id="kc_${c}"></div></div>`).join(''); $('kanban')._cols = true; }
+  cols.forEach((c) => { const xs = ps.filter((p) => p.estado === c); if (c === 'entregado') xs.sort((a, b) => (b.entregado_en || 0) - (a.entregado_en || 0)); $('kn_' + c).textContent = xs.length; pintarVivo($('kc_' + c), xs.map((p) => ({ id: p.id, html: tarjeta(p) })), '<div class="vacio">—</div>'); });
   ps.forEach((p) => delete p._nuevo);
   $('bSonido').textContent = T.sonido ? '🔔 Suena con cada pedido nuevo' : '🔕 Sonar con cada pedido nuevo';
 }
-$('pDias').onclick = (e) => { const b = e.target.closest('[data-o]'); if (!b) return; T.pDia = +b.dataset.o; pintarPedidos(); };
+$('pDias').onclick = (e) => { const b = e.target.closest('[data-o]'); if (!b) return; T.pDia = +b.dataset.o; $('kanban')._cols = false; pintarPedidos(); };
 $('kanban').onclick = async (e) => {
   const b = e.target.closest('[data-e]'); if (!b) return; const id = b.closest('.ped').dataset.id, p = T.ped.find((x) => x.id === id); if (!p) return;
   if (b.dataset.e === 'cancelado' && !confirm(`¿Cancelar el pedido #${p.folio}?`)) return;
   const antes = p.estado; p.estado = b.dataset.e; pintarPedidos();
-  try { await api('/api/tablero/estado', { method: 'POST', body: JSON.stringify({ id, estado: p.estado }) }); } catch (er) { p.estado = antes; pintarPedidos(); toast('No se guardó el cambio: revisa tu internet.'); }
+  try { const r = await api('/api/tablero/estado', { method: 'POST', body: JSON.stringify({ id, estado: p.estado, de: antes }) }); if (r.pedido) Object.assign(p, r.pedido); pintarPedidos(); }
+  catch (er) {
+    if (er.s === 409 && er.d && er.d.pedido) { Object.assign(p, er.d.pedido); pintarPedidos(); toast(`Alguien más ya lo movió: ahora está en «${(ESTADO[p.estado] || p.estado).toLowerCase()}».`); }
+    else { p.estado = antes; pintarPedidos(); toast('No se guardó el cambio: revisa tu internet.'); }
+  }
 };
 $('bSonido').onclick = () => { T.sonido = !T.sonido; localStorage.ep_sonido = T.sonido ? '1' : '0'; if (T.sonido) campana(); pintarPedidos(); };
 let ctxA = null;

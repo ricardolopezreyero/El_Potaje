@@ -30,6 +30,38 @@ Lo que no lleva, a propósito: el porcentaje de la venta que son enchiladas. Tod
 
 Prioridad de la cola: primero quien ya llegó, luego drive-thru, luego por hora de recogida.
 
+## En vivo y con colores
+Las tres pantallas se actualizan solas:
+- Preparación y Ventanilla, cada 3 segundos.
+- Tablero, cada 5 s en Pedidos y Hoy; en las demás secciones, cada 30 s.
+- App del comensal, cada 4 s en su pantalla de estado.
+- Con la pestaña escondida no se pide nada, y al volver se actualiza al momento.
+
+En las tres, lo nuevo entra con un brillo naranja, lo que avanza sale de lado, y una tarjeta que no cambió no se toca.
+
+Las tres usan los mismos colores (`publico/equipo/vivo.js`, tiempos en `VIVO`):
+
+| Color | Cuándo |
+|---|---|
+| Rojo (late) | Ya llegó y no está listo · ya pasó su hora · drive-thru esperando más de 8 min |
+| Ámbar | Pasa en menos de 5 min y nadie lo ha tomado · lleva más de 12 min preparándose · drive-thru esperando más de 4 min · listo y no ha llegado 15 min después de su hora |
+| Naranja | Empacado y el cliente ya llegó: llévaselo · drive-thru empacado hace más de 2 min |
+
+## Confirmar para no equivocarse
+- **Al tomar el pedido en la ventanilla:** «Léeselo al cliente». Se repiten en voz alta las líneas, los cubiertos, la forma de pago y el total. Hay que marcar «Se lo leí y me dijo que sí» para mandarlo.
+- **Al empacar en preparación:** cada producto se palomea, y cada extra (crema, salsa, queso) y los cubiertos piden **«Confirmar»**. «Empacado y listo para entregar» no se prende hasta que todo está confirmado: «Confirma todo para empacar · 3 de 5».
+- **Al entregar** (ventanilla o preparación):
+  - Que sea el pedido correcto: se pregunta el nombre y se revisa el folio.
+  - Que vayan los extras y los cubiertos.
+  - Si falta cobrar: «Cobré en efectivo» o «Cobré con tarjeta».
+  - Sin eso, no se puede tocar «Confirmar entrega».
+
+## Reglas del servidor para que todo cuadre
+- La ventanilla y la cocina solo pueden entregar lo **empacado**. Las dueñas, desde el tablero, sí pueden saltarse pasos.
+- El tablero mueve un pedido solo si sigue en el estado en que lo vio (`de`). Si alguien ya lo movió, contesta 409 y la tarjeta se pone al día.
+- El folio V-n del drive-thru se calcula en la misma instrucción que guarda el pedido, así que dos ventanillas al mismo tiempo no repiten folio.
+- Los estados se llaman igual en todas partes: En cola → Preparando → Empacado y listo → Entregado.
+
 ## De 1 a 5 personas en preparación
 - «Tomar el siguiente» o «Lo tomo» en cualquier tarjeta. El servidor solo deja tomar un pedido que siga `nuevo` (`UPDATE … WHERE estado='nuevo'`). Si dos personas lo tocan al mismo tiempo, a la segunda le dice «Ya lo tomó Ana».
 - Cada quien ve primero lo suyo, con casillas para palomear cada línea, y lo de los demás en corto («Lo tiene Beto · hace 4 min»).

@@ -59,3 +59,29 @@ input,select{font:inherit;color:inherit}
 .tgs button small{display:block;font-weight:600;color:var(--ok);font-size:12px;margin-top:2px}
 .tgs button.off{background:var(--mal2);border-color:#fecaca}.tgs button.off small{color:var(--mal)}
 @media(max-width:700px){.barra{position:relative;padding:8px 12px;gap:8px;flex-wrap:wrap}.barra .marca small{display:none}.turno{order:5;flex-basis:100%}}
+/* confirmar entrega */
+.ent{display:flex;flex-direction:column;gap:8px}
+.ent-ck{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--li);border-radius:14px;padding:12px 14px;font-size:15.5px;cursor:pointer;line-height:1.4;background:#fff}
+.ent-ck input{width:24px;height:24px;flex:none;accent-color:var(--ok)}
+.ent-ck:has(input:checked){border-color:var(--ok);background:#f0fdf4}
+.ent-ck small{color:var(--su)}
+.ent-cobro{border:2px solid #fecaca;background:var(--mal2);border-radius:14px;padding:12px 14px}
+.ent-cobro b{display:block;color:var(--mal);font-size:17px;margin-bottom:8px}
+.ent-cobro .seg{display:flex;background:#fff;border-radius:12px;padding:3px;gap:3px}
+.ent-cobro .seg button{flex:1;padding:11px 6px;border-radius:10px;font-weight:800;font-size:14px;color:var(--tx2)}
+.ent-cobro .seg button.on{background:var(--ok);color:#fff}
+.ent-pagado{font-weight:800;color:var(--ok);padding:6px 4px}
+/* confirmar al empacar */
+.conf{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.conf li{display:flex;align-items:center;gap:10px;border:2px solid var(--li);border-radius:12px;padding:10px 12px;font-size:15.5px;cursor:pointer;user-select:none;background:#fff}
+.conf li .cb{width:26px;height:26px;border-radius:8px;border:2px solid #cbd5e1;display:grid;place-items:center;flex:none;font-weight:900;color:#fff}
+.conf li b{min-width:28px}
+.conf li span.t{flex:1;line-height:1.3}
+.conf li span.t small{display:block;color:var(--su);font-weight:600;font-size:12.5px}
+.conf li em{font-style:normal;font-size:12px;font-weight:900;letter-spacing:.04em;border-radius:99px;padding:5px 10px;background:#fef3c7;color:#92400e;white-space:nowrap}
+.conf li.extra{border-color:#fcd34d;background:#fffbeb}
+.conf li.ok{border-color:var(--ok);background:#f0fdf4}
+.conf li.ok .cb{background:var(--ok);border-color:var(--ok)}
+.conf li.ok span.t{color:var(--su)}
+.conf li.ok em{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed}

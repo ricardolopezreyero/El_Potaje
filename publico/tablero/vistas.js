@@ -22,7 +22,7 @@ async function pintarHoy() {
   const esperando = ps.filter((p) => p.llego && p.estado !== 'entregado'), porHacer = ps.filter((p) => p.estado === 'nuevo');
   const man = reales().filter((p) => p.recoge >= d0(1) && p.recoge < d0(2)).length;
   $('hoyLead').textContent = abierto(d0()) ? 'Cómo va el día y lo que falta para ponerse a vender.' : 'Hoy no hay servicio. Aquí está lo que viene y lo que falta para ponerse a vender.';
-  $('hoyKpis').innerHTML = `<div class="kpi"><b>${ps.length}</b><span>pedidos para hoy</span></div><div class="kpi na"><b>${porHacer.length}</b><span>por preparar</span></div><div class="kpi ${esperando.length ? 'na' : ''}"><b>${esperando.length}</b><span>ya llegaron y esperan</span></div><div class="kpi"><b>${pesos(venta)}</b><span>venta de hoy</span></div><div class="kpi"><b>${man}</b><span>pedidos para mañana</span></div>`;
+  $('hoyKpis').innerHTML = `<div class="kpi"><b>${ps.length}</b><span>pedidos para hoy</span></div><div class="kpi na"><b>${porHacer.length}</b><span>en cola</span></div><div class="kpi ${esperando.length ? 'na' : ''}"><b>${esperando.length}</b><span>ya llegaron y esperan</span></div><div class="kpi"><b>${pesos(venta)}</b><span>venta de hoy</span></div><div class="kpi"><b>${man}</b><span>pedidos para mañana</span></div>`;
   if (!T.usu && (T.yo.permisos || []).includes('usuarios')) { try { T.usu = await api('/api/equipo/usuarios'); } catch (e) {} }
   const L = T.aj.lista || {};
   $('lista').innerHTML = LISTA.map((x) => { const a = x.auto ? x.auto() : null, si = a || !!L[x.k];

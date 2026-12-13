@@ -248,8 +248,8 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     else if (accion === "listo") { if (!cocina) return prohibido(a); r = await mover(env, ctx, a, d.id, "listo", " AND estado IN ('nuevo','preparando')"); }
     else if (accion === "entregado") {
       if (!frente) return prohibido(a);
-      r = await mover(env, ctx, a, d.id, "entregado", " AND estado IN ('listo','preparando','nuevo')");
-      if (r && d.cobrado) { await env.DB.prepare("UPDATE pedidos SET pagado = 1, pago = COALESCE(NULLIF(pago,'por cobrar'), ?) WHERE id = ?").bind(["efectivo", "tarjeta"].includes(d.cobrado) ? d.cobrado : "tarjeta", r.id).run(); r.pagado = 1; }
+      r = await mover(env, ctx, a, d.id, "entregado", puede(a, "tablero") ? " AND estado IN ('listo','preparando','nuevo')" : " AND estado = 'listo'");
+      if (r && d.cobrado) { await env.DB.prepare("UPDATE pedidos SET pagado = 1, pago = CASE WHEN pago IS NULL OR pago IN ('', 'por cobrar') THEN ?1 ELSE pago END WHERE id = ?2").bind(["efectivo", "tarjeta"].includes(d.cobrado) ? d.cobrado : "tarjeta", r.id).run(); r.pagado = 1; r.pago = r.pago && r.pago !== 'por cobrar' ? r.pago : d.cobrado; }
     }
     else if (accion === "regresar") {
       if (!frente) return prohibido(a);
@@ -276,10 +276,9 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     const x = revisar({ ...d, suc, recoge: Date.now(), folio: "1" }); if (!x) return json({ error: "pedido" }, 400);
     const ag = await leer(env, "agotado", { fecha: "", ids: [] });
     if (ag.fecha === hoyTorreon()) { const s_ = new Set(ag.ids), malos = Object.keys(JSON.parse(x.items)).filter((k) => llevaAgotado(k, s_)); if (malos.length) return json({ error: "agotado", ids: malos }, 409); }
-    const n = await env.DB.prepare("SELECT COUNT(*) n FROM pedidos WHERE canal = 'drive' AND suc = ? AND creado >= ?").bind(suc, torreon0()).first();
     const id = crypto.randomUUID(), ahora = Date.now(), pago = ["efectivo", "tarjeta", "por cobrar"].includes(d.pago) ? d.pago : "por cobrar";
-    await env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, canal, auto, pago, llego) VALUES (?,?,?,?,?,?,?,?,?,'',0,NULL,?,'',?, 'nuevo', ?, 'drive', ?, ?, ?)")
-      .bind(id, String((n ? n.n : 0) + 1), ahora, ahora, suc, x.items, x.total, pago === "por cobrar" ? 0 : 1, x.cubiertos, limpio(d.auto, 60), "drive:" + a.email, ahora, limpio(d.auto, 60), pago, ahora).run();
+    await env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, canal, auto, pago, llego) VALUES (?1, (SELECT CAST(COUNT(*) + 1 AS TEXT) FROM pedidos WHERE canal = 'drive' AND suc = ?3 AND creado >= ?11), ?2, ?2, ?3, ?4, ?5, ?6, ?7, '', 0, NULL, ?8, '', ?9, 'nuevo', ?2, 'drive', ?8, ?10, ?2)")
+      .bind(id, ahora, suc, x.items, x.total, pago === "por cobrar" ? 0 : 1, x.cubiertos, limpio(d.auto, 60), "drive:" + a.email, pago, torreon0()).run();
     return json({ pedido: await actual(env, id) });
   }
 
@@ -295,8 +294,9 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
   if (p === "/api/tablero/estado" && m === "POST") {
     const d = await req.json().catch(() => ({}));
     if (!ESTADOS.includes(d.estado)) return json({ error: "estado" }, 400);
-    const r = await mover(env, ctx, a, d.id, d.estado);
-    return json({ ok: !!r, pedido: r });
+    const r = await mover(env, ctx, a, d.id, d.estado, ESTADOS.includes(d.de) ? ` AND estado = '${d.de}'` : "");
+    if (!r) return json({ error: "ya cambió", pedido: await actual(env, d.id) }, 409);
+    return json({ ok: true, pedido: r });
   }
 
   if (p === "/api/tablero/ajustes") {

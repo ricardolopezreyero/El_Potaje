@@ -22,6 +22,10 @@
 .fil button.on{background:var(--tx);color:#fff}
 .stats{font-size:13px;color:var(--su);font-weight:600}
 .stats b{color:var(--tx)}
+.stats.mal{color:var(--mal);font-weight:800}
+.punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px;vertical-align:1px;animation:punto 2s ease-in-out infinite}
+@keyframes punto{50%{opacity:.35}}
+.tabs button b.urge{background:var(--mal);color:#fff}
 .tabs{display:none}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:16px 18px 90px;align-items:start}
 .col h2{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;letter-spacing:.1em;color:var(--tx2);margin:2px 4px 10px}
@@ -30,7 +34,6 @@
 .sig{width:100%;margin-bottom:12px;font-size:18px;padding:16px}
 .ped{background:#fff;border:1.5px solid var(--li);border-left:6px solid var(--app);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .ped.drive{border-left-color:var(--na)}
-.ped.urge{box-shadow:0 0 0 3px #fecaca}
 .ped.mio{border-color:var(--az);border-left-color:var(--az);box-shadow:0 0 0 3px #c7cbf5}
 .ped.otro{opacity:.82}
 .ped .cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -112,6 +115,7 @@
 <script src="https://login.capitaltorreon.com/login.js" defer></script>
 <script src="/pedir/catalogo.js"></script>
 <script src="/equipo/comun.js"></script>
+<script src="/equipo/vivo.js"></script>
 <script src="/equipo/filosofia.js"></script>
 <script src="preparar.js"></script>
 </body>
