@@ -37,14 +37,18 @@ function torreon(ahora = new Date()) {
   return { saludo, hoy };
 }
 const tarjeta = (nombre, correo, foto) => {
-  const ini = esc((nombre || correo || "?").trim().charAt(0).toUpperCase());
+  const ini = esc(((nombre || "").split(/\s+/).find((w) => w && !TIT.test(w)) || correo || "?").charAt(0).toUpperCase());
   const img = foto && /^https:\/\//.test(foto) ? `<img src="${esc(foto)}" width="44" height="44" alt="" style="display:block;border-radius:22px">` : `<div style="width:44px;height:44px;border-radius:22px;background:${C.az};color:#fff;font:800 19px/44px ${F};text-align:center">${ini}</div>`;
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px;background:${C.bg};border-radius:16px"><tr><td width="60" style="padding:14px 0 14px 16px">${img}</td><td style="padding:14px 16px 14px 4px;font:400 13px/1.45 ${F};color:${C.te};word-break:break-word"><b style="font:800 15px/1.4 ${F};color:${C.tx}">${esc(nombre || "Tu cuenta")}</b><br>${esc(correo || "")}<br><span style="font:800 12px/1.6 ${F};color:${C.ok}">&#10003; Tu cuenta de El Potaje está lista</span></td></tr></table>`;
 };
 
+const TIT = /^(ing|lic|dr|dra|mtro|mtra|arq|sr|sra|cp|c\.p)\.?$/i;
+
 export function bienvenida({ nombre, correo = "", foto = "", ahora } = {}) {
   const completo = (nombre || "").trim();
-  const n = esc(completo.split(" ")[0]);
+  // «Ing. Ricardo López» → trato «Ing. Ricardo»: el título se respeta, pero el nombre es la primera palabra que no es título
+  const ps = completo.split(/\s+/).filter(Boolean), i = ps.findIndex((w) => !TIT.test(w));
+  const n = esc(i < 0 ? "" : ps.slice(0, i + 1).join(" "));
   const { saludo, hoy } = torreon(ahora);
   const hola = n ? `${saludo}, ${n}:` : `${saludo}:`;
   const asunto = n ? `${n}, tu cuenta de El Potaje está lista: así funciona` : "Tu cuenta de El Potaje está lista: así funciona";
