@@ -14,5 +14,21 @@
    "meses": 12.4
   },
   "generado": "2026-12-13"
+ },
+ {
+  "id": "saltillo",
+  "nombre": "Saltillo",
+  "habitantes": 1031779,
+  "hogares": 286459,
+  "viajes": 201000,
+  "viables": 34,
+  "recuperan_24": 26,
+  "sucursales": 0,
+  "abasto": "nuevo",
+  "mejor": {
+   "calle": "Carretera Saltillo - General Cepeda",
+   "meses": 22.1
+  },
+  "generado": "2026-12-13"
  }
 ]

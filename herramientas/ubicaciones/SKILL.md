@@ -42,7 +42,7 @@ Lo que aprendimos con Torreón y Saltillo ya está metido en el modelo, y la ski
    - `plan`: solo lo que cambie del plan Dúo; normalmente nada, o `renta_plan` si la ciudad es más cara.
    - `abasto`: `{"tipo":"cedis"}` si ya hay CEDIS. Si no, `{"tipo":"nuevo", "distancia_km", "camion_mes", "cocina_inversion", "cocina_fijos", "fuentes"}`, cada cifra con su cálculo en `fuentes`.
    - `notas`: los límites propios de esa ciudad.
-4. **Correr** (de 10 a 20 min; en segundo plano, con `-u` para ver el avance):
+4. **Correr** en segundo plano, con `-u` para ver el avance. Torreón tarda ~13 min y Saltillo 66 min (crece con el número de colonias de trabajo):
    ```
    cd herramientas/ubicaciones && python3 -m venv venv && venv/bin/pip install osmium numpy
    venv/bin/python -u analizar.py ciudades/<id>.json

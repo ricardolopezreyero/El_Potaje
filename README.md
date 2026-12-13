@@ -39,7 +39,7 @@ Todo el menú está en una **barra a la izquierda** (en el celular se abre con �
 - **Disponible hoy:** se apaga lo que se acabó (un sabor o un producto). La app avisa «Hoy se acabó» y el servidor no acepta pedidos para hoy con eso. Al día siguiente vuelve solo.
 - **Clientes:** quién pide, cuántas veces, cuánto gasta y qué le gusta. Se descarga en CSV.
 - **Corte del día:** venta, cobrado en la app y por cobrar al recoger, por producto y por sucursal. Se imprime.
-- **Ubicaciones:** mapa de Torreón con el tráfico de regreso a casa y los 50,000 puntos calificados. Detalle en [docs/operacion/03-ubicaciones.md](docs/operacion/03-ubicaciones.md).
+- **Ubicaciones (por ciudad):** Torreón y Saltillo, con el tráfico de regreso a casa, 50,000 puntos calificados por ciudad y **la red** elegida junta, con cómo surtirla (CEDIS, camión desde Torreón o cocina propia). Resumen en [docs/operacion/06-ciudades.md](docs/operacion/06-ciudades.md) · Torreón: [03-ubicaciones](docs/operacion/03-ubicaciones.md) · Saltillo: [ciudades/saltillo](docs/operacion/ciudades/saltillo.md). Otra ciudad se agrega con la skill `potaje-ciudad` (`herramientas/ubicaciones/SKILL.md`).
 - **Cuánto producir:** lo ya pedido más lo esperado (el promedio de los últimos 4 días iguales) más un colchón. Sale por sabor, kilos de relleno y litros de salsa y guarniciones, dividido en comida y cena.
 - **Compras:** de la producción salen los insumos, con merma. Se resta lo que ya se tiene y la lista queda por proveedor, lista para WhatsApp.
 - **Usuarios y permisos:** las dueñas agregan y quitan personas y les dan permisos: Cocina, Ventanilla, Encargada o Dueña, o casilla por casilla, con sucursal.
