@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!-- RLR · El Potaje · tablero de preparación: de 1 a 5 personas toman pedidos, los arman y los marcan empacados — Ricardo López Reyero -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b1d55">
+<title>Preparación · El Potaje</title>
+<link rel="icon" href="/pedir/icono-192.png">
+<link rel="apple-touch-icon" href="/pedir/apple-touch-icon.png">
+<link rel="stylesheet" href="/equipo/comun.css">
+<style>
+.tira{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:#fff;border-bottom:1px solid var(--li)}
+.tira .t{font-size:11px;font-weight:900;letter-spacing:.12em;color:var(--su);margin-right:4px}
+.tira .ph{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+.tira .ph i{width:10px;height:10px;border-radius:50%}
+.tira .ph b{font-weight:900}
+.tira .sp{flex:1}
+.fil{display:inline-flex;background:var(--bg);border-radius:999px;padding:3px}
+.fil button{padding:7px 12px;border-radius:999px;font-weight:800;font-size:13.5px;color:var(--tx2)}
+.fil button.on{background:var(--tx);color:#fff}
+.stats{font-size:13px;color:var(--su);font-weight:600}
+.stats b{color:var(--tx)}
+.tabs{display:none}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:16px 18px 90px;align-items:start}
+.col h2{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;letter-spacing:.1em;color:var(--tx2);margin:2px 4px 10px}
+.col h2 .n{background:var(--tx);color:#fff;border-radius:999px;padding:2px 9px;font-size:12.5px;letter-spacing:0}
+.col h2 .sp{flex:1}
+.sig{width:100%;margin-bottom:12px;font-size:18px;padding:16px}
+.ped{background:#fff;border:1.5px solid var(--li);border-left:6px solid var(--app);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.ped.drive{border-left-color:var(--na)}
+.ped.urge{box-shadow:0 0 0 3px #fecaca}
+.ped.mio{border-color:var(--az);border-left-color:var(--az);box-shadow:0 0 0 3px #c7cbf5}
+.ped.otro{opacity:.82}
+.ped .cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ped .fo{font-size:26px;font-weight:900;letter-spacing:-.5px;margin-right:2px}
+.ped .quien{font-size:15px;font-weight:700;color:var(--tx2);margin-top:4px}
+.ped .cuando{font-size:14px;font-weight:700;margin-top:6px;color:var(--tx2)}
+.ped .cuando.rojo{color:var(--mal)}
+.ped .cuando.na{color:var(--dr)}
+.ped .notas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ped .notas span{font-size:12.5px;font-weight:800;border-radius:8px;padding:3px 8px;background:var(--bg);color:var(--tx2)}
+.ped .notas span.co{background:#fef3c7;color:#92400e}
+.ped .acc{display:flex;gap:8px;margin-top:12px}
+.ped .acc .btn{flex:1;font-size:15px;padding:13px}
+.ped .acc .btn.chico{flex:none;padding:13px 14px;font-size:14px}
+.ped .tiene{font-size:13.5px;font-weight:800;color:var(--az);margin-top:8px;display:flex;align-items:center;gap:6px}
+.ped .tiene i{width:22px;height:22px;border-radius:50%;background:var(--az);color:#fff;font-style:normal;display:grid;place-items:center;font-size:11px}
+.ped.mio .lineas li{cursor:pointer;padding:9px 0}
+.prog{height:6px;border-radius:99px;background:var(--bg);margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);transition:width .2s}
+.tarde{margin-top:6px}
+.tarde summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--su);padding:8px 4px;list-style:none}
+.tarde summary::-webkit-details-marker{display:none}
+.tarde .ped{border-left-color:#c7cbf5}
+.listo .ped{border-left-color:var(--ok)}
+.listo .ped.llego{background:var(--na2);border-color:#fdba74;border-left-color:var(--na)}
+.cobrar{font-size:13px;font-weight:900;color:var(--mal);background:var(--mal2);border-radius:8px;padding:3px 8px}
+@media(max-width:900px){
+  .tabs{display:flex;position:sticky;top:62px;z-index:40;background:#fff;border-bottom:1px solid var(--li)}
+  .tabs button{flex:1;padding:12px 6px;font-weight:800;font-size:14px;color:var(--su);border-bottom:3px solid transparent}
+  .tabs button.on{color:var(--tx);border-bottom-color:var(--na)}
+  .tabs button b{display:inline-block;min-width:22px;border-radius:99px;background:var(--bg);margin-left:4px;padding:1px 6px}
+  .cols{grid-template-columns:1fr;padding:12px 12px 90px}
+  .col{display:none}.col.on{display:block}
+  .tira{padding:10px 12px}
+}
+@media(max-width:700px){.tabs{top:0}}
+</style>
+</head>
+<body>
+<section class="puerta" id="vEntrar" hidden><div class="caja"><img src="/pedir/icono-192.png" alt=""><h1 id="eTit">Preparación</h1><p id="eTx"></p><button class="btn" id="bEntrar">Entrar con Google</button></div></section>
+
+<div id="vApp" hidden>
+<header class="barra">
+  <div class="marca"><img src="/pedir/icono-192.png" alt=""><div>EL POTAJE<small>Preparación</small></div></div>
+  <select id="fSuc" aria-label="Sucursal"></select>
+  <div class="turno" id="turno"></div>
+  <span class="sp"></span>
+  <button class="ib" id="bAgot" hidden>Se acabó…</button>
+  <button class="ib" id="bSonido">🔔 Sonido</button>
+  <span class="yo" id="yo"></span>
+</header>
+<div class="tira">
+  <span class="t">POR HACER</span><span id="porHacer"></span>
+  <span class="sp"></span>
+  <span class="stats" id="stats"></span>
+  <span class="fil" id="fil"><button data-f="todos" class="on">Todos</button><button data-f="app">📱 App</button><button data-f="drive">🚗 Drive-thru</button></span>
+</div>
+<nav class="tabs" id="tabs"><button data-c="cola" class="on">En cola<b id="tnCola">0</b></button><button data-c="prep">Preparando<b id="tnPrep">0</b></button><button data-c="listo">Listos<b id="tnListo">0</b></button></nav>
+<main class="cols">
+  <section class="col on" data-col="cola">
+    <h2>EN COLA <span class="n" id="nCola">0</span></h2>
+    <button class="btn na sig" id="bSig">Tomar el siguiente</button>
+    <div id="cola"></div>
+    <details class="tarde" id="tardeBox"><summary id="tardeTit"></summary><div id="tarde"></div></details>
+  </section>
+  <section class="col" data-col="prep">
+    <h2>PREPARANDO <span class="n" id="nPrep">0</span></h2>
+    <div id="prep"></div>
+  </section>
+  <section class="col listo" data-col="listo">
+    <h2>EMPACADOS · LISTOS PARA ENTREGAR <span class="n" id="nListo">0</span></h2>
+    <div id="listo"></div>
+  </section>
+</main>
+</div>
+<div class="velo" id="velo" hidden></div><div class="hoja" id="hoja" hidden></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://login.capitaltorreon.com/login.js" defer></script>
+<script src="/pedir/catalogo.js"></script>
+<script src="/equipo/comun.js"></script>
+<script src="preparar.js"></script>
+</body>
+</html>

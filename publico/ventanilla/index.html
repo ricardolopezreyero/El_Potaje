@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!-- RLR · El Potaje · ventanilla del drive-thru: pedidos de quien llega en persona y entregas — Ricardo López Reyero -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b1d55">
+<title>Ventanilla · El Potaje</title>
+<link rel="icon" href="/pedir/icono-192.png">
+<link rel="apple-touch-icon" href="/pedir/apple-touch-icon.png">
+<link rel="stylesheet" href="/equipo/comun.css">
+<style>
+.tabs{display:flex;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--li);position:sticky;top:62px;z-index:40}
+.tabs button{padding:10px 16px;border-radius:999px;font-weight:800;font-size:15px;color:var(--tx2);background:var(--bg)}
+.tabs button.on{background:var(--tx);color:#fff}
+.tabs button b{display:inline-block;min-width:22px;border-radius:99px;background:var(--na);color:#fff;margin-left:6px;padding:1px 7px;font-size:13px}
+.tabs button b:empty{display:none}
+.tomar{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);gap:16px;padding:16px 18px 40px;align-items:start}
+.menu h3{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--su);margin:16px 2px 8px}
+.menu h3:first-child{margin-top:0}
+.ench{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.ench .s{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;padding:0 4px}
+.ench .s i{width:14px;height:14px;border-radius:50%;flex:none}
+.pb{background:#fff;border:1.5px solid var(--li);border-radius:14px;padding:12px;text-align:left;font-weight:800;font-size:15px;min-height:62px;position:relative}
+.pb small{display:block;font-weight:600;color:var(--su);font-size:13px;margin-top:3px}
+.pb:active{transform:scale(.98);background:var(--app2)}
+.pb.off{opacity:.45;pointer-events:none}
+.pb.off::after{content:'SE ACABÓ';position:absolute;top:8px;right:8px;font-size:10px;font-weight:900;color:var(--mal);letter-spacing:.05em}
+.pb .q{position:absolute;top:-8px;right:-8px;background:var(--na);color:#fff;border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-size:13px;font-weight:900;padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ticket{background:#fff;border:1.5px solid var(--li);border-radius:18px;padding:16px;position:sticky;top:130px}
+.ticket h2{font-size:18px;margin-bottom:6px;display:flex;align-items:center}
+.ticket h2 span{margin-left:auto;font-size:13px;color:var(--su);font-weight:700}
+.tl{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #f1f2f5;font-size:15px}
+.tl .n{flex:1;min-width:0;font-weight:700;line-height:1.3}
+.tl .n small{display:block;color:var(--su);font-weight:600}
+.tl .st{display:flex;align-items:center;gap:6px}
+.tl .st button{width:36px;height:36px;border-radius:10px;background:var(--bg);font-weight:900;font-size:18px}
+.tl .st b{min-width:20px;text-align:center}
+.tl .pr{width:64px;text-align:right;font-weight:800}
+.tvacio{color:var(--su);font-size:14px;padding:18px 0;text-align:center;line-height:1.5}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--tx);margin-top:6px;padding-top:10px;font-size:15px;font-weight:700}
+.tot b{font-size:28px;font-weight:900}
+.ahorro{font-size:13px;font-weight:800;color:var(--ok);text-align:right;margin-top:2px}
+.campo{margin-top:14px}
+.campo label{display:block;font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--su);margin-bottom:6px}
+.campo input{width:100%;border:1.5px solid var(--li);border-radius:12px;padding:12px 14px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1.5px solid var(--li);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13.5px;background:#fff}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px}
+.seg button{flex:1;padding:10px 6px;border-radius:10px;font-weight:800;font-size:14px;color:var(--tx2)}
+.seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cub{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700;font-size:15px;cursor:pointer}
+.cub input{width:22px;height:22px;accent-color:var(--az)}
+.mandar{width:100%;margin-top:16px;font-size:18px;padding:17px}
+/* por entregar */
+.entregar{padding:16px 18px 60px;max-width:1200px}
+.busca{width:100%;max-width:520px;border:1.5px solid var(--li);border-radius:999px;padding:13px 18px;font-size:16px;margin-bottom:6px;background:#fff}
+.sec{margin-top:18px}
+.sec h3{font-size:12.5px;font-weight:900;letter-spacing:.12em;color:var(--su);margin:0 2px 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ped{background:#fff;border:1.5px solid var(--li);border-left:6px solid var(--app);border-radius:16px;padding:14px 16px}
+.ped.drive{border-left-color:var(--na)}
+.ped.listo{border-left-color:var(--ok)}
+.ped.llego{background:var(--na2);border-color:#fdba74}
+.ped .cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ped .fo{font-size:26px;font-weight:900;margin-right:2px}
+.ped .quien{font-size:15px;font-weight:700;color:var(--tx2);margin-top:4px}
+.ped .est{font-size:14px;font-weight:800;margin-top:6px}
+.ped .est.ok{color:var(--ok)}.ped .est.prep{color:var(--az)}.ped .est.rojo{color:var(--mal)}
+.ped .acc{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ped .acc .btn{flex:1;font-size:14.5px;padding:12px;min-width:120px}
+.ped .acc .btn.chico{flex:none;min-width:0}
+.cobrar{font-size:13px;font-weight:900;color:var(--mal);background:var(--mal2);border-radius:8px;padding:3px 8px;display:inline-block;margin-top:8px}
+.ped details summary{cursor:pointer;font-size:13px;color:var(--su);font-weight:700;margin-top:8px}
+/* folio grande */
+.folio{position:fixed;inset:0;z-index:95;background:var(--az2);color:#fff;display:grid;place-items:center;text-align:center;padding:24px}
+.folio small{font-size:16px;font-weight:800;letter-spacing:.16em;color:#c7caff}
+.folio b{display:block;font-size:min(34vw,220px);font-weight:900;line-height:1;margin:10px 0}
+.folio p{font-size:20px;color:#e0e2ff;margin-bottom:26px;line-height:1.4}
+@media(max-width:700px){.tabs{top:0}}
+@media(max-width:900px){.tomar{grid-template-columns:1fr;padding:12px}.ticket{position:static}.entregar{padding:12px}.tabs{padding:8px 12px}}
+</style>
+</head>
+<body>
+<section class="puerta" id="vEntrar" hidden><div class="caja"><img src="/pedir/icono-192.png" alt=""><h1 id="eTit">Ventanilla</h1><p id="eTx"></p><button class="btn" id="bEntrar">Entrar con Google</button></div></section>
+
+<div id="vApp" hidden>
+<header class="barra">
+  <div class="marca"><img src="/pedir/icono-192.png" alt=""><div>EL POTAJE<small>Ventanilla del drive-thru</small></div></div>
+  <select id="fSuc" aria-label="Sucursal"></select>
+  <div class="turno" id="turno"></div>
+  <span class="sp"></span>
+  <button class="ib" id="bSonido">🔔 Sonido</button>
+  <span class="yo" id="yo"></span>
+</header>
+<nav class="tabs" id="tabs"><button data-t="tomar" class="on">🚗 Tomar pedido</button><button data-t="entregar">🛍️ Por entregar<b id="nEnt"></b></button></nav>
+
+<section class="tomar" id="vTomar">
+  <div class="menu" id="menu"></div>
+  <aside class="ticket">
+    <h2>Pedido en la ventanilla <span id="tPzas"></span></h2>
+    <div id="tLineas"></div>
+    <div class="tot"><span>Total</span><b id="tTot">$0</b></div>
+    <div class="ahorro" id="tAhorro"></div>
+    <div class="campo"><label for="tAuto">A NOMBRE DE · O CÓMO ES EL AUTO</label><input id="tAuto" maxlength="60" placeholder="Ej. Laura · camioneta blanca" autocomplete="off">
+      <div class="chips" id="tChips"></div></div>
+    <div class="campo"><label>PAGO</label><div class="seg" id="tPago"><button data-p="efectivo">Efectivo</button><button data-p="tarjeta" class="on">Tarjeta</button><button data-p="por cobrar">Al entregar</button></div></div>
+    <label class="cub"><input type="checkbox" id="tCub"> Con cubiertos y servilletas</label>
+    <button class="btn na mandar" id="tMandar" disabled>Mandar a preparación</button>
+  </aside>
+</section>
+
+<section class="entregar" id="vEntregar" hidden>
+  <input class="busca" id="eBusca" type="search" placeholder="Buscar por folio o nombre (ej. 321 o Laura)">
+  <div class="sec"><h3 id="hListos">EMPACADOS · LISTOS PARA ENTREGAR</h3><div class="cards" id="eListos"></div></div>
+  <div class="sec"><h3>DE LA APP · TODAVÍA NO LLEGAN</h3><div class="cards" id="eApp"></div></div>
+  <div class="sec"><h3>EN PREPARACIÓN</h3><div class="cards" id="ePrep"></div></div>
+  <div class="sec"><h3>ENTREGADOS HOY</h3><div class="cards" id="eHechos"></div></div>
+</section>
+</div>
+<div class="velo" id="velo" hidden></div><div class="hoja" id="hoja" hidden></div>
+<div class="folio" id="folio" hidden></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://login.capitaltorreon.com/login.js" defer></script>
+<script src="/pedir/catalogo.js"></script>
+<script src="/equipo/comun.js"></script>
+<script src="ventanilla.js"></script>
+</body>
+</html>

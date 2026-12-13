@@ -3,7 +3,8 @@
 
 // ═══ HOY ═══
 const LISTA = [
-  { k: 'equipo', t: 'Las dueñas ya entran al tablero', s: 'Agreguen sus correos de Google en Equipo.', ir: 'equipo', auto: () => T.duenas && T.duenas.extra.length > 0 },
+  { k: 'equipo', t: 'Las dueñas y el equipo ya entran', s: 'Denlos de alta en Usuarios, cada quien con sus permisos (cocina, ventanilla, encargada o dueña).', ir: 'equipo', auto: () => T.usu && T.usu.usuarios.length > 0 },
+  { k: 'pantallas', t: 'Preparación y ventanilla abiertas en el local', s: 'Preparación (elpotaje.capitaltorreon.com/preparar) en la cocina y Ventanilla (/ventanilla) en la caja. Funcionan en tableta o teléfono.' },
   { k: 'precios', t: 'Precios revisados', s: 'Confirmen o cambien lo que cobra la app.', ir: 'precios' },
   { k: 'recetas', t: 'Recetas e insumos con sus números', s: 'Su receta, sus precios y sus proveedores: de ahí salen las compras.', ir: 'recetas' },
   { k: 'falda', t: 'Precio de la falda confirmado con el proveedor', s: 'Las verdes de res se calcularon con ~$220/kg (estimado).', ir: 'recetas' },
@@ -22,7 +23,7 @@ async function pintarHoy() {
   const man = reales().filter((p) => p.recoge >= d0(1) && p.recoge < d0(2)).length;
   $('hoyLead').textContent = abierto(d0()) ? 'Cómo va el día y lo que falta para ponerse a vender.' : 'Hoy no hay servicio. Aquí está lo que viene y lo que falta para ponerse a vender.';
   $('hoyKpis').innerHTML = `<div class="kpi"><b>${ps.length}</b><span>pedidos para hoy</span></div><div class="kpi na"><b>${porHacer.length}</b><span>por preparar</span></div><div class="kpi ${esperando.length ? 'na' : ''}"><b>${esperando.length}</b><span>ya llegaron y esperan</span></div><div class="kpi"><b>${pesos(venta)}</b><span>venta de hoy</span></div><div class="kpi"><b>${man}</b><span>pedidos para mañana</span></div>`;
-  if (!T.duenas) { try { T.duenas = await api('/api/tablero/duenas'); } catch (e) {} }
+  if (!T.usu && (T.yo.permisos || []).includes('usuarios')) { try { T.usu = await api('/api/equipo/usuarios'); } catch (e) {} }
   const L = T.aj.lista || {};
   $('lista').innerHTML = LISTA.map((x) => { const a = x.auto ? x.auto() : null, si = a || !!L[x.k];
     return `<li class="${si ? 'si' : ''}">${x.auto ? `<span class="ck">${si ? '✓' : ''}</span>` : `<button class="ck" data-ck="${x.k}" aria-label="Marcar">${si ? '✓' : ''}</button>`}<div><b>${x.t}</b><span>${x.s}${x.auto ? ' Se marca solo.' : ''}${x.ir ? ` <a data-ir="${x.ir}">Ir →</a>` : ''}</span></div></li>`; }).join('');
@@ -146,12 +147,15 @@ function pintarCorte() {
   const todos = reales().filter((p) => p.recoge >= d0(coDia) && p.recoge < d0(coDia + 1));
   const ps = T.ped.filter((p) => p.recoge >= d0(coDia) && p.recoge < d0(coDia + 1) && (!T.suc || p.suc === T.suc));
   const canc = ps.filter((p) => p.estado === 'cancelado'), ent = todos.filter((p) => p.estado === 'entregado');
-  const venta = todos.reduce((a, p) => a + p.total, 0), app = todos.filter((p) => p.pagado).reduce((a, p) => a + p.total, 0);
-  $('coKpis').innerHTML = `<div class="kpi"><b>${todos.length}</b><span>pedidos (${ent.length} entregados)</span></div><div class="kpi"><b>${pesos(venta)}</b><span>venta</span></div><div class="kpi ok"><b>${pesos(app)}</b><span>ya cobrado en la app</span></div><div class="kpi na"><b>${pesos(venta - app)}</b><span>se cobra al recoger</span></div><div class="kpi"><b>${todos.length ? pesos(venta / todos.length) : '—'}</b><span>ticket promedio</span></div><div class="kpi"><b>${canc.length}</b><span>cancelados (${pesos(canc.reduce((a, p) => a + p.total, 0))})</span></div>`;
+  const venta = todos.reduce((a, p) => a + p.total, 0), app = todos.filter((p) => p.pagado).reduce((a, p) => a + p.total, 0), nDr = todos.filter((p) => p.canal === 'drive').length;
+  $('coKpis').innerHTML = `<div class="kpi"><b>${todos.length}</b><span>pedidos (${ent.length} entregados)</span></div><div class="kpi"><b>${pesos(venta)}</b><span>venta</span></div><div class="kpi ok"><b>${pesos(app)}</b><span>ya cobrado</span></div><div class="kpi na"><b>${pesos(venta - app)}</b><span>por cobrar</span></div><div class="kpi"><b>${todos.length - nDr} · ${nDr}</b><span>📱 app · 🚗 drive-thru</span></div><div class="kpi"><b>${todos.length ? pesos(venta / todos.length) : '—'}</b><span>ticket promedio</span></div><div class="kpi"><b>${canc.length}</b><span>cancelados (${pesos(canc.reduce((a, p) => a + p.total, 0))})</span></div>`;
   const pr = {}; todos.forEach((p) => { for (const id in p.items) { const x = reg(id) || CAT[id]; if (!x) continue; const r = pr[x.nombre] = pr[x.nombre] || { q: 0, v: 0 }; r.q += p.items[id]; r.v += x.precio * p.items[id]; } });
   $('tCoProd').innerHTML = '<tr><th>Producto</th><th>Unidades</th><th>Venta (precio de lista)</th></tr>' + (Object.entries(pr).sort((a, b) => b[1].v - a[1].v).map(([n, r]) => `<tr><td>${esc(n)}</td><td>${r.q}</td><td>${pesos(r.v)}</td></tr>`).join('') || '<tr><td colspan="3" class="vacio">Sin pedidos este día.</td></tr>');
-  const su = {}; todos.forEach((p) => { const s = su[p.suc] = su[p.suc] || { n: 0, app: 0, loc: 0 }; s.n++; if (p.pagado) s.app += p.total; else s.loc += p.total; });
-  $('tCoSuc').innerHTML = '<tr><th>Sucursal</th><th>Pedidos</th><th>En la app</th><th>Al recoger</th><th>Total</th></tr>' + (Object.entries(su).map(([k, s]) => `<tr><td>${esc((SUC.find((x) => x.id === k) || {}).nombre || k)}</td><td>${s.n}</td><td>${pesos(s.app)}</td><td>${pesos(s.loc)}</td><td class="fuerte">${pesos(s.app + s.loc)}</td></tr>`).join('') || '<tr><td colspan="5" class="vacio">Sin pedidos este día.</td></tr>');
+  const su = {}; todos.forEach((p) => { const k = p.suc + '|' + (p.canal || 'app'), s = su[k] = su[k] || { n: 0, app: 0, ef: 0, ta: 0, loc: 0 }; s.n++;
+    if (p.canal === 'drive') { if (p.pago === 'efectivo') s.ef += p.total; else if (p.pagado) s.ta += p.total; else s.loc += p.total; } else if (p.pagado) s.app += p.total; else s.loc += p.total; });
+  $('tCoSuc').innerHTML = '<tr><th>Sucursal y canal</th><th>Pedidos</th><th>En la app</th><th>Efectivo</th><th>Tarjeta</th><th>Por cobrar</th><th>Total</th></tr>' + (Object.entries(su).map(([k, s]) => { const [sc, cn] = k.split('|'); return `<tr><td>${esc((SUC.find((x) => x.id === sc) || {}).nombre || sc)}<span class="pq">${cn === 'drive' ? '🚗 Drive-thru' : '📱 App'}</span></td><td>${s.n}</td><td>${pesos(s.app)}</td><td>${pesos(s.ef)}</td><td>${pesos(s.ta)}</td><td>${pesos(s.loc)}</td><td class="fuerte">${pesos(s.app + s.ef + s.ta + s.loc)}</td></tr>`; }).join('') || '<tr><td colspan="7" class="vacio">Sin pedidos este día.</td></tr>');
+  const pp = {}; todos.filter((p) => p.prepara_nombre && p.listo_en).forEach((p) => { const r = pp[p.prepara_nombre] = pp[p.prepara_nombre] || { n: 0, min: 0 }; r.n++; r.min += (p.listo_en - (p.tomado || p.listo_en)) / 60000; });
+  $('tCoPrep').innerHTML = '<tr><th>Quién preparó</th><th>Pedidos</th><th>Minutos en promedio</th></tr>' + (Object.entries(pp).sort((a, b) => b[1].n - a[1].n).map(([n, r]) => `<tr><td>${esc(n)}</td><td>${r.n}</td><td>${(r.min / r.n).toFixed(1)}</td></tr>`).join('') || '<tr><td colspan="3" class="vacio">Todavía nadie marca pedidos en Preparación este día.</td></tr>');
 }
 $('coDias').onclick = (e) => { const b = e.target.closest('[data-o]'); if (!b) return; coDia = +b.dataset.o; pintarCorte(); };
 

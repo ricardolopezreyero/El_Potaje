@@ -153,6 +153,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .estado div i{display:block;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--li);margin:0 auto 6px;}
 .estado div.on{color:var(--az);}
 .estado div.on i{border-color:var(--az);background:var(--az);}
+.esttx{max-width:360px;margin:10px auto 2px;background:#ecfdf3;border:1.5px solid #bbf7d0;color:#14532d;border-radius:14px;padding:10px 14px;font-size:.86rem;line-height:1.45;text-align:center;}
+.esttx.prep{background:#eef0ff;border-color:#c7cbf5;color:#1e1b4b;}
 .res{background:#fff;border:1px solid var(--li);border-radius:16px;padding:12px 16px;margin:18px 0 0;text-align:left;}
 .res .lin:last-child{border-bottom:0;}
 .ajus .lin{padding:14px 0;}
@@ -494,7 +496,8 @@ body:has(#vEntrar:not([hidden])),body:has(#vListo:not([hidden])){background:#fff
   <h1 id="lTit"></h1>
   <p class="cuando" id="lCuando"></p>
   <div class="folio"><small>TU FOLIO</small><b id="lFolio"></b></div>
-  <div class="estado" id="lEstado"><div class="on"><i></i>Recibido</div><div><i></i>Preparando</div><div><i></i>Listo</div></div>
+  <div class="estado" id="lEstado"><div class="on"><i></i>Recibido</div><div><i></i>Preparando</div><div><i></i>Empacado y listo</div></div>
+  <p class="esttx" id="lEstTx" hidden></p>
   <button class="btn cl" id="bAvisa"></button>
   <div class="res" id="lRes"></div>
   <div class="camino" id="lCamino" hidden></div>
@@ -578,6 +581,16 @@ function alServidor(ruta,d){const L=window.LoginCT,pase=L&&L.pase();if(!pase)ret
 function enviarPedido(p){alServidor('/api/pedidos',{pedido:{folio:p.folio,fecha:p.fecha,recoge:p.recoge,hora:p.hora,suc:p.suc,items:p.items,cubiertos:p.cubiertos,total:p.total,pagado:!!p.pagado,recogePor:p.recogePor||'',factura:!!p.factura,origen:p.origen||null}}).then(d=>{if(d&&d.id){p.sid=d.id;guardar();}
   // se acabó algo mientras tenía la app abierta: el pedido no llega a la cocina y se le dice claro
   else if(d&&d.error==='agotado'){p.rechazo='agotado';guardar();aviso('Hoy se acabó: '+d.ids.map(id=>(CAT[id.split('@')[0]]||{}).nombre||id).join(', ')+'. Este pedido no le llegó a El Potaje: pídelo para mañana u otro día.');clearTimeout(avisoT);avisoT=setTimeout(()=>$('aviso').classList.remove('si'),12000);}});}
+// cómo va de verdad: lo mueve el equipo de preparación (nuevo · preparando · listo · entregado)
+async function refrescarEstados(){const L=window.LoginCT,pase=L&&L.pase&&L.pase();const ps=(S.pedidos||[]).filter(p=>p.sid&&p.recoge&&Date.now()<p.recoge+6*3600e3&&p.est!=='entregado'&&p.est!=='cancelado');
+  if(!pase||!ps.length)return false;try{const r=await fetch('/api/pedidos/estado',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pase,ids:ps.map(p=>p.sid)})});if(!r.ok)return false;const d=await r.json();
+  let cambio=false;(d.pedidos||[]).forEach(x=>{const p=ps.find(q=>q.sid===x.id);if(p&&p.est!==x.estado){p.est=x.estado;p.listoEn=x.listo_en;cambio=true;}});if(cambio)guardar();return true;}catch(e){return false;}}
+// «Avísame cuando esté listo»: suscribe este teléfono a los avisos (Web Push) para que llegue aunque la app esté cerrada
+async function suscribirAvisos(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window))return false;const L=window.LoginCT,pase=L&&L.pase&&L.pase();if(!pase)return false;
+  const reg=await navigator.serviceWorker.ready,ll=(await (await fetch('/api/avisos/llave')).json()).llave;if(!ll)return false;
+  const k=Uint8Array.from(atob(ll.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-ll.length%4)%4)),c=>c.charCodeAt(0));
+  const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}));
+  const r=await fetch('/api/avisos/suscribir',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pase,sub:sub.toJSON()})});return r.ok;}catch(e){return false;}}
 function avisarLlegue(p){if(p.sid)alServidor('/api/pedidos/llegue',{id:p.sid,bahia:+p.bahia});}
 
 // ═══ Estado guardado ═══
@@ -724,16 +737,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-cp]'),x=e.
 document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b)return;const id=b.parentNode.dataset.id;cambia(id,b.classList.contains('mas')?1:-1);});
 
 // precios con combos automáticos: Plato + agua = Naranja; Plato + agua + torta = Morado
-function cuenta(c=S.carrito){
-  let sub=0,platos=0,aguas=0,tortas=0,piezas=0;
-  for(const id in c){const p=CAT[id];if(!p)continue;sub+=p.precio*c[id];piezas+=c[id];if(p.plato)platos+=c[id];if(p.agua)aguas+=c[id];if(p.torta)tortas+=c[id];}
-  const mor=Math.min(platos,aguas,tortas), nar=Math.min(platos-mor,aguas-mor);
-  const pf={};for(const id in c){const p=CAT[id];if(p&&p.plato)pf[p.sabores[0]]=(pf[p.sabores[0]]||0)+c[id];}
-  const v=Object.values(pf), nones=v.reduce((a,x)=>a+x%2,0), pares=v.reduce((a,x)=>a+Math.floor(x/2),0);
-  const m2=Math.max(0,Math.min(Math.floor(nar/2),pares-Math.ceil(Math.max(0,mor-nones)/2)));
-  const ag=precioDe('jamaica'),to=precioDe('torta'),ahM=mor*(FORM.plato.precio+ag+to-COMBO.morado.precio), ahN=(nar-2*m2)*(FORM.plato.precio+ag-COMBO.naranja.precio), ahD=m2*(2*(FORM.plato.precio+ag)-MESA.m2.precio);
-  return {sub,total:sub-ahM-ahN-ahD,mor,nar:nar-2*m2,m2,ahM,ahN,ahD,platos,aguas,tortas,piezas};
-}
+function cuenta(c=S.carrito){return cuentaDe(c);}   // el cálculo vive en catalogo.js: lo comparten la app y la ventanilla
+
 function barra(){const k=cuenta();$('barra').classList.toggle('si',k.piezas>0);$('bCnt').textContent=k.piezas;$('bTot').textContent=pesos(k.total);}
 $('bVer').onclick=()=>{pintarPedido();abrir('hPedido');};
 
@@ -892,9 +897,10 @@ function mostrarListo(p){
   // avísame cuando esté listo
   const avisaTx=()=>{$('bAvisa').hidden=paso>=2||!esHoy();$('bAvisa').classList.toggle('ya',!!p.avisar);$('bAvisa').textContent=p.avisar?'🔔 Te avisamos cuando esté listo':'🔔 Avísame cuando esté listo';};
   $('bAvisa').onclick=async()=>{if(p.avisar)return;let ok=false;try{if('Notification' in window)ok=(Notification.permission==='granted')||(await Notification.requestPermission())==='granted';}catch(e){}
-    p.avisar=1;guardar();vibra();avisaTx();aviso(ok?'Listo: te llega un aviso al teléfono.':'Te avisamos aquí en la app: tu teléfono no permitió avisos.');};
-  const notificar=()=>{if(!p.avisar||p.avisado)return;p.avisado=1;guardar();vibra();aviso('¡Tu pedido #'+p.folio+' está listo!');
-    const t='Tu pedido está listo',o={body:'#'+p.folio+' · '+suc.nombre+'. Estaciónate en la bahía y te lo llevamos.',icon:'/pedir/icono-192.png',tag:'potaje-'+p.folio};
+    const push=ok&&await suscribirAvisos();
+    p.avisar=1;guardar();vibra();avisaTx();aviso(push?'Listo: te llega un aviso al teléfono aunque cierres la app.':ok?'Listo: te avisamos mientras tengas la app abierta.':'Te avisamos aquí en la app y por correo: tu teléfono no permitió avisos.');};
+  const notificar=()=>{if(p.avisado||(!p.avisar&&!p.est))return;p.avisado=1;guardar();vibra();aviso('¡Tu pedido #'+p.folio+' está empacado y listo!');if(!p.avisar)return;
+    const t='Tu pedido está listo',o={body:'#'+p.folio+' ya está empacado y listo para entregar en '+suc.nombre+'. Estaciónate en la bahía y toca «Llegué».',icon:'/pedir/icono-192.png',tag:'potaje-'+p.folio};
     try{if('Notification' in window&&Notification.permission==='granted'){if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(t,o));else new Notification(t,o);}}catch(e){}};
   // calificar con una cara
   const calif=()=>{const v=!!p.llegue||paso>=2;$('lCalif').hidden=!v;if(!v)return;
@@ -911,13 +917,18 @@ function mostrarListo(p){
   llegue();
   $('bLlegue').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;p.llegue=Date.now();p.bahia=b.dataset.b;guardar();vibra();llegue();estado();avisarLlegue(p);};
   // el estado lo avanza la cocina (aquí simulado): listo 5 minutos antes de su hora, o antes si avisó que va en camino o ya llegó
+  // con folio en el servidor manda lo que marca preparación; sin conexión, el estimado de siempre
   const estado=()=>{const ahora=Date.now(),d=(ahora-p.fecha)/1000;
-    let listoEn=Math.max(p.fecha+90e3,(p.recoge||p.fecha)-5*60e3);if(p.eta)listoEn=Math.min(listoEn,Math.max(p.fecha+60e3,p.eta-60e3));
-    paso=(p.llegue&&ahora-p.llegue>30000)||ahora>=listoEn?2:(d>20?1:0);
+    if(p.sid&&p.est){paso={nuevo:0,preparando:1,listo:2,entregado:2,cancelado:0}[p.est]??0;}
+    else{let listoEn=Math.max(p.fecha+90e3,(p.recoge||p.fecha)-5*60e3);if(p.eta)listoEn=Math.min(listoEn,Math.max(p.fecha+60e3,p.eta-60e3));
+    paso=(p.llegue&&ahora-p.llegue>30000)||ahora>=listoEn?2:(d>20?1:0);}
+    const tx=p.est==='listo'?`<b>Empacado y listo para entregar</b> en ${esc(suc.nombre)}. ${p.llegue?'Ya vamos a tu carro.':'Al llegar, toca «Llegué».'}`
+      :p.est==='entregado'?'<b>Entregado.</b> ¡Buen provecho!':p.est==='preparando'?'<b>Lo están preparando</b> en este momento.':p.est==='cancelado'?'Este pedido se canceló en la sucursal. Si fue un error, llámanos.':'';
+    $('lEstTx').hidden=!tx;$('lEstTx').innerHTML=tx;$('lEstTx').classList.toggle('prep',p.est==='preparando');
     [...$('lEstado').children].forEach((el,i)=>el.classList.toggle('on',i<=paso));
     if(paso>=2)notificar();avisaTx();camino();calif();};
   pintarRecu(p);instalable();
-  estado();clearInterval(reloj);reloj=setInterval(estado,5000);
+  estado();clearInterval(reloj);let vuelta=0;reloj=setInterval(()=>{if(p.sid&&vuelta++%2===0)refrescarEstados().then(estado);else estado();},5000);refrescarEstados().then(estado);
 }
 $('bOtra').onclick=()=>{clearInterval(reloj);entrarMenu();};
 // recordatorio semanal voluntario: un aviso antes de su hora, sin cobro automático
@@ -1000,9 +1011,11 @@ function traerFoto(){if(window.LoginCT)LoginCT.entrar(true);}
 // pedido en curso: hasta arriba del menú mientras no lo califique o no pasen dos horas de su hora
 const vigente=p=>p&&p.recoge&&!p.calif&&Date.now()<p.recoge+2*3600e3;
 function pintarEnCurso(){const p=S.pedidos.find(vigente);$('enCurso').hidden=!p;if(!p)return;const d=diaDe(p.recoge);
-  $('enCurso').innerHTML=`<i></i><span><small>TU PEDIDO EN CURSO · #${p.folio}</small><b>${d==='Hoy'?'Hoy':d} a ${alas(p.hora)} · ${SUC.find(s=>s.id===p.suc).nombre}</b></span><em>Ver ›</em>`;
+  const et={preparando:'LO ESTÁN PREPARANDO',listo:'EMPACADO Y LISTO',entregado:'ENTREGADO'}[p.est]||'TU PEDIDO EN CURSO';
+  $('enCurso').innerHTML=`<i></i><span><small>${et} · #${p.folio}</small><b>${d==='Hoy'?'Hoy':d} a ${alas(p.hora)} · ${SUC.find(s=>s.id===p.suc).nombre}</b></span><em>Ver ›</em>`;
   $('enCurso').onclick=()=>mostrarListo(p);}
-function entrarMenu(){regTodo();ver('vMenu');cabecera();pintarMenu();irPendiente();}
+function entrarMenu(){regTodo();ver('vMenu');cabecera();pintarMenu();irPendiente();refrescarEstados().then(c=>{if(c)pintarEnCurso();});}
+setInterval(()=>{if(!$('vMenu').hidden&&S.pedidos&&S.pedidos.some(vigente))refrescarEstados().then(c=>{if(c)pintarEnCurso();});},20000);
 
 // ═══ Instalar como app ═══
 let promptInst=null;

@@ -1,0 +1,104 @@
+// RLR · El Potaje · lo común de las pantallas del equipo (preparación y ventanilla) — Ricardo López Reyero
+// Entra con el login de la casa (LoginCT); el servidor dice qué permisos tiene cada correo (tablero → Usuarios).
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pesos = (v) => '$' + Math.round(v).toLocaleString('es-MX');
+const hm = (t) => { const d = new Date(t), h = d.getHours(), m = d.getMinutes(); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h >= 12 ? 'pm' : 'am'}`; };
+const minTx = (ms) => { const m = Math.round(Math.abs(ms) / 60000); return m < 1 ? 'menos de 1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : ''); };
+const EQ = { pase: '', yo: null, suc: localStorage.ep_eq_suc || '', sonido: localStorage.ep_eq_sonido !== '0' };
+
+async function api(ruta, op = {}) {
+  const r = await fetch(ruta, { ...op, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + EQ.pase, ...(op.headers || {}) } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.error || r.status), { s: r.status, d });
+  return d;
+}
+const post = (ruta, cuerpo) => api(ruta, { method: 'POST', body: JSON.stringify(cuerpo || {}) });
+
+// aviso abajo, con botones opcionales (Deshacer)
+function toast(t, acciones = [], ms = 4500) {
+  const e = $('toast'); e.innerHTML = `<span>${esc(t)}</span>` + acciones.map((a, i) => `<button data-i="${i}">${esc(a.l)}</button>`).join('');
+  e.onclick = (ev) => { const b = ev.target.closest('[data-i]'); if (b) { e.classList.remove('si'); acciones[+b.dataset.i].fn(); } };
+  e.classList.add('si'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('si'), ms);
+}
+// campanita: suena cuando entra un pedido nuevo (el navegador la deja sonar después del primer toque)
+let ctxAudio = null;
+function campana(veces = 2) {
+  if (!EQ.sonido) return;
+  try { ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)(); const t0 = ctxAudio.currentTime;
+    for (let i = 0; i < veces; i++) [880, 1320].forEach((f, k) => { const o = ctxAudio.createOscillator(), g = ctxAudio.createGain(); o.type = 'sine'; o.frequency.value = f; const t = t0 + i * .42 + k * .14; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.28, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .38); o.connect(g).connect(ctxAudio.destination); o.start(t); o.stop(t + .4); });
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+}
+addEventListener('pointerdown', () => { try { ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)(); ctxAudio.resume(); } catch (e) {} }, { once: true });
+
+// entrar: pide la cuenta de Google y revisa que tenga alguno de los permisos
+function puerta(titulo, texto, otra) {
+  $('vApp').hidden = true; $('vEntrar').hidden = false;
+  $('eTit').textContent = titulo; $('eTx').innerHTML = texto;
+  $('bEntrar').textContent = otra ? 'Entrar con otra cuenta' : 'Entrar con Google';
+  $('bEntrar').onclick = () => window.LoginCT ? LoginCT.entrar(!!otra) : toast('Sin conexión con el login.');
+}
+async function entrar(nombre, permisos, alEntrar) {
+  const L = window.LoginCT; EQ.pase = L && L.pase ? L.pase() || '' : '';
+  if (!EQ.pase) { puerta(nombre, 'Entra con tu cuenta de Google. Si es tu primera vez, pide a una de las dueñas que te dé acceso.'); if (L && L.al) L.al((q) => { if (q && !EQ.yo) entrar(nombre, permisos, alEntrar); }); return; }
+  try { EQ.yo = await api('/api/equipo/yo'); } catch (e) { if (e.s === 401) return puerta(nombre, 'Tu sesión venció. Entra otra vez con Google.'); return puerta(nombre, 'No se pudo conectar. Revisa el internet y recarga.'); }
+  if (!permisos.some((p) => EQ.yo.permisos.includes(p))) return puerta(nombre, `<b>${esc(EQ.yo.email)}</b> todavía no tiene permiso para ${esc(nombre.toLowerCase())}. Pide a una de las dueñas que te lo dé en el tablero → Usuarios, o entra con otra cuenta.`, true);
+  $('vEntrar').hidden = true; $('vApp').hidden = false;
+  const ini = (EQ.yo.nombre || EQ.yo.email || '?').replace(/^(ing|lic|dr|dra)\.?\s+/i, '')[0].toUpperCase();
+  $('yo').innerHTML = EQ.yo.foto ? `<img src="${esc(EQ.yo.foto.replace(/=s\d+(-[a-z0-9]+)*$/i, '=s96-c'))}" alt="" referrerpolicy="no-referrer">` : esc(ini);
+  $('yo').title = (EQ.yo.nombre || '') + ' · ' + EQ.yo.email + ' · toca para salir';
+  $('yo').onclick = () => { if (confirm('¿Salir de ' + EQ.yo.email + '?')) { if (window.LoginCT && LoginCT.salir) LoginCT.salir(); location.reload(); } };
+  // sucursal: fija si se la pusieron en Usuarios; si no, la elige y se recuerda en este aparato
+  const sucs = SUC.filter((s) => !s.off);
+  if (EQ.yo.suc) EQ.suc = EQ.yo.suc; else if (!sucs.some((s) => s.id === EQ.suc)) EQ.suc = sucs[0].id;
+  $('fSuc').innerHTML = sucs.map((s) => `<option value="${s.id}">${esc(s.nombre)}</option>`).join(''); $('fSuc').value = EQ.suc; $('fSuc').disabled = !!EQ.yo.suc;
+  $('fSuc').onchange = (e) => { EQ.suc = e.target.value; localStorage.ep_eq_suc = EQ.suc; alEntrar(true); };
+  $('bSonido').classList.toggle('on', EQ.sonido); $('bSonido').textContent = EQ.sonido ? '🔔 Sonido' : '🔕 Sin sonido';
+  $('bSonido').onclick = () => { EQ.sonido = !EQ.sonido; localStorage.ep_eq_sonido = EQ.sonido ? '1' : '0'; $('bSonido').classList.toggle('on', EQ.sonido); $('bSonido').textContent = EQ.sonido ? '🔔 Sonido' : '🔕 Sin sonido'; if (EQ.sonido) campana(1); };
+  alEntrar(false);
+}
+
+// ── cómo se ve un pedido ──
+const folioDe = (p) => (p.canal === 'drive' ? 'V-' : '#') + p.folio;
+const canalHTML = (p) => p.canal === 'drive' ? '<span class="canal drive">🚗 DRIVE-THRU</span>' : '<span class="canal app">📱 APP</span>';
+const nombreDe = (p) => p.canal === 'drive' ? (p.auto || 'En la ventanilla') : (p.recoge_por ? p.recoge_por + ' (por ' + (p.cliente || '').split(' ')[0] + ')' : p.cliente || 'Cliente');
+const colorSab = (id) => { const c = CAT[id]; const s = c && c.sabores && c.sabores[0]; const e = ENCH.find((x) => x.id === s); return e ? e.color : null; };
+// líneas: el producto y, debajo, lo que se le agregó («crema@p8_rojas»)
+function lineasHTML(items, hechas = {}, clic = false) {
+  const ids = Object.keys(items), main = ids.filter((id) => !id.includes('@'));
+  const sueltos = ids.filter((id) => id.includes('@') && !items[id.split('@')[1]]);
+  return '<ul class="lineas">' + [...main, ...sueltos].map((id) => {
+    const c = reg(id) || CAT[id], col = colorSab(id), subs = ids.filter((k) => k.endsWith('@' + id));
+    return `<li class="${hechas[id] ? 'ok' : ''}" ${clic ? `data-ln="${esc(id)}"` : ''}><b>${items[id]}×</b><span>${col ? `<i class="sab" style="background:${col}"></i>` : ''}${esc(c ? c.nombre : id)}</span></li>` +
+      subs.map((k) => { const s = reg(k) || CAT[k.split('@')[0]]; return `<li class="sub"><b>+ ${items[k]}</b> ${esc(s ? s.corto || s.nombre : k)}</li>`; }).join('');
+  }).join('') + '</ul>';
+}
+// cuánto hay que hacer: piezas por sabor, guarniciones y aguas (de «u» en el catálogo)
+function porHacer(peds) {
+  const u = {};
+  peds.forEach((p) => { for (const id in p.items) { const c = reg(id) || CAT[id]; if (!c || !c.u) continue; for (const k in c.u) u[k] = (u[k] || 0) + c.u[k] * p.items[id]; } });
+  const out = [];
+  ENCH.forEach((e) => { if (u['enc_' + e.id]) out.push({ t: e.c, v: u['enc_' + e.id] + ' pzas', col: e.color }); });
+  if (u.arroz) out.push({ t: 'Arroz', v: (u.arroz / 1000).toFixed(1).replace('.0', '') + ' L' });
+  if (u.frijoles) out.push({ t: 'Frijoles', v: (u.frijoles / 1000).toFixed(1).replace('.0', '') + ' L' });
+  ['rojas', 'verdes', 'ento'].forEach((s) => { if (u['salsa_' + s]) out.push({ t: 'Salsa ' + ({ rojas: 'roja', verdes: 'verde', ento: 'de jitomate' })[s], v: (u['salsa_' + s] / 1000).toFixed(1).replace('.0', '') + ' L' }); });
+  if (u.jamaica || u.limon) out.push({ t: 'Aguas', v: Math.round(((u.jamaica || 0) + (u.limon || 0)) / 500) + '' });
+  if (u.torta) out.push({ t: 'Torta', v: u.torta + '' });
+  return out;
+}
+const turnoHTML = (t) => t.length ? t.map((x) => `<span title="${esc(x.correo)}"><i>${esc((x.nombre || '?')[0].toUpperCase())}</i>${esc(x.nombre)}<em>${x.donde === 'ventanilla' ? '· ventanilla' : ''}</em></span>`).join('') : '';
+
+// agotados del día: la misma lista del tablero
+function hojaAgotados(ids, alGuardar) {
+  const s = new Set(ids), tg = (id, n) => `<button class="${s.has(id) ? 'off' : ''}" data-ag="${id}">${esc(n)}<small>${s.has(id) ? 'Se acabó hoy' : 'Disponible'}</small></button>`;
+  $('hoja').innerHTML = `<h3>¿Se acabó algo?</h3><p>Lo que apagues aquí ya no se puede pedir hoy en la app ni en la ventanilla. Mañana vuelve solo.</p>
+    <div class="tgs">${ENCH.map((e) => tg(e.id, e.nombre)).join('')}${LITRO.map((x) => tg(x.id, x.corto)).join('')}${EXTRA.map((x) => tg(x.id, x.nombre)).join('')}${COMP.map((x) => tg(x.id, x.corto)).join('')}</div>
+    <div style="margin-top:16px;text-align:right"><button class="btn sec" id="hCerrar">Listo</button></div>`;
+  $('hoja').hidden = $('velo').hidden = false;
+  const cerrar = () => { $('hoja').hidden = $('velo').hidden = true; };
+  $('hCerrar').onclick = cerrar; $('velo').onclick = cerrar;
+  $('hoja').onclick = async (e) => { const b = e.target.closest('[data-ag]'); if (!b) return; const id = b.dataset.ag; if (s.has(id)) s.delete(id); else s.add(id);
+    try { const r = await api('/api/tablero/agotado', { method: 'PUT', body: JSON.stringify({ ids: [...s] }) }); alGuardar(r.ids); hojaAgotados(r.ids, alGuardar); toast(s.has(id) ? 'Apagado: hoy ya no se puede pedir.' : 'Prendido otra vez.'); }
+    catch (er) { toast(er.s === 403 ? 'No tienes permiso para apagar productos.' : 'No se guardó: revisa el internet.'); } };
+}

@@ -30,7 +30,11 @@ async function arrancar() {
   const L = window.LoginCT; T.pase = L && L.pase ? L.pase() || '' : '';
   if (!T.pase) { pantallaEntrar('Pedidos en vivo, cuánto producir y qué comprar. Entra con tu cuenta de Google.'); if (L && L.al) L.al((q) => { if (q && !T.yo) arrancar(); }); return; }
   try { T.yo = await api('/api/tablero/yo'); } catch (e) { if (e.s === 401) return pantallaEntrar('Tu sesión venció. Entra otra vez con Google.'); return pantallaEntrar('No se pudo conectar. Revisa tu internet y recarga.'); }
-  if (!T.yo.duena) return pantallaEntrar(`<b>${esc(T.yo.email)}</b> todavía no tiene acceso al tablero. Pide a una de las dueñas que te agregue en «Equipo», o entra con otra cuenta.`, true);
+  if (!T.yo.duena) {
+    const ir = [T.yo.permisos.includes('preparar') ? '<a class="btn" href="/preparar/" style="margin:4px">Abrir preparación</a>' : '', T.yo.permisos.includes('ventanilla') ? '<a class="btn" href="/ventanilla/" style="margin:4px">Abrir ventanilla</a>' : ''].join('');
+    return pantallaEntrar(ir ? `<b>${esc(T.yo.email)}</b> entra a preparación o ventanilla, no al tablero de las dueñas.<br><br>${ir}` : `<b>${esc(T.yo.email)}</b> todavía no tiene acceso al tablero. Pide a una de las dueñas que te agregue en «Usuarios», o entra con otra cuenta.`, true);
+  }
+  const P_ = T.yo.permisos || []; [['precios', 'precios'], ['menu', 'disponible'], ['equipo', 'usuarios']].forEach(([v, perm]) => { const b = document.querySelector(`#nav [data-v="${v}"]`); if (b) b.hidden = !P_.includes(perm); });
   $('vEntrar').hidden = true; $('vApp').hidden = false;
   $('yo').innerHTML = T.yo.foto ? `<img src="${esc(T.yo.foto.replace(/=s\d+(-[a-z0-9]+)*$/i, '=s192-c'))}" alt="" referrerpolicy="no-referrer">` : esc((T.yo.nombre || T.yo.email || '?').replace(/^(ing|lic|dr|dra)\.?\s+/i, '')[0].toUpperCase());
   $('yo').title = T.yo.email; $('yoNom').textContent = T.yo.nombre || 'Dueña'; $('yoMail').textContent = T.yo.email;
@@ -97,11 +101,12 @@ function lineas(items) {
 }
 function tarjeta(p) {
   const suc = (SUC.find((s) => s.id === p.suc) || {}).nombre || p.suc, sig = SIG[p.estado];
-  const tags = [p.pagado ? '<span class="tag ok">Pagado en la app</span>' : '<span class="tag na">Paga al recoger</span>', p.recoge_por ? `<span class="tag az">Recoge ${esc(p.recoge_por)}</span>` : '', p.factura ? '<span class="tag">Factura</span>' : '', p.cubiertos ? '<span class="tag">Con cubiertos</span>' : '', p.origen && p.origen.anuncio ? `<span class="tag">Anuncio ${esc(p.origen.anuncio)}</span>` : '', new Date(p.creado).toDateString() !== new Date(p.recoge).toDateString() ? '<span class="tag az">Programado</span>' : ''].join('');
+  const tags = [p.canal === 'drive' ? (p.pagado ? `<span class="tag ok">Pagó en ${esc(p.pago)}</span>` : '<span class="tag na">Cobra al entregar</span>') : p.pagado ? '<span class="tag ok">Pagado en la app</span>' : '<span class="tag na">Paga al recoger</span>', p.recoge_por ? `<span class="tag az">Recoge ${esc(p.recoge_por)}</span>` : '', p.factura ? '<span class="tag">Factura</span>' : '', p.cubiertos ? '<span class="tag">Con cubiertos</span>' : '', p.origen && p.origen.anuncio ? `<span class="tag">Anuncio ${esc(p.origen.anuncio)}</span>` : '', new Date(p.creado).toDateString() !== new Date(p.recoge).toDateString() ? '<span class="tag az">Programado</span>' : ''].join('');
   return `<div class="ped ${p.llego && p.estado !== 'entregado' ? 'llego' : ''} ${p._nuevo ? 'nuevoP' : ''}" data-id="${p.id}">
     ${p.llego && p.estado !== 'entregado' ? `<div class="bah">🚗 LLEGÓ · BAHÍA ${p.bahia} · ${hm(p.llego)}</div>` : ''}
-    <div class="t"><b>${hm(p.recoge)}</b><span>#${esc(p.folio)}</span><em>${pesos(p.total)}</em></div>
-    <div class="q">${esc(p.cliente || 'Cliente')} · ${esc(suc)}</div>
+    <div class="t"><b>${hm(p.recoge)}</b><span>${p.canal === 'drive' ? 'V-' : '#'}${esc(p.folio)}</span><em>${pesos(p.total)}</em></div>
+    <div class="q">${p.canal === 'drive' ? '<span class="tag dr">🚗 Drive-thru</span> ' + esc(p.auto || 'Ventanilla') : '<span class="tag ap">📱 App</span> ' + esc(p.cliente || 'Cliente')} · ${esc(suc)}</div>
+    ${p.prepara_nombre ? `<div class="q" style="font-size:12.5px">${p.estado === 'preparando' ? 'Lo prepara' : 'Lo preparó'} <b>${esc(p.prepara_nombre)}</b>${p.listo_en && p.tomado ? ' · ' + Math.max(1, Math.round((p.listo_en - p.tomado) / 60000)) + ' min' : ''}</div>` : ''}
     <ul>${lineas(p.items)}</ul><div class="tags">${tags}</div>
     ${sig ? `<div class="acc"><button data-e="${sig[0]}">${sig[1]}</button>${p.estado === 'nuevo' ? '<button class="x" data-e="cancelado">Cancelar</button>' : ''}</div>` : ''}
   </div>`;
@@ -239,12 +244,30 @@ document.querySelector('[data-vista="recetas"]').addEventListener('change', (e) 
 });
 $('bRestaurar').onclick = () => { if (!confirm('¿Volver a la receta y los precios base? Se conservan el inventario y los proveedores.')) return; const b = JSON.parse(JSON.stringify(BASE)); T.aj = { ...b, prov: T.aj.prov, tengo: T.aj.tengo, lista: T.aj.lista }; guardarAjustes(); pintarRecetas(); };
 
-// ═══ EQUIPO ═══
+// ═══ USUARIOS Y PERMISOS ═══
+const PERM = [['preparar', 'Preparación', 'Toma pedidos y los marca empacados'], ['ventanilla', 'Ventanilla', 'Pedidos en persona y entregas'], ['disponible', 'Se acabó', 'Apaga lo que se terminó'], ['tablero', 'Tablero', 'Ventas, clientes, corte y compras'], ['precios', 'Precios', 'Cambia precios'], ['usuarios', 'Usuarios', 'Agrega y quita personas']];
+const PRESET = { cocina: ['preparar', 'disponible'], ventanilla: ['ventanilla'], encargada: ['preparar', 'ventanilla', 'disponible', 'tablero'], duena: PERM.map((x) => x[0]) };
+let USU = null;
 async function pintarEquipo() {
-  let d; try { d = await api('/api/tablero/duenas'); } catch (e) { $('tEq').innerHTML = '<tr><td>No se pudo cargar.</td></tr>'; return; }
-  T.duenas = d;
-  $('tEq').innerHTML = '<tr><th>Correo</th><th></th></tr>' + d.fijas.map((m) => `<tr><td>${esc(m)}${m === (T.yo.email || '').toLowerCase() ? ' · tú' : ''}</td><td><span class="pq">Fija</span></td></tr>`).join('') + d.extra.map((m) => `<tr><td>${esc(m)}${m === (T.yo.email || '').toLowerCase() ? ' · tú' : ''}</td><td><button class="btn sec" data-q="${esc(m)}" style="padding:6px 12px;font-size:13px">Quitar</button></td></tr>`).join('');
+  try { USU = await api('/api/equipo/usuarios'); } catch (e) { $('tEq').innerHTML = `<tr><td>${e.s === 403 ? 'No tienes permiso para ver a las personas.' : 'No se pudo cargar.'}</td></tr>`; return; }
+  T.usu = USU; const yo = (T.yo.email || '').toLowerCase(), ahora = Date.now();
+  const sucOp = (v) => '<option value="">Todas</option>' + SUC.filter((x) => !x.off).map((x) => `<option value="${x.id}" ${v === x.id ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('');
+  $('tEq').innerHTML = `<tr><th>Persona</th><th>Sucursal</th>${PERM.map(([k, n, d]) => `<th title="${esc(d)}" style="text-align:center">${n}</th>`).join('')}<th>Última vez</th><th></th></tr>` +
+    USU.fijas.map((m) => `<tr><td><b>${esc(m)}</b><span class="pq">Dueña fija${m === yo ? ' · tú' : ''} · no se puede quitar aquí</span></td><td>Todas</td>${PERM.map(() => '<td style="text-align:center"><input type="checkbox" checked disabled></td>').join('')}<td></td><td></td></tr>`).join('') +
+    USU.usuarios.map((u) => { const turno = u.visto && ahora - u.visto < 3 * 60e3;
+      return `<tr data-u="${esc(u.correo)}"><td><input class="ancho" data-f="nombre" value="${esc(u.nombre || '')}" placeholder="Nombre"><span class="pq">${esc(u.correo)}${u.correo === yo ? ' · tú' : ''}</span></td>
+      <td><select data-f="suc">${sucOp(u.suc)}</select></td>${PERM.map(([k]) => `<td style="text-align:center"><input type="checkbox" data-p="${k}" ${u.permisos.includes(k) ? 'checked' : ''} ${u.correo === yo && k === 'usuarios' ? 'disabled' : ''}></td>`).join('')}
+      <td>${turno ? `<span class="tag ok">En turno · ${u.visto_donde === 'ventanilla' ? 'ventanilla' : 'preparación'}</span>` : u.visto ? new Date(u.visto).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '<span class="pq">Nunca ha entrado</span>'}</td>
+      <td>${u.correo === yo ? '' : `<button class="btn sec" style="padding:7px 12px;font-size:13px" data-q="${esc(u.correo)}">Quitar</button>`}</td></tr>`; }).join('');
+  $('eqSuc').innerHTML = sucOp('');
+  $('eqTurno').textContent = USU.usuarios.filter((u) => u.visto && ahora - u.visto < 3 * 60e3).map((u) => u.nombre || u.correo).join(', ') || 'nadie en este momento';
 }
-async function guardarEquipo(extra) { try { T.duenas = await api('/api/tablero/duenas', { method: 'PUT', body: JSON.stringify({ duenas: extra }) }); pintarEquipo(); toast('Listo.'); } catch (e) { toast('No se guardó.'); } }
-$('eqAdd').onclick = () => { const m = $('eqMail').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return toast('Escribe un correo de Google.'); $('eqMail').value = ''; guardarEquipo([...(T.duenas ? T.duenas.extra : []), m]); };
-$('tEq').onclick = (e) => { const b = e.target.closest('[data-q]'); if (!b || !confirm(`¿Quitarle el acceso a ${b.dataset.q}?`)) return; guardarEquipo(T.duenas.extra.filter((m) => m !== b.dataset.q)); };
+async function guardarUsuario(u) { try { await api('/api/equipo/usuarios', { method: 'PUT', body: JSON.stringify(u) }); toast('Guardado. Ya puede entrar con su cuenta de Google.'); pintarEquipo(); } catch (e) { toast(e.d && e.d.error === 'correo' ? 'Escribe un correo de Google válido.' : 'No se guardó.'); } }
+const filaUsuario = (tr) => ({ correo: tr.dataset.u, nombre: tr.querySelector('[data-f="nombre"]').value, suc: tr.querySelector('[data-f="suc"]').value, permisos: [...tr.querySelectorAll('[data-p]')].filter((c) => c.checked || c.disabled).map((c) => c.dataset.p) });
+$('tEq').addEventListener('change', (e) => { const tr = e.target.closest('[data-u]'); if (tr) guardarUsuario(filaUsuario(tr)); });
+$('eqPres').onclick = (e) => { const b = e.target.closest('[data-pre]'); if (!b) return; const ps = PRESET[b.dataset.pre]; document.querySelectorAll('#eqPerm [data-p]').forEach((c) => c.checked = ps.includes(c.dataset.p)); [...$('eqPres').children].forEach((x) => x.classList.toggle('on', x === b)); };
+$('eqPerm').innerHTML = PERM.map(([k, n, d]) => `<label class="perm"><input type="checkbox" data-p="${k}" ${PRESET.cocina.includes(k) ? 'checked' : ''}><span><b>${n}</b>${d}</span></label>`).join('');
+$('eqAdd').onclick = () => { const m = $('eqMail').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return toast('Escribe un correo de Google.');
+  const permisos = [...document.querySelectorAll('#eqPerm [data-p]')].filter((c) => c.checked).map((c) => c.dataset.p); if (!permisos.length) return toast('Elige al menos un permiso.');
+  guardarUsuario({ correo: m, nombre: $('eqNom').value.trim(), suc: $('eqSuc').value, permisos }); $('eqMail').value = ''; $('eqNom').value = ''; };
+$('tEq').onclick = async (e) => { const b = e.target.closest('[data-q]'); if (!b || !confirm(`¿Quitarle el acceso a ${b.dataset.q}? Ya no podrá entrar a nada.`)) return; try { await api('/api/equipo/usuarios?correo=' + encodeURIComponent(b.dataset.q), { method: 'DELETE' }); toast('Listo: ya no tiene acceso.'); pintarEquipo(); } catch (er) { toast('No se pudo quitar.'); } };

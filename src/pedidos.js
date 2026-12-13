@@ -2,20 +2,31 @@
 // App (con el pase del login de la casa):
 //   POST /api/pedidos         {pase, pedido}   → guarda el pedido (estado «nuevo») y devuelve su id
 //   POST /api/pedidos/llegue  {pase, id, bahia} → «Llegué · bahía N» (solo quien hizo el pedido)
-// Tablero (cabecera authorization: Bearer <pase>; solo correos de dueñas):
+//   POST /api/pedidos/estado  {pase, ids}      → cómo van sus pedidos (nuevo · preparando · listo · entregado)
+//   POST /api/avisos/suscribir {pase, sub}     → «Avísame cuando esté listo» (Web Push)
+//   GET  /api/avisos/llave · POST /api/avisos/ultimo {endpoint} → llave pública y el texto del último aviso (lo lee el service worker)
+// Equipo (cabecera authorization: Bearer <pase>). Cada persona tiene permisos: preparar · ventanilla · disponible · tablero · precios · usuarios.
+// Los correos del secreto DUENAS tienen todos y no se pueden quitar.
+//   GET  /api/equipo/yo                      → quién es, sus permisos y su sucursal
+//   GET/PUT/DELETE /api/equipo/usuarios      → agregar, cambiar y quitar personas (permiso usuarios)
+//   GET  /api/cocina/pedidos?suc=&donde=     → los pedidos del día y lo pendiente, más quién está en turno
+//   POST /api/cocina/{tomar|siguiente|soltar|listo|entregado|regresar|llego|cancelar}  → el pedido avanza; «listo» le avisa al comensal
+//   POST /api/ventanilla/pedidos             → pedido de quien llega en persona al drive-thru (canal drive)
+// Tablero de las dueñas (permiso tablero salvo donde se dice):
 //   GET  /api/tablero/yo                     → quién es y si tiene acceso
 //   GET  /api/tablero/pedidos?desde=&hasta=  → pedidos por hora de recogida (ms; máximo 120 días)
 //   POST /api/tablero/estado  {id, estado}   → nuevo · preparando · listo · entregado · cancelado
 //   GET/PUT /api/tablero/ajustes             → recetas, inventario, proveedores y colchón (un JSON)
-//   GET/PUT /api/tablero/duenas              → correos con acceso (los del secreto DUENAS no se pueden quitar)
-//   GET/PUT /api/tablero/precios  {precios}  → precios que cobra la app (clave como 'pack.p8': número); vacío = precio base
-//   GET/PUT /api/tablero/agotado  {ids}      → lo que se acabó HOY (sabores o productos); al día siguiente vuelve solo
+//   GET/PUT /api/tablero/precios  {precios}  → precios que cobra la app (PUT: permiso precios); vacío = precio base
+//   GET/PUT /api/tablero/agotado  {ids}      → lo que se acabó HOY (PUT: permiso disponible); al día siguiente vuelve solo
 // Menú: GET /pedir/catalogo.js sale con self.AJUSTES_POTAJE = {precios, agotado} antepuesto.
 import { verificarPase } from "./verificar.js";
+import { avisarListo } from "./avisos.js";
 
 const HOST = "elpotaje.capitaltorreon.com";
 const SUCS = ["jardin", "constitucion", "norte"];
 const ESTADOS = ["nuevo", "preparando", "listo", "entregado", "cancelado"];
+export const PERMISOS = ["preparar", "ventanilla", "disponible", "tablero", "precios", "usuarios"];
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const limpio = (s, n) => String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n);
 const correoOk = (s) => /^[^@\s]{1,64}@[^@\s]{1,120}\.[^@\s]{2,}$/.test(s || "");
@@ -29,21 +40,24 @@ async function quien(pase, env, u) {
   return verificarPase(pase, HOST);
 }
 
-async function duenas(env) {
-  const fijas = String(env.DUENAS || "").split(",").map((s) => s.trim().toLowerCase()).filter(correoOk);
-  const r = await env.DB.prepare("SELECT v FROM ajustes WHERE k = 'duenas'").first();
-  let extra = []; try { extra = JSON.parse(r ? r.v : "[]"); } catch {}
-  return { fijas, extra: extra.filter((e) => correoOk(e) && !fijas.includes(e)) };
-}
-
-async function duena(req, env, u) {
+const fijas = (env) => String(env.DUENAS || "").split(",").map((x) => x.trim().toLowerCase()).filter(correoOk);
+// quién llama y qué puede hacer
+async function persona(req, env, u) {
   const pase = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const q = await quien(pase, env, u);
   if (!q || !q.email) return { error: json({ error: "sin sesión" }, 401) };
-  const d = await duenas(env), email = q.email.toLowerCase();
-  if (!d.fijas.includes(email) && !d.extra.includes(email)) return { error: json({ error: "sin acceso", email }, 403), q };
-  return { q, d };
+  const email = q.email.toLowerCase();
+  const a = { q, email, nombre: limpio(q.name, 80), foto: q.picture || "", permisos: new Set(), suc: "", fija: false };
+  if (fijas(env).includes(email)) { PERMISOS.forEach((x) => a.permisos.add(x)); a.fija = true; }
+  else {
+    const r = await env.DB.prepare("SELECT nombre, permisos, suc FROM usuarios WHERE correo = ?").bind(email).first();
+    if (r) { try { JSON.parse(r.permisos).forEach((x) => PERMISOS.includes(x) && a.permisos.add(x)); } catch {} a.suc = SUCS.includes(r.suc) ? r.suc : ""; if (r.nombre) a.nombre = r.nombre; }
+  }
+  return a;
 }
+const puede = (a, ...ps) => ps.some((x) => a.permisos.has(x));
+const prohibido = (a) => json({ error: "sin permiso", email: a.email, permisos: [...a.permisos] }, 403);
+const torreon0 = (ms = Date.now()) => Math.floor((ms - 6 * 36e5) / 864e5) * 864e5 + 6 * 36e5;   // las 00:00 de Torreón (UTC−6)
 
 // el pedido llega de un teléfono: se revisa todo lo que trae, nada se guarda tal cual
 function revisar(p) {
@@ -85,8 +99,18 @@ export async function catalogo(req, env) {
 }
 
 const fila = (r) => ({ ...r, items: JSON.parse(r.items || "{}"), origen: r.origen ? JSON.parse(r.origen) : null });
+const nombreCorto = (a) => (String(a.nombre || a.email).replace(/^(ing|lic|dr|dra|mtro|mtra|arq|cp)\.?\s+/i, "").split(/\s+/)[0] || a.email).slice(0, 30);
 
-export async function pedidos(req, env, u) {
+// cambiar el estado de un pedido, con su hora y quién; «listo» le avisa al comensal una sola vez
+async function mover(env, ctx, a, id, estado, cond = "") {
+  const t = Date.now(), set = { preparando: ", prepara = COALESCE(prepara, ?1), prepara_nombre = COALESCE(prepara_nombre, ?2), tomado = COALESCE(tomado, ?3)", listo: ", listo_en = ?3, prepara = COALESCE(prepara, ?1), prepara_nombre = COALESCE(prepara_nombre, ?2)", entregado: ", entregado_en = ?3, entrega = ?1", nuevo: ", prepara = NULL, prepara_nombre = NULL, tomado = NULL", cancelado: "" }[estado];
+  const r = await env.DB.prepare(`UPDATE pedidos SET estado = ?4, cambio = ?3${set} WHERE id = ?5 AND (?6 = '' OR suc = ?6)${cond} RETURNING *`).bind(a.email, nombreCorto(a), t, estado, String(id || ""), a.suc).first();
+  if (r && estado === "listo" && r.canal === "app") ctx.waitUntil(avisarListo(env, r.id));
+  return r ? fila(r) : null;
+}
+const actual = async (env, id) => { const r = await env.DB.prepare("SELECT * FROM pedidos WHERE id = ?").bind(String(id || "")).first(); return r ? fila(r) : null; };
+
+export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
   const p = u.pathname, m = req.method;
   if (!env.DB) return json({ error: "sin base" }, 503);
 
@@ -112,10 +136,139 @@ export async function pedidos(req, env, u) {
     return json({ ok: r.meta.changes > 0 });
   }
 
-  if (!p.startsWith("/api/tablero/")) return null;
-  const a = await duena(req, env, u);
-  if (p === "/api/tablero/yo") return a.error && !a.q ? a.error : json({ email: (a.q || {}).email, nombre: (a.q || {}).name, foto: (a.q || {}).picture || "", duena: !a.error });
+  if (p === "/api/pedidos/estado" && m === "POST") {
+    const d = await req.json().catch(() => ({}));
+    const q = await quien(d.pase, env, u); if (!q || !q.sub) return json({ error: "sin sesión" }, 401);
+    const ids = (Array.isArray(d.ids) ? d.ids : []).map(String).filter((x) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 10);
+    if (!ids.length) return json({ pedidos: [] });
+    const r = await env.DB.prepare(`SELECT id, estado, suc, listo_en, entregado_en, llego, bahia, tomado FROM pedidos WHERE sub = ? AND id IN (${ids.map(() => "?").join(",")})`).bind(q.sub, ...ids).all();
+    return json({ pedidos: r.results || [] });
+  }
+
+  if (p === "/api/avisos/llave" && m === "GET") return json({ llave: env.VAPID_PUBLICA || "" });
+  if (p === "/api/avisos/suscribir" && m === "POST") {
+    const d = await req.json().catch(() => ({}));
+    const q = await quien(d.pase, env, u); if (!q || !q.sub) return json({ error: "sin sesión" }, 401);
+    const ep = String((d.sub || {}).endpoint || "");
+    if (!/^https:\/\/[^\s]{10,900}$/.test(ep)) return json({ error: "suscripción" }, 400);
+    await env.DB.prepare("INSERT INTO avisos (endpoint, sub, creado) VALUES (?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET sub = excluded.sub, creado = excluded.creado").bind(ep, q.sub, Date.now()).run();
+    return json({ ok: true });
+  }
+  if (p === "/api/avisos/ultimo" && m === "POST") {
+    const d = await req.json().catch(() => ({}));
+    const r = await env.DB.prepare("SELECT ultimo FROM avisos WHERE endpoint = ?").bind(String(d.endpoint || "").slice(0, 1000)).first();
+    return json(r && r.ultimo ? JSON.parse(r.ultimo) : {});
+  }
+
+  if (!/^\/api\/(tablero|equipo|cocina|ventanilla)\//.test(p)) return null;
+  const a = await persona(req, env, u);
   if (a.error) return a.error;
+  const yo = { email: a.email, nombre: a.nombre, foto: a.foto, permisos: [...a.permisos], suc: a.suc, fija: a.fija };
+  if (p === "/api/equipo/yo") return json(yo);
+  if (p === "/api/tablero/yo") return json({ ...yo, duena: puede(a, "tablero") });
+
+  // ═══ Usuarios y permisos ═══
+  if (p === "/api/equipo/usuarios") {
+    if (!puede(a, "usuarios")) return prohibido(a);
+    if (m === "GET") {
+      const r = await env.DB.prepare("SELECT correo, nombre, permisos, suc, alta, por, visto, visto_donde FROM usuarios ORDER BY alta").all();
+      return json({ fijas: fijas(env), usuarios: (r.results || []).filter((x) => !fijas(env).includes(x.correo)).map((x) => ({ ...x, permisos: JSON.parse(x.permisos || "[]") })) });
+    }
+    if (m === "PUT") {
+      const d = await req.json().catch(() => ({}));
+      const correo = String(d.correo || "").trim().toLowerCase();
+      if (!correoOk(correo)) return json({ error: "correo" }, 400);
+      if (fijas(env).includes(correo)) return json({ error: "fija" }, 400);
+      let permisos = [...new Set((Array.isArray(d.permisos) ? d.permisos : []).filter((x) => PERMISOS.includes(x)))];
+      if (correo === a.email && !permisos.includes("usuarios")) permisos.push("usuarios");   // nadie se quita a sí misma la llave
+      const suc = SUCS.includes(d.suc) ? d.suc : "";
+      const n = await env.DB.prepare("SELECT COUNT(*) n FROM usuarios").first();
+      if (n && n.n >= 60) return json({ error: "demasiados" }, 400);
+      await env.DB.prepare("INSERT INTO usuarios (correo, nombre, permisos, suc, alta, por) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(correo) DO UPDATE SET nombre = excluded.nombre, permisos = excluded.permisos, suc = excluded.suc")
+        .bind(correo, limpio(d.nombre, 60), JSON.stringify(permisos), suc, Date.now(), a.email).run();
+      return json({ ok: true });
+    }
+    if (m === "DELETE") {
+      const correo = String(u.searchParams.get("correo") || "").toLowerCase();
+      if (correo === a.email) return json({ error: "a ti misma no" }, 400);
+      await env.DB.prepare("DELETE FROM usuarios WHERE correo = ?").bind(correo).run();
+      return json({ ok: true });
+    }
+  }
+
+  // ═══ Preparación y ventanilla ═══
+  if (p === "/api/cocina/pedidos" && m === "GET") {
+    if (!puede(a, "preparar", "ventanilla", "tablero")) return prohibido(a);
+    const suc = a.suc || (SUCS.includes(u.searchParams.get("suc")) ? u.searchParams.get("suc") : ""), h0 = torreon0(), donde = u.searchParams.get("donde");
+    if (["preparar", "ventanilla"].includes(donde) && !a.fija) ctx.waitUntil(env.DB.prepare("UPDATE usuarios SET visto = ?, visto_suc = ?, visto_donde = ?, nombre = CASE WHEN nombre IS NULL OR nombre = '' THEN ? ELSE nombre END WHERE correo = ?").bind(Date.now(), suc, donde, a.nombre, a.email).run());
+    // las dueñas fijas no están en la tabla: su «en turno» va en ajustes
+    if (["preparar", "ventanilla"].includes(donde) && a.fija) ctx.waitUntil(escribir(env, "turno:" + a.email, { nombre: a.nombre, suc, donde, t: Date.now() }));
+    const r = await env.DB.prepare("SELECT * FROM pedidos WHERE (?1 = '' OR suc = ?1) AND ((recoge >= ?2 AND recoge < ?3) OR (estado IN ('nuevo','preparando','listo') AND recoge >= ?4 AND recoge < ?2)) ORDER BY recoge LIMIT 2000")
+      .bind(suc, h0, h0 + 864e5, h0 - 2 * 864e5).all();
+    const hace = Date.now() - 3 * 60e3;
+    const t1 = await env.DB.prepare("SELECT correo, nombre, visto_suc suc, visto_donde donde, visto FROM usuarios WHERE visto > ?").bind(hace).all();
+    const t2 = await env.DB.prepare("SELECT k, v FROM ajustes WHERE k LIKE 'turno:%'").all();
+    const turno = [...(t1.results || []), ...(t2.results || []).map((x) => { const v = JSON.parse(x.v); return { correo: x.k.slice(6), nombre: v.nombre, suc: v.suc, donde: v.donde, visto: v.t }; }).filter((x) => x.visto > hace)]
+      .filter((x) => !suc || !x.suc || x.suc === suc).map((x) => ({ ...x, nombre: nombreCorto({ nombre: x.nombre, email: x.correo }) }));
+    const ag = await leer(env, "agotado", { fecha: "", ids: [] });
+    return json({ ahora: Date.now(), suc, yo, turno, agotado: ag.fecha === hoyTorreon() ? ag.ids : [], pedidos: (r.results || []).map(fila) });
+  }
+
+  if (p.startsWith("/api/cocina/") && m === "POST") {
+    const d = await req.json().catch(() => ({})), accion = p.slice(12);
+    const cocina = puede(a, "preparar", "tablero"), frente = puede(a, "ventanilla", "preparar", "tablero");
+    let r = null;
+    if (accion === "tomar") { if (!cocina) return prohibido(a); r = await mover(env, ctx, a, d.id, "preparando", " AND estado = 'nuevo'"); if (!r) return json({ error: "ya lo tomaron", pedido: await actual(env, d.id) }, 409); }
+    else if (accion === "siguiente") {
+      if (!cocina) return prohibido(a);
+      const suc = a.suc || (SUCS.includes(d.suc) ? d.suc : "");
+      // el más urgente: quien ya llegó, luego drive-thru (está esperando en la ventanilla), luego por hora de recogida
+      for (let i = 0; i < 4 && !r; i++) {
+        const c = await env.DB.prepare("SELECT id FROM pedidos WHERE estado = 'nuevo' AND (?1 = '' OR suc = ?1) AND recoge < ?2 ORDER BY (llego IS NULL), (canal <> 'drive'), recoge LIMIT 1").bind(suc, torreon0() + 864e5).first();
+        if (!c) return json({ error: "no hay" }, 404);
+        r = await mover(env, ctx, a, c.id, "preparando", " AND estado = 'nuevo'");
+      }
+    }
+    else if (accion === "soltar") { if (!cocina) return prohibido(a); r = await mover(env, ctx, a, d.id, "nuevo", puede(a, "tablero") ? " AND estado = 'preparando'" : " AND estado = 'preparando' AND prepara = ?1"); }
+    else if (accion === "listo") { if (!cocina) return prohibido(a); r = await mover(env, ctx, a, d.id, "listo", " AND estado IN ('nuevo','preparando')"); }
+    else if (accion === "entregado") {
+      if (!frente) return prohibido(a);
+      r = await mover(env, ctx, a, d.id, "entregado", " AND estado IN ('listo','preparando','nuevo')");
+      if (r && d.cobrado) { await env.DB.prepare("UPDATE pedidos SET pagado = 1, pago = COALESCE(NULLIF(pago,'por cobrar'), ?) WHERE id = ?").bind(["efectivo", "tarjeta"].includes(d.cobrado) ? d.cobrado : "tarjeta", r.id).run(); r.pagado = 1; }
+    }
+    else if (accion === "regresar") {
+      if (!frente) return prohibido(a);
+      const x = await actual(env, d.id); if (!x) return json({ error: "no existe" }, 404);
+      const atras = { listo: "preparando", entregado: "listo", cancelado: "nuevo", preparando: "nuevo" }[x.estado]; if (!atras) return json({ error: "estado" }, 400);
+      r = await mover(env, ctx, a, d.id, atras, ` AND estado = '${x.estado}'`);
+      if (r && atras === "preparando") await env.DB.prepare("UPDATE pedidos SET listo_en = NULL WHERE id = ?").bind(r.id).run();
+    }
+    else if (accion === "llego") {
+      if (!frente) return prohibido(a);
+      const b = Math.floor(Number(d.bahia)) || 0;
+      const x = await env.DB.prepare("UPDATE pedidos SET llego = ?, bahia = ? WHERE id = ? AND (? = '' OR suc = ?) RETURNING *").bind(Date.now(), b >= 1 && b <= 4 ? b : null, String(d.id || ""), a.suc, a.suc).first();
+      r = x ? fila(x) : null;
+    }
+    else if (accion === "cancelar") { if (!frente) return prohibido(a); r = await mover(env, ctx, a, d.id, "cancelado", " AND estado IN ('nuevo','preparando','listo')"); }
+    else return json({ error: "no existe" }, 404);
+    return r ? json({ pedido: r }) : json({ error: "no cambió", pedido: await actual(env, d.id) }, 409);
+  }
+
+  if (p === "/api/ventanilla/pedidos" && m === "POST") {
+    if (!puede(a, "ventanilla", "preparar", "tablero")) return prohibido(a);
+    const d = await req.json().catch(() => ({}));
+    const suc = a.suc || d.suc;
+    const x = revisar({ ...d, suc, recoge: Date.now(), folio: "1" }); if (!x) return json({ error: "pedido" }, 400);
+    const ag = await leer(env, "agotado", { fecha: "", ids: [] });
+    if (ag.fecha === hoyTorreon()) { const s_ = new Set(ag.ids), malos = Object.keys(JSON.parse(x.items)).filter((k) => llevaAgotado(k, s_)); if (malos.length) return json({ error: "agotado", ids: malos }, 409); }
+    const n = await env.DB.prepare("SELECT COUNT(*) n FROM pedidos WHERE canal = 'drive' AND suc = ? AND creado >= ?").bind(suc, torreon0()).first();
+    const id = crypto.randomUUID(), ahora = Date.now(), pago = ["efectivo", "tarjeta", "por cobrar"].includes(d.pago) ? d.pago : "por cobrar";
+    await env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, canal, auto, pago, llego) VALUES (?,?,?,?,?,?,?,?,?,'',0,NULL,?,'',?, 'nuevo', ?, 'drive', ?, ?, ?)")
+      .bind(id, String((n ? n.n : 0) + 1), ahora, ahora, suc, x.items, x.total, pago === "por cobrar" ? 0 : 1, x.cubiertos, limpio(d.auto, 60), "drive:" + a.email, ahora, limpio(d.auto, 60), pago, ahora).run();
+    return json({ pedido: await actual(env, id) });
+  }
+
+  if (!puede(a, "tablero") && !(p === "/api/tablero/agotado" && puede(a, "disponible", "preparar", "ventanilla")) && !(p === "/api/tablero/precios" && puede(a, "precios"))) return prohibido(a);
 
   if (p === "/api/tablero/pedidos" && m === "GET") {
     const desde = Number(u.searchParams.get("desde")), hasta = Number(u.searchParams.get("hasta"));
@@ -127,11 +280,12 @@ export async function pedidos(req, env, u) {
   if (p === "/api/tablero/estado" && m === "POST") {
     const d = await req.json().catch(() => ({}));
     if (!ESTADOS.includes(d.estado)) return json({ error: "estado" }, 400);
-    const r = await env.DB.prepare("UPDATE pedidos SET estado = ?, cambio = ? WHERE id = ?").bind(d.estado, Date.now(), String(d.id || "")).run();
-    return json({ ok: r.meta.changes > 0 });
+    const r = await mover(env, ctx, a, d.id, d.estado);
+    return json({ ok: !!r, pedido: r });
   }
 
   if (p === "/api/tablero/ajustes") {
+    if (!puede(a, "tablero")) return prohibido(a);
     if (m === "GET") { const r = await env.DB.prepare("SELECT v, t FROM ajustes WHERE k = 'tablero'").first(); return json(r ? { ajustes: JSON.parse(r.v), t: r.t } : { ajustes: null }); }
     if (m === "PUT") {
       const txt = await req.text(); if (txt.length > 200000) return json({ error: "grande" }, 413);
@@ -142,18 +296,10 @@ export async function pedidos(req, env, u) {
     }
   }
 
-  if (p === "/api/tablero/duenas") {
-    if (m === "GET") return json(a.d);
-    if (m === "PUT") {
-      const d = await req.json().catch(() => ({}));
-      const lista = [...new Set((Array.isArray(d.duenas) ? d.duenas : []).map((s) => String(s).trim().toLowerCase()).filter(correoOk))].filter((e) => !a.d.fijas.includes(e)).slice(0, 30);
-      await env.DB.prepare("INSERT INTO ajustes (k, v, t) VALUES ('duenas', ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, t = excluded.t").bind(JSON.stringify(lista), Date.now()).run();
-      return json({ fijas: a.d.fijas, extra: lista });
-    }
-  }
   if (p === "/api/tablero/precios") {
     if (m === "GET") return json({ precios: await leer(env, "precios", {}) });
     if (m === "PUT") {
+      if (!puede(a, "precios")) return prohibido(a);
       const d = await req.json().catch(() => ({})), out = {};
       for (const [k, v] of Object.entries(d.precios || {}).slice(0, 120)) { const n = Math.round(Number(v) * 100) / 100; if (/^(form|pack|litro|extra|comp|res|combo)\.[a-z0-9_]{1,30}$/.test(k) && n > 0 && n <= 5000) out[k] = n; }
       await escribir(env, "precios", out); return json({ precios: out });
@@ -163,6 +309,7 @@ export async function pedidos(req, env, u) {
   if (p === "/api/tablero/agotado") {
     if (m === "GET") { const a_ = await leer(env, "agotado", { fecha: "", ids: [] }); return json({ hoy: hoyTorreon(), ids: a_.fecha === hoyTorreon() ? a_.ids : [] }); }
     if (m === "PUT") {
+      if (!puede(a, "disponible")) return prohibido(a);
       const d = await req.json().catch(() => ({}));
       const ids = [...new Set((Array.isArray(d.ids) ? d.ids : []).map(String).filter((s) => /^[a-z0-9_]{1,30}$/.test(s)))].slice(0, 40);
       await escribir(env, "agotado", { fecha: hoyTorreon(), ids }); return json({ hoy: hoyTorreon(), ids });

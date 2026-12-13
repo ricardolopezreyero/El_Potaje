@@ -86,3 +86,14 @@ COMP.forEach(x=>CAT[x.id]={nombre:x.nombre,corto:x.corto,pl:x.pl,precio:x.precio
 const padreDe=id=>id.includes('@')?id.split('@')[1]:null;
 function reg(id){if(CAT[id]||!id.includes('@'))return CAT[id];const [c,pa]=id.split('@');if(!CAT[c]||!CAT[pa])return null;return CAT[id]={...CAT[c],de:pa};}
 
+// ── el total con combos: igual en la app y en la ventanilla del drive-thru ──
+function cuentaDe(c){
+  let sub=0,platos=0,aguas=0,tortas=0,piezas=0;
+  for(const id in c){const p=CAT[id];if(!p)continue;sub+=p.precio*c[id];piezas+=c[id];if(p.plato)platos+=c[id];if(p.agua)aguas+=c[id];if(p.torta)tortas+=c[id];}
+  const mor=Math.min(platos,aguas,tortas), nar=Math.min(platos-mor,aguas-mor);
+  const pf={};for(const id in c){const p=CAT[id];if(p&&p.plato)pf[p.sabores[0]]=(pf[p.sabores[0]]||0)+c[id];}
+  const v=Object.values(pf), nones=v.reduce((a,x)=>a+x%2,0), pares=v.reduce((a,x)=>a+Math.floor(x/2),0);
+  const m2=Math.max(0,Math.min(Math.floor(nar/2),pares-Math.ceil(Math.max(0,mor-nones)/2)));
+  const ag=precioDe('jamaica'),to=precioDe('torta'),ahM=mor*(FORM.plato.precio+ag+to-COMBO.morado.precio), ahN=(nar-2*m2)*(FORM.plato.precio+ag-COMBO.naranja.precio), ahD=m2*(2*(FORM.plato.precio+ag)-MESA.m2.precio);
+  return {sub,total:sub-ahM-ahN-ahD,mor,nar:nar-2*m2,m2,ahM,ahN,ahD,platos,aguas,tortas,piezas};
+}

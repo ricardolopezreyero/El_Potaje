@@ -15,9 +15,17 @@ Seis anuncios verticales, cada uno con una razón para pedir: la familia, sin ba
 - Pestaña, ZIP y documento: `python3 -I herramientas/anuncios/armar.py` genera `publico/anuncios/el-potaje-anuncios-instagram.zip` y [docs/anuncios/anuncios-instagram.md](docs/anuncios/anuncios-instagram.md).
 - **Antes de prender:** los pedidos ya llegan al tablero, pero el cobro sigue simulado. Hay que cobrar de verdad primero. También hay que confirmar «sin conservadores añadidos» y los ingredientes de la región con cocina. No se usan «orgánico» ni «saludable» como promesa.
 
+## Preparación · https://elpotaje.capitaltorreon.com/preparar/
+
+La pantalla de la cocina. De 1 a 5 personas toman pedidos («Tomar el siguiente» o «Lo tomo»), palomean cada línea y tocan **«Empacado y listo para entregar»**. Al comensal de la app le llega el aviso al teléfono: «#321 ya está empacado y listo para entregar en Torreón Jardín». Si no tiene avisos activados, le llega por correo. Nadie puede tomar un pedido que ya tiene otra persona. Los de la app (📱) y los del drive-thru (🚗) se distinguen por color y se pueden filtrar.
+
+## Ventanilla · https://elpotaje.capitaltorreon.com/ventanilla/
+
+Para quien llega en persona: se captura el pedido con el mismo menú, precios y combos que la app, y entra a preparación como 🚗 Drive-thru con folio V-1, V-2… En «Por entregar» está lo empacado, quién ya llegó y qué falta cobrar. Detalle de las tres pantallas en [docs/operacion/04-preparacion-y-ventanilla.md](docs/operacion/04-preparacion-y-ventanilla.md).
+
 ## Tablero de las dueñas · https://elpotaje.capitaltorreon.com/tablero/
 
-Se entra con Google. Solo pasan los correos que están en el secreto `DUENAS` del Worker o que se agregaron en la pestaña «Equipo». Los pedidos de la app llegan al servidor (`POST /api/pedidos`, D1 `elpotaje`) y aparecen al momento.
+Se entra con Google. Pasan los correos del secreto `DUENAS` del Worker y las personas con permiso `tablero` en «Usuarios y permisos». Los pedidos de la app llegan al servidor (`POST /api/pedidos`, D1 `elpotaje`) y aparecen al momento.
 
 Todo el menú está en una **barra a la izquierda** (en el celular se abre con ☰), en cuatro grupos: Operación, Venta, Planear y Cuenta.
 
@@ -30,7 +38,8 @@ Todo el menú está en una **barra a la izquierda** (en el celular se abre con �
 - **Ubicaciones:** mapa de Torreón con el tráfico de regreso a casa y los 50,000 puntos calificados. Detalle en [docs/operacion/03-ubicaciones.md](docs/operacion/03-ubicaciones.md).
 - **Cuánto producir:** lo ya pedido más lo esperado (el promedio de los últimos 4 días iguales) más un colchón. Sale por sabor, kilos de relleno y litros de salsa y guarniciones, dividido en comida y cena.
 - **Compras:** de la producción salen los insumos, con merma. Se resta lo que ya se tiene y la lista queda por proveedor, lista para WhatsApp.
-- **Historial, Recetas e insumos, Equipo.** Las recetas y los precios de los insumos son una base estimada que se edita y se guarda en D1.
+- **Usuarios y permisos:** las dueñas agregan y quitan personas y les dan permisos: Cocina, Ventanilla, Encargada o Dueña, o casilla por casilla, con sucursal.
+- **Historial, Recetas e insumos.** Las recetas y los precios de los insumos son una base estimada que se edita y se guarda en D1.
 - Hasta tener 14 días de pedidos reales usa una historia de ejemplo calibrada al plan (hasta 148 pedidos al día, ≈ $230 por pedido). Lo avisa arriba.
 - Código: `src/pedidos.js` (API), `migraciones/`, `publico/tablero/`. El menú vive en un solo lugar, `publico/pedir/catalogo.js`, que comparten la app y el tablero. Detalle en [docs/operacion/02-tablero-de-las-duenas.md](docs/operacion/02-tablero-de-las-duenas.md).
 
