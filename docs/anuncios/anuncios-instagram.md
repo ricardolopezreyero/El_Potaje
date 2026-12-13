@@ -4,7 +4,7 @@ Listos para copiar y pegar en el Administrador de anuncios de Meta. Las imágene
 
 ## Antes de prender
 
-- La app hoy es una demostración: los pagos y los pedidos son simulados y no llegan a la cocina. Antes de prender la campaña tiene que recibir pedidos reales (pantalla o impresora en el local) y cobrar de verdad (Orkesta Pay).
+- Los pedidos de la app ya llegan al tablero de las dueñas (elpotaje.capitaltorreon.com/tablero), pero el cobro sigue simulado. Antes de prender la campaña: cobrar de verdad (Orkesta Pay), dar de alta los correos de las dueñas y tener el tablero abierto en el local (pantalla o tableta) para ver los pedidos al momento.
 - Confirmar con la cocina que todo lo que se anuncia es cierto: «sin conservadores añadidos» en enchiladas, salsas, arroz y frijoles, y qué ingredientes son de la región (y de qué proveedores).
 - No se usa la palabra «orgánico»: en México solo la puede usar quien tiene certificación orgánica (Ley de Productos Orgánicos). Tampoco «saludable» como promesa: se dice «comida de verdad, hecha hoy».
 - Sin código QR: en Instagram la persona ve el anuncio en el mismo teléfono con el que tendría que escanear. El botón «Pedir ahora» lleva directo a la app. El QR se queda para el letrero, las bolsas y los volantes.

@@ -1,6 +1,7 @@
 // RLR · El Potaje en elpotaje.capitaltorreon.com — Ricardo López Reyero
 // La página y la app son estáticas (./publico). El Worker solo atiende /api/* y /correo/* (correo de bienvenida).
-// Secretos del Worker: RESEND_API_KEY (solo envío, dominio capitaltorreon.com) y PRUEBA (para /api/bienvenida/prueba).
+// Secretos del Worker: RESEND_API_KEY (solo envío, dominio capitaltorreon.com), PRUEBA (para /api/bienvenida/prueba)
+// y DUENAS (correos de Google con acceso al tablero, separados por coma; desde el tablero se agregan más).
 // Desplegar: env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler deploy
 {
   "name": "elpotaje",
@@ -9,6 +10,8 @@
   "compatibility_date": "2026-09-01",
   "assets": { "directory": "./publico", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/correo/*"] },
   "kv_namespaces": [{ "binding": "BIENVENIDAS", "id": "1b4849cc0726495d804d76c3cea2bbac" }],
+  // pedidos de la app y ajustes del tablero (recetas, inventario, proveedores, dueñas): migraciones/
+  "d1_databases": [{ "binding": "DB", "database_name": "elpotaje", "database_id": "5a8b6cb1-208b-4931-9aaf-ef7b9702c13c", "migrations_dir": "migraciones" }],
   "routes": [{ "pattern": "elpotaje.capitaltorreon.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false

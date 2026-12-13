@@ -2,8 +2,10 @@
 // POST /api/bienvenida  {pase}  → verifica el pase del login de la casa y manda la bienvenida UNA vez por cuenta de Google.
 // GET  /correo/bienvenida       → vista previa del correo (con «Ana» de ejemplo, sin datos de nadie).
 // POST /api/bienvenida/prueba   → manda una prueba a quien diga; solo con el secreto PRUEBA en la cabecera x-prueba.
+// /api/pedidos* y /api/tablero/* → src/pedidos.js (los pedidos de la app y el tablero de las dueñas).
 import { verificarPase } from "./verificar.js";
 import { bienvenida } from "./correo.js";
+import { pedidos } from "./pedidos.js";
 
 const HOST = "elpotaje.capitaltorreon.com";
 const REMITENTE = "El Potaje <elpotaje@capitaltorreon.com>";
@@ -23,6 +25,7 @@ async function mandar(env, para, nombre, { prueba = false, llave, foto = "" } = 
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname.startsWith("/api/pedidos") || u.pathname.startsWith("/api/tablero/")) { const r = await pedidos(req, env, u); if (r) return r; }
 
     // sin llave de Resend todavía: la app sigue igual y el correo espera (no se marca como enviado)
     if (u.pathname.startsWith("/api/bienvenida") && !env.RESEND_API_KEY) return json({ error: "correo sin configurar" }, 503);

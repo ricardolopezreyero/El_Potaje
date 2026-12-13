@@ -10,7 +10,7 @@
     "medir": "Clics en el enlace, CTR y costo por clic. En la app, cuántas personas entran con Google por primera vez cada día."
   },
   "antes": [
-    "La app hoy es una demostración: los pagos y los pedidos son simulados y no llegan a la cocina. Antes de prender la campaña tiene que recibir pedidos reales (pantalla o impresora en el local) y cobrar de verdad (Orkesta Pay).",
+    "Los pedidos de la app ya llegan al tablero de las dueñas (elpotaje.capitaltorreon.com/tablero), pero el cobro sigue simulado. Antes de prender la campaña: cobrar de verdad (Orkesta Pay), dar de alta los correos de las dueñas y tener el tablero abierto en el local (pantalla o tableta) para ver los pedidos al momento.",
     "Confirmar con la cocina que todo lo que se anuncia es cierto: «sin conservadores añadidos» en enchiladas, salsas, arroz y frijoles, y qué ingredientes son de la región (y de qué proveedores).",
     "No se usa la palabra «orgánico»: en México solo la puede usar quien tiene certificación orgánica (Ley de Productos Orgánicos). Tampoco «saludable» como promesa: se dice «comida de verdad, hecha hoy».",
     "Sin código QR: en Instagram la persona ve el anuncio en el mismo teléfono con el que tendría que escanear. El botón «Pedir ahora» lleva directo a la app. El QR se queda para el letrero, las bolsas y los volantes."
@@ -23,9 +23,14 @@
   },
   "anuncios": [
     {
-      "n": 1, "slug": "para-la-casa", "angulo": "La familia: la comida de todos en un pedido",
-      "kicker": "PARA LA CASA", "titular": "La comida de 5, resuelta en un pedido.",
-      "bajada": "16 enchiladas + 1 litro de arroz + 1 litro de frijoles.", "precio": "$529", "ilu": "familia",
+      "n": 1,
+      "slug": "para-la-casa",
+      "angulo": "La familia: la comida de todos en un pedido",
+      "kicker": "PARA LA CASA",
+      "titular": "La comida de 5, resuelta en un pedido.",
+      "bajada": "16 enchiladas + 1 litro de arroz + 1 litro de frijoles.",
+      "precio": "$529",
+      "ilu": "familia",
       "meta": {
         "nombre": "EP_IG_01_para_la_casa",
         "texto": "¿Quién cocina hoy? Nadie. 🙌\n\n16 enchiladas, 1 litro de arroz y 1 litro de frijoles por $529: la comida de toda la familia en un solo pedido. Lo pides en la app, pasas en el carro y te lo llevamos.\n\nEl Potaje · Torreón · lunes a sábado de 1 a 9 pm.",
@@ -36,9 +41,18 @@
       }
     },
     {
-      "n": 2, "slug": "sin-bajarte", "angulo": "La conveniencia: de camino a casa, sin fila",
-      "kicker": "DE CAMINO A CASA", "titular": "Pides en 3 toques. No te bajas del carro.",
-      "bajada": "", "pasos": ["Pides en la app y eliges a qué hora pasas", "Llegas y te estacionas en la bahía", "Te llevamos tu pedido al carro"], "ilu": "carro",
+      "n": 2,
+      "slug": "sin-bajarte",
+      "angulo": "La conveniencia: de camino a casa, sin fila",
+      "kicker": "DE CAMINO A CASA",
+      "titular": "Pides en 3 toques. No te bajas del carro.",
+      "bajada": "",
+      "pasos": [
+        "Pides en la app y eliges a qué hora pasas",
+        "Llegas y te estacionas en la bahía",
+        "Te llevamos tu pedido al carro"
+      ],
+      "ilu": "carro",
       "meta": {
         "nombre": "EP_IG_02_sin_bajarte",
         "texto": "Sales del trabajo, pides desde la app en tres toques y eliges a qué hora pasas. Llegas, te estacionas en la bahía, tocas «Llegué» y te llevamos el pedido al carro. 🚗\n\nSin fila y sin bajarte. Lunes a sábado de 1 a 9 pm.",
@@ -49,9 +63,18 @@
       }
     },
     {
-      "n": 3, "slug": "hecha-hoy", "angulo": "La calidad: comida de verdad, hecha el mismo día",
-      "kicker": "HECHA HOY", "titular": "Comida de verdad, hecha hoy.",
-      "bajada": "Recetas de casa, todos los días igual.", "chips": ["Hecha el mismo día", "Sin conservadores añadidos", "Una sola cocina, siempre igual"], "ilu": "plato",
+      "n": 3,
+      "slug": "hecha-hoy",
+      "angulo": "La calidad: comida de verdad, hecha el mismo día",
+      "kicker": "HECHA HOY",
+      "titular": "Comida de verdad, hecha hoy.",
+      "bajada": "Recetas de casa, todos los días igual.",
+      "chips": [
+        "Hecha el mismo día",
+        "Sin conservadores añadidos",
+        "Una sola cocina, siempre igual"
+      ],
+      "ilu": "plato",
       "meta": {
         "nombre": "EP_IG_03_hecha_hoy",
         "texto": "Lo que comes importa. En El Potaje todo se prepara el mismo día en nuestra cocina, con recetas de casa y sin conservadores añadidos. 🌶️\n\nComer bien no tiene que ser complicado: lo pides en la app y pasas por él.",
@@ -62,9 +85,13 @@
       }
     },
     {
-      "n": 4, "slug": "de-aqui", "angulo": "La región: ingredientes de aquí, sabor de casa",
-      "kicker": "SABOR DE LA LAGUNA", "titular": "Ingredientes de aquí. Sabor de casa.",
-      "bajada": "Tortilla de maíz, frijol, jitomate, chile y queso fresco.", "ilu": "ingredientes",
+      "n": 4,
+      "slug": "de-aqui",
+      "angulo": "La región: ingredientes de aquí, sabor de casa",
+      "kicker": "SABOR DE LA LAGUNA",
+      "titular": "Ingredientes de aquí. Sabor de casa.",
+      "bajada": "Tortilla de maíz, frijol, jitomate, chile y queso fresco.",
+      "ilu": "ingredientes",
       "meta": {
         "nombre": "EP_IG_04_de_aqui",
         "texto": "Tortilla de maíz, frijol, jitomate, chile y queso: lo de siempre, de la región y hecho como en casa. 🍅\n\nTres enchiladas: rojas de queso, verdes de pollo y entomatadas. Pídelas en la app y pasa por ellas sin bajarte.",
@@ -75,9 +102,13 @@
       }
     },
     {
-      "n": 5, "slug": "por-persona", "angulo": "El precio: cuentas claras por persona",
-      "kicker": "CUENTAS CLARAS", "titular": "Menos de $106 por persona.",
-      "bajada": "Comida para 5 por $529. Y si son menos: Paquete de 8 enchiladas, $209.", "ilu": "ticket",
+      "n": 5,
+      "slug": "por-persona",
+      "angulo": "El precio: cuentas claras por persona",
+      "kicker": "CUENTAS CLARAS",
+      "titular": "Menos de $106 por persona.",
+      "bajada": "Comida para 5 por $529. Y si son menos: Paquete de 8 enchiladas, $209.",
+      "ilu": "ticket",
       "meta": {
         "nombre": "EP_IG_05_por_persona",
         "texto": "Hacer de comer para 5 cuesta tiempo, gas y lavar trastes. «Para la casa» trae 16 enchiladas, 1 litro de arroz y 1 litro de frijoles por $529: menos de $106 por persona.\n\n¿Son menos? El Paquete de 8 enchiladas cuesta $209.",
@@ -88,9 +119,13 @@
       }
     },
     {
-      "n": 6, "slug": "un-toque", "angulo": "La app: entras con Google y recuerda lo de siempre",
-      "kicker": "TU APP", "titular": "La segunda vez, es un solo toque.",
-      "bajada": "Entras con Google, sin contraseñas. La app recuerda lo de siempre.", "ilu": "telefono",
+      "n": 6,
+      "slug": "un-toque",
+      "angulo": "La app: entras con Google y recuerda lo de siempre",
+      "kicker": "TU APP",
+      "titular": "La segunda vez, es un solo toque.",
+      "bajada": "Entras con Google, sin contraseñas. La app recuerda lo de siempre.",
+      "ilu": "telefono",
       "meta": {
         "nombre": "EP_IG_06_un_toque",
         "texto": "Entras con tu cuenta de Google, sin contraseñas. La app recuerda lo de siempre y lo pides a tu hora con un toque. 📱\n\nSe instala en tu pantalla desde el navegador, sin descargar nada de una tienda. Pruébala esta semana.",

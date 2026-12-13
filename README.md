@@ -13,7 +13,22 @@ Seis anuncios verticales, cada uno con una razón para pedir: la familia, sin ba
 - Fuente única de los textos: `herramientas/anuncios/anuncios.json`.
 - Imágenes: `herramientas/anuncios/plantilla.html` (ilustraciones en SVG, sin fotos ni personas). Para sacarlas, servir esa carpeta en el puerto 8850 y correr `node herramientas/anuncios/fotos.mjs publico/anuncios`.
 - Pestaña, ZIP y documento: `python3 -I herramientas/anuncios/armar.py` genera `publico/anuncios/el-potaje-anuncios-instagram.zip` y [docs/anuncios/anuncios-instagram.md](docs/anuncios/anuncios-instagram.md).
-- **Antes de prender:** la app sigue en demostración. Hay que tomar pedidos y pagos reales primero. También hay que confirmar «sin conservadores añadidos» y los ingredientes de la región con cocina. No se usan «orgánico» ni «saludable» como promesa.
+- **Antes de prender:** los pedidos ya llegan al tablero, pero el cobro sigue simulado. Hay que cobrar de verdad primero. También hay que confirmar «sin conservadores añadidos» y los ingredientes de la región con cocina. No se usan «orgánico» ni «saludable» como promesa.
+
+## Tablero de las dueñas · https://elpotaje.capitaltorreon.com/tablero/
+
+Se entra con Google. Solo pasan los correos que están en el secreto `DUENAS` del Worker o que se agregaron en la pestaña «Equipo». Los pedidos de la app llegan al servidor (`POST /api/pedidos`, D1 `elpotaje`) y aparecen al momento.
+
+- **Pedidos:** las columnas de cada día (por preparar, preparando, listo, entregado). Muestra la bahía cuando el cliente toca «Llegué» y puede sonar con cada pedido nuevo.
+- **Cuánto producir:** lo ya pedido más lo esperado (el promedio de los últimos 4 días iguales) más un colchón. Sale por sabor, kilos de relleno y litros de salsa y guarniciones, dividido en comida y cena.
+- **Compras:** de la producción salen los insumos, con merma. Se resta lo que ya se tiene y la lista queda por proveedor, lista para WhatsApp.
+- **Historial, Recetas y precios, Equipo.** Las recetas y los precios son una base estimada que se edita y se guarda en D1.
+- Hasta tener 14 días de pedidos reales usa una historia de ejemplo calibrada al plan (hasta 148 pedidos al día, ≈ $230 por pedido). Lo avisa arriba.
+- Código: `src/pedidos.js` (API), `migraciones/`, `publico/tablero/`. El menú vive en un solo lugar, `publico/pedir/catalogo.js`, que comparten la app y el tablero. Detalle en [docs/operacion/02-tablero-de-las-duenas.md](docs/operacion/02-tablero-de-las-duenas.md).
+
+## Verdes de res (13-dic-2026)
+
+En las verdes se elige 🐔 Pollo o 🥩 Res (falda deshebrada). El sobreprecio está en `RES`: Plato +$25 ($144), Orden de 6 +$45 ($214), Paquete de 8 +$60 ($269) y +$60 por cada charola de res en los paquetes de dos charolas. Costo estimado: +$5.36 por pieza (el precio de la falda está por confirmar con el proveedor). Efecto en el ticket, sin exagerar: +$2 a $5 por pedido si 35 % de las verdes se piden de res; lo demás depende de los clientes nuevos y se mide en el tablero. Detalle en [docs/menu/09-verdes-de-res.md](docs/menu/09-verdes-de-res.md).
 
 ## Solo para llevar (13-dic-2026)
 
@@ -33,7 +48,7 @@ App de navegador instalable (iPhone: Compartir → Agregar a inicio; Android: bo
 - **Hora:** de 1:00 a 9:00 pm, lunes a sábado; 15 min mínimo (25 con Comida para 4). Atajos «Lo antes posible» y «Mi hora». Domingo o de noche ofrece el siguiente día abierto.
 - **Al llegar:** «Llegué · bahía 1/2». Recordatorio semanal voluntario, sin cobro automático. Cerrar sesión borra historial, tarjeta y carrito.
 
-**Demostración:** la tarjeta guardada (Visa •••• 4242) y el envío a la cocina son simulados; no se cobra nada. Todo vive en `publico/pedir/` (horario, precios y sucursales arriba del script). Al cambiarla, subir `VERSION` en `sw.js`.
+**Modo prueba:** la tarjeta guardada (Visa •••• 4242) es simulada y no se cobra nada; el pedido sí llega al tablero de las dueñas. Todo vive en `publico/pedir/`; el horario, los precios y las sucursales están en `publico/pedir/catalogo.js`. Al cambiarla, subir `VERSION` en `sw.js`.
 
 ## Menú simple (dic-2026)
 
