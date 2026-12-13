@@ -22,19 +22,43 @@ const funcion = (titulo, texto, hash, etiqueta) => `<tr><td style="padding:14px 
 const precios = (filas) => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:2px 0 16px;background:${C.bg};border-radius:14px">${filas.map(([n, d, $], i) => `<tr><td style="padding:12px 16px;${i ? `border-top:1px solid ${C.li};` : ""}font:400 14px/1.45 ${F};color:${C.su}"><b style="color:${C.tx};font-size:15px">${n}</b><br>${d}</td><td align="right" style="padding:12px 16px;${i ? `border-top:1px solid ${C.li};` : ""}font:900 17px/1 ${F};color:${C.tx};white-space:nowrap">${$}</td></tr>`).join("")}</table>`;
 const rapidas = (lista) => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 10px">${lista.map(([t, d, hash]) => `<tr><td style="padding:0 0 10px"><a href="${liga(hash)}" style="display:block;padding:14px 16px;border:1.5px solid ${C.li};border-radius:14px;text-decoration:none"><span style="font:800 15px/1.4 ${F};color:${C.az}">${t} &rsaquo;</span><br><span style="font:400 13px/1.5 ${F};color:${C.te}">${d}</span></a></td></tr>`).join("")}</table>`;
 
-export function bienvenida({ nombre }) {
-  const n = esc((nombre || "").trim().split(" ")[0]);
-  const hola = n ? `Hola, ${n}:` : "Hola:";
-  const asunto = n ? `${n}, así de fácil es comer bien con El Potaje` : "Así de fácil es comer bien con El Potaje";
+// Hora de Torreón al momento de mandar: saludo y «hoy» de verdad (abrimos lunes a sábado de 1:00 a 9:00 pm)
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+function torreon(ahora = new Date()) {
+  const f = new Intl.DateTimeFormat("en-US", { timeZone: "America/Monterrey", hour: "numeric", hourCycle: "h23", weekday: "short" }).formatToParts(ahora);
+  const h = +f.find((x) => x.type === "hour").value, d = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(f.find((x) => x.type === "weekday").value);
+  const saludo = h < 5 ? "Buenas noches" : h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+  let hoy;
+  if (d >= 1 && d <= 6 && h < 13) hoy = `Hoy ${DIAS[d]} abrimos a la 1:00 pm. Puedes dejar tu pedido listo desde ahora y pasar a la hora que elijas.`;
+  else if (d >= 1 && d <= 6 && h < 21) hoy = `Hoy ${DIAS[d]} estamos abiertos hasta las 9:00 pm: si pides ahora, comes hoy mismo.`;
+  else if (d === 0) hoy = "Los domingos descansamos. Mañana lunes abrimos a la 1:00 pm, y tu pedido puede quedar listo desde hoy.";
+  else if (d === 6) hoy = "Por hoy ya cerramos y el domingo descansamos. El lunes abrimos a la 1:00 pm; tu pedido puede quedar listo desde ahora.";
+  else hoy = `Por hoy ya cerramos. Mañana ${DIAS[d + 1]} abrimos a la 1:00 pm, y tu pedido puede quedar listo desde ahora.`;
+  return { saludo, hoy };
+}
+const tarjeta = (nombre, correo, foto) => {
+  const ini = esc((nombre || correo || "?").trim().charAt(0).toUpperCase());
+  const img = foto && /^https:\/\//.test(foto) ? `<img src="${esc(foto)}" width="44" height="44" alt="" style="display:block;border-radius:22px">` : `<div style="width:44px;height:44px;border-radius:22px;background:${C.az};color:#fff;font:800 19px/44px ${F};text-align:center">${ini}</div>`;
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px;background:${C.bg};border-radius:16px"><tr><td width="60" style="padding:14px 0 14px 16px">${img}</td><td style="padding:14px 16px 14px 4px;font:400 13px/1.45 ${F};color:${C.te};word-break:break-word"><b style="font:800 15px/1.4 ${F};color:${C.tx}">${esc(nombre || "Tu cuenta")}</b><br>${esc(correo || "")}<br><span style="font:800 12px/1.6 ${F};color:${C.ok}">&#10003; Tu cuenta de El Potaje está lista</span></td></tr></table>`;
+};
+
+export function bienvenida({ nombre, correo = "", foto = "", ahora } = {}) {
+  const completo = (nombre || "").trim();
+  const n = esc(completo.split(" ")[0]);
+  const { saludo, hoy } = torreon(ahora);
+  const hola = n ? `${saludo}, ${n}:` : `${saludo}:`;
+  const asunto = n ? `${n}, tu cuenta de El Potaje está lista: así funciona` : "Tu cuenta de El Potaje está lista: así funciona";
   const preheader = "Pides en tres toques, pasas de camino a casa y te lo llevamos al carro. Todo lo que hace la app por ti, en un solo correo.";
 
   const cuerpo = `
 <tr><td style="padding:36px 36px 8px">
   <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td><img src="${LOGO}" width="48" height="48" alt="El Potaje" style="display:block;border-radius:12px"></td><td style="padding-left:12px;font:900 18px/1 ${F};letter-spacing:3px;color:${C.az}">EL POTAJE</td></tr></table>
-  <h1 style="margin:28px 0 14px;font:900 32px/1.12 ${F};color:${C.tx};letter-spacing:-.8px">Que comer bien sea más fácil que comer mal.</h1>
+  <h1 style="margin:28px 0 18px;font:900 32px/1.12 ${F};color:${C.tx};letter-spacing:-.8px">Que comer bien sea más fácil que comer mal.</h1>
+  ${tarjeta(completo, correo, foto)}
   ${p(`${hola} gracias por entrar a la app de El Potaje. Te escribimos una sola vez, con calma, para contarte cómo funciona y todo lo que puede hacer por ti. Léelo cuando tengas cinco minutos: después de esto, pedir te va a tomar menos que leer este párrafo.`)}
   ${p(`El Potaje existe por una idea sencilla: todos deberíamos poder comer comida de alta calidad, segura y hecha como en casa, de la forma más conveniente posible. Si comer bien es lo más fácil, todos comemos mejor. La app es la parte de esa idea que cabe en tu teléfono.`)}
-  ${boton("Abrir la app", "")}
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:4px 0 18px"><tr><td style="padding:14px 16px;border-left:4px solid ${C.na};background:#fff7ed;border-radius:0 12px 12px 0;font:400 15px/1.55 ${F};color:${C.tx}">${hoy}</td></tr></table>
+  ${boton(n ? `Abrir mi app, ${n}` : "Abrir la app", "")}
   <p style="margin:8px 0 26px;font:400 13px/1.5 ${F};color:${C.te}">Entras con tu cuenta de Google. No hay contraseñas ni registro.</p>
 </td></tr>
 
@@ -107,7 +131,8 @@ ${sec(`${kicker("A la mano")}${h2("Las ligas que más vas a usar")}
   ])}`)}
 
 <tr><td style="padding:30px 36px 34px;border-top:1px solid ${C.li}">
-  ${p("Gracias por darnos la oportunidad de darte de comer. Nos vemos en la bahía.")}
+  ${p(`Gracias por darnos la oportunidad de darte de comer${n ? `, ${n}` : ""}. Nos vemos en la bahía.`)}
+  ${p(`Si algo no está claro o se te ocurre cómo hacer la app mejor, contesta este correo: lo lee una persona del equipo.`)}
   <p style="margin:0 0 4px;font:800 16px/1.5 ${F};color:${C.tx}">El equipo de El Potaje</p>
   <p style="margin:0;font:900 15px/1.5 ${F};color:${C.az}">Que comer bien sea más fácil que comer mal.</p>
 </td></tr>`;
@@ -119,13 +144,16 @@ ${sec(`${kicker("A la mano")}${h2("Las ligas que más vas a usar")}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid ${C.li};border-radius:20px">
 ${cuerpo}
 </table>
-<p style="max-width:560px;margin:18px auto 6px;font:400 12px/1.6 ${F};color:#9ca3af;text-align:center">Te llegó este correo porque entraste a la app de El Potaje con esta cuenta de Google. Es el único correo de bienvenida: no te vamos a llenar la bandeja. La app está en etapa de prueba; mientras tanto, los pagos y los pedidos son de demostración.</p>
+<p style="max-width:560px;margin:18px auto 6px;font:400 12px/1.6 ${F};color:#9ca3af;text-align:center">Te llegó este correo porque entraste a la app de El Potaje con ${esc(correo || "tu cuenta de Google")}. Es el único correo de bienvenida: no te vamos a llenar la bandeja. La app está en etapa de prueba; mientras tanto, los pagos y los pedidos son de demostración.</p>
 </td></tr></table>
 </body></html>`;
 
   const text = `${hola}
 
 Que comer bien sea más fácil que comer mal.
+
+Tu cuenta está lista${correo ? ": " + correo : ""}.
+${hoy}
 
 Gracias por entrar a la app de El Potaje. Te escribimos una sola vez para contarte cómo funciona y todo lo que puede hacer por ti.
 
