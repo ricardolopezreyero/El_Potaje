@@ -565,7 +565,7 @@ COMP.forEach(x=>CAT[x.id]={nombre:x.nombre,corto:x.corto,pl:x.pl,precio:x.precio
 
 // ═══ Estado guardado ═══
 const LS='potaje_v1';
-const DEF={usuario:null,suc:'jardin',tarjeta:null,usarTarjeta:true,carrito:{},pedidos:[],zoom:1,instCerrado:0,cubiertos:false,repetido:null,recordatorios:[],onb:0,fiscal:null,factOn:false};
+const DEF={usuario:null,suc:'jardin',tarjeta:null,usarTarjeta:true,carrito:{},pedidos:[],zoom:1,instCerrado:0,cubiertos:false,repetido:null,recordatorios:[],onb:0,fiscal:null,factOn:false,bienvenida:0};
 const S=Object.assign({},DEF,JSON.parse(localStorage.getItem(LS)||'{}'));
 const guardar=()=>localStorage.setItem(LS,JSON.stringify(S));
 const $=id=>document.getElementById(id);
@@ -591,11 +591,25 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const deGoogle=q=>({nombre:(q.name||q.email||'').split(' ')[0],completo:q.name||'',email:q.email||'',foto:q.picture||'',sub:q.sub});
 function entrarCon(q){
   // otra cuenta en este teléfono: no hereda la tarjeta, los pedidos ni la factura de la anterior
-  if(S.usuario&&S.usuario.sub&&S.usuario.sub!==q.sub)Object.assign(S,{tarjeta:null,carrito:{},pedidos:[],recordatorios:[],repetido:null,cubiertos:false,fiscal:null,factOn:false,onb:0});
+  if(S.usuario&&S.usuario.sub&&S.usuario.sub!==q.sub)Object.assign(S,{tarjeta:null,carrito:{},pedidos:[],recordatorios:[],repetido:null,cubiertos:false,fiscal:null,factOn:false,onb:0,bienvenida:0});
   if(S.usuario&&!S.usuario.sub)S.onb=0;   // venía del acceso por celular: ve el onboarding una vez
   S.usuario=deGoogle(q);guardar();
+  if(!S.bienvenida)mandarBienvenida();
   if(S.onb)entrarMenu();else verOnb();
 }
+// correo de bienvenida: el servidor revisa el pase y lo manda una sola vez por cuenta; aquí solo se recuerda que ya salió
+function mandarBienvenida(){const L=window.LoginCT,pase=L&&L.pase();if(!pase)return;
+  fetch('/api/bienvenida',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pase})}).then(r=>r.json()).then(d=>{if(d.enviado||d.ya){S.bienvenida=d.enviado?2:1;guardar();}}).catch(()=>{});}
+// ligas directas (las del correo): #para-la-casa, #comer-ya, #volver-a-pedir, #para-cuantos, #sucursal, #mi-cuenta, #como-funciona
+const IR=['para-la-casa','comer-ya','volver-a-pedir','para-cuantos','sucursal','mi-cuenta','como-funciona'];
+function tomarIr(){const x=location.hash.slice(1);if(IR.includes(x)){sessionStorage.setItem('potaje_ir',x);history.replaceState(null,'',location.pathname);}}
+tomarIr();
+addEventListener('hashchange',()=>{tomarIr();if(!$('vMenu').hidden)irPendiente();});
+function irPendiente(){const x=sessionStorage.getItem('potaje_ir');if(!x)return;sessionStorage.removeItem('potaje_ir');
+  setTimeout(()=>{if(x==='para-la-casa')$('sCasa').scrollIntoView({behavior:'smooth'});else if(x==='comer-ya')$('sYa').scrollIntoView({behavior:'smooth'});
+    else if(x==='para-cuantos')$('cuantos').scrollIntoView({behavior:'smooth',block:'center'});else if(x==='sucursal'){pintarSuc();abrir('hSuc');}
+    else if(x==='mi-cuenta'){pintarYo();abrir('hYo');}else if(x==='como-funciona')verOnb();
+    else if(x==='volver-a-pedir'){const r=recientes();if(r.length)repetir(r[0].p);else aviso('Todavía no tienes pedidos. Empieza por «Para la casa».');}},200);}
 let arrancado=false;
 function arrancar(){
   if(arrancado)return;arrancado=true;
@@ -624,7 +638,7 @@ addEventListener('keydown',e=>{if($('vOnb').hidden)return;if(e.key==='ArrowRight
 $('oPago').onclick=e=>{const b=e.target.closest('[data-pago]');if(!b)return;const t=b.dataset.pago==='tarjeta';
   if(t&&!S.tarjeta)S.tarjeta={marca:'Visa',ult:'4242',token:'tok_demo_'+Date.now().toString(36)};
   S.usarTarjeta=t;S.onb=1;guardar();vibra();entrarMenu();
-  setTimeout(()=>aviso(t?'Tarjeta guardada como token: nunca vemos su número.':'Listo: pagas al recoger, con tarjeta o celular.'),250);};
+  setTimeout(()=>aviso((t?'Tarjeta guardada como token: nunca vemos su número.':'Listo: pagas al recoger, con tarjeta o celular.')+(S.bienvenida===2?' Te mandamos una guía a tu correo.':'')),250);};
 
 // ═══ Menú ═══
 function stepper(id){const q=S.carrito[id]||0;return `<div class="st ${q?'':'cero'}" data-id="${id}"><button class="menos" aria-label="Quitar uno">−</button><span class="n">${q}</span><button class="mas" aria-label="Agregar">${q?'+':'Agregar'}</button></div>`;}
@@ -927,7 +941,7 @@ const vigente=p=>p&&p.recoge&&!p.calif&&Date.now()<p.recoge+2*3600e3;
 function pintarEnCurso(){const p=S.pedidos.find(vigente);$('enCurso').hidden=!p;if(!p)return;const d=diaDe(p.recoge);
   $('enCurso').innerHTML=`<i></i><span><small>TU PEDIDO EN CURSO · #${p.folio}</small><b>${d==='Hoy'?'Hoy':d} a ${alas(p.hora)} · ${SUC.find(s=>s.id===p.suc).nombre}</b></span><em>Ver ›</em>`;
   $('enCurso').onclick=()=>mostrarListo(p);}
-function entrarMenu(){ver('vMenu');cabecera();pintarMenu();}
+function entrarMenu(){ver('vMenu');cabecera();pintarMenu();irPendiente();}
 
 // ═══ Instalar como app ═══
 let promptInst=null;
