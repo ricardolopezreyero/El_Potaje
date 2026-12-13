@@ -6,7 +6,13 @@ El proyecto completo en una sola página: modelo 3D, planos (A-00 a A-05 y la ca
 
 ## App de pedidos · https://elpotaje.capitaltorreon.com/pedir/
 
-App de navegador instalable (iPhone: Compartir → Agregar a inicio; Android: botón Instalar). Entras una vez con nombre y celular; luego pides en tres toques: **Agregar → Ver pedido → Pagar y pedir**. La barra elige a qué hora pasas (11:00 a 8:00 pm, desde 15 min después de pedir). Plato + agua se vuelve Combo Naranja y + torta, Combo Morado, solos. Con la palomita de la tarjeta el botón dice «Pagar y pedir»; sin ella, «Pedir y pasar por él». «Lo de siempre» repite el último pedido.
+App de navegador instalable (iPhone: Compartir → Agregar a inicio; Android: botón Instalar; la invitación sale al terminar el primer pedido). El menú se ve sin registrarse; nombre y celular se piden dentro de la hoja al confirmar la primera vez. **Agregar → Ver pedido → Pagar y pedir**.
+
+- **Mesas arriba:** Mesa de 2 ($285, $142.50 por persona) y Mesa de 4 ($525), con el sabor en la misma tarjeta. Dos Platos del mismo sabor + dos aguas cobran solos el precio de Mesa de 2; Plato + agua es Naranja y + torta, Morado. La sugerencia dice la diferencia real del carrito.
+- **Complementos de un toque:** salsa del sabor, crema y queso extra ($12–$18). Cubiertos apagados («vas a casa»).
+- **Volver a pedir:** etiquetas de los últimos tres pedidos de esa sucursal; un toque llena el pedido, a la hora de siempre, y el botón dice «Volver a pedir». Si ya había algo en el carrito, sale «Deshacer».
+- **Hora:** de 1:00 a 9:00 pm, lunes a sábado; 15 min mínimo (25 con Mesa de 4). Atajos «Lo antes posible» y «Mi hora». Domingo o de noche ofrece el siguiente día abierto.
+- **Al llegar:** «Llegué · bahía 1/2». Recordatorio semanal voluntario, sin cobro automático. Cerrar sesión borra historial, tarjeta y carrito.
 
 **Demostración:** el código del celular, la tarjeta guardada (Visa •••• 4242) y el envío a la cocina son simulados; no se cobra nada. Todo vive en `publico/pedir/` (horario, precios y sucursales arriba del script). Al cambiarla, subir `VERSION` en `sw.js`.
 
@@ -14,6 +20,7 @@ App de navegador instalable (iPhone: Compartir → Agregar a inicio; Android: bo
 
 Tres enchiladas fijas, dos formatos, dos guarniciones, dos aguas y una torta de elote: 13 cosas en el menú (hoy 21) y 13 preparaciones en el CEDIS (hoy 41). Proceso: borrador de Claude → auditoría de GPT-6.3 Astra → plan final.
 
+- **Segunda vuelta · Dúo:** [plan final 2](docs/menu/07-plan-final-2.md) · [auditoría 2 de Astra](docs/menu/06-auditoria-astra-2.md) · [encargo 2](docs/menu/05-encargo-astra-2.md) · `docs/menu/escenarios-2.json`. Complementos de la app: [docs/app](docs/app/01-complementos-y-pedido.md).
 - [Plan final](docs/menu/04-plan-final.md) · [Auditoría de Astra](docs/menu/03-auditoria-astra.md) · [Borrador](docs/menu/01-borrador-claude.md) · [Encargo](docs/menu/02-encargo-astra.md)
 - Los escenarios viven en `docs/menu/escenarios.json`; después de cambiarlos: `python3 -I herramientas/menu_datos.py`.
 

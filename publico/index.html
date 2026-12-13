@@ -280,6 +280,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 .ms-kpi .v{font-size:24px;font-weight:bold;color:#fff;}
 .ms-kpi .v.g{color:#86EFAC;}.ms-kpi .v.y{color:#FCD34D;}
 .ms-kpi .l{font-size:10.5px;color:#9fb0d8;line-height:1.5;margin-top:3px;}
+.ms-tbl tr.ms-rec td{background:#14301f33;}.ms-tbl tr.ms-rec td:first-child b{color:#86EFAC;}
 .ms-nota{font-size:10.5px;color:#8a93ad;line-height:1.6;margin:6px 0 30px;}
 .ms-sec{margin:38px 0 0;}
 .ms-sh{font-size:10px;letter-spacing:2px;color:#888;margin-bottom:4px;}
@@ -1055,6 +1056,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
     <div class="ms-kpi"><div class="v" id="msK3">84</div><div class="l">órdenes al día para<br>no perder dinero</div></div>
     <div class="ms-kpi"><div class="v" id="msK4">30 s</div><div class="l">en ventanilla<br>(hoy ~55 s)</div></div>
   </div>
+  <a class="ms-app" href="#ms-duo" onclick="document.getElementById('ms-duo').scrollIntoView({behavior:'smooth'});return false;"><span>🆕</span><span><b>Segunda vuelta: Dúo</b>Casa + Mesa de 2 y de 4, de 1 a 9 pm en la avenida de regreso a casa. Meta a probar: ~$110 mil al mes.</span><em>Ver 09 →</em></a>
   <div class="ms-nota">Son estimaciones de una sucursal nueva, no ventas reales: se confirman con un piloto de cuatro semanas (ver 08). Utilidad de operación antes de crédito, depreciación e ISR.</div>
 
   <div class="ms-sec">
@@ -1130,8 +1132,59 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
     </div>
   </div>
 
+  <div class="ms-sec" id="ms-duo">
+    <div class="ms-sh">09 — SEGUNDA VUELTA · DÚO</div>
+    <div class="ms-st">Casa + Mesas, de 1 a 9 pm, en la avenida de regreso a casa</div>
+    <p class="ms-sp">Segunda auditoría con GPT-6.3 Astra (12 dic). Se probaron las ideas de subir el volumen por pedido, poner el local en la avenida por donde la gente regresa a su casa y hacer de El Potaje un hábito. Lo que salió: <b>las Mesas solas bajan la utilidad</b> (la familia que ya compraba dos combos paga menos y no llega más gente). Lo que sí sube la utilidad es <b>la cena</b>: abrir también de 5 a 9 pm en una avenida de regreso, sin descuentos.</p>
+    <div class="ms-kpis">
+      <div class="ms-kpi"><div class="v g">$109,749</div><div class="l">utilidad al mes con 92 comidas<br>y 56 cenas al día (meta a probar)</div></div>
+      <div class="ms-kpi"><div class="v y">$230.58</div><div class="l">ticket promedio<br>(Casa: $183.40)</div></div>
+      <div class="ms-kpi"><div class="v">42</div><div class="l">cenas al día para<br>ganarle a Casa</div></div>
+      <div class="ms-kpi"><div class="v">8</div><div class="l">personas escalonadas,<br>4 tandas del CEDIS</div></div>
+    </div>
+    <div class="ms-tblw"><table class="ms-tbl"><tr><th>Escenario</th><th>Órdenes/día</th><th>Ticket</th><th>Venta/mes</th><th>Utilidad/mes</th><th>Equilibrio</th></tr><tr><td><b>Casa</b><small>El menú de la primera vuelta. Comida, 11:00–4:30.</small></td><td>120</td><td>$183</td><td>$572,194</td><td style="color:#86EFAC">$69,587</td><td>84</td></tr><tr><td><b>Mesas</b><small>Casa + Mesas de 2/4/6 con descuento. Sólo comida.</small></td><td>104</td><td>$205</td><td>$554,392</td><td style="color:#86EFAC">$41,974</td><td>83</td></tr><tr><td><b>Regreso a casa</b><small>Mesas + avenida de regreso, 1:00–9:00 pm.</small></td><td>140</td><td>$225</td><td>$818,630</td><td style="color:#86EFAC">$49,995</td><td>117</td></tr><tr><td><b>Hábito</b><small>Regreso + agenda y monedero $1,000 → $1,100.</small></td><td>148</td><td>$224</td><td>$863,019</td><td style="color:#86EFAC">$61,983</td><td>119</td></tr><tr><td><b>Dúo · sólo comida</b><small>Mesas rediseñadas en el local y horario de Casa.</small></td><td>104</td><td>$208</td><td>$561,664</td><td style="color:#86EFAC">$58,344</td><td>77</td></tr><tr class="ms-rec"><td><b>Dúo ✓</b><small>Casa + Mesa de 2 y de 4, comida y cena, sin bono.</small></td><td>148</td><td>$231</td><td>$887,272</td><td style="color:#86EFAC">$109,749</td><td>102</td></tr><tr><td><b>Hoy</b><small>El menú de las fotos en un local nuevo.</small></td><td>96</td><td>$164</td><td>$410,244</td><td style="color:#FCA5A5">−$64,871</td><td>145</td></tr></table></div>
+
+    <div class="ms-st" style="margin-top:26px">¿Cuántas cenas hacen falta?</div>
+    <p class="ms-sp">Con 92 comidas al día, cada cena deja $105.83 y el turno largo cuesta $242,350 al mes. Mueve la barra.</p>
+    <div class="ms-ctl"><span>Cenas al día</span><input type="range" id="msCena" min="0" max="80" step="1" value="56"><output id="msCenaOut"></output></div>
+    <p class="ms-sp" id="msCenaTx"></p>
+
+    <div class="ms-st" style="margin-top:26px">Precios: la escalera por persona</div>
+    <div class="ms-tblw"><table class="ms-tbl">
+      <tr><th>Producto</th><th>Ventanilla y app</th><th>Por persona</th><th>Apps de reparto</th></tr>
+      <tr><td><b>Plato Azul</b><small>3 enchiladas + arroz + frijoles. Se queda también de noche: quitarlo costaría ~$33 mil al mes.</small></td><td>$119</td><td>$119</td><td>$145</td></tr>
+      <tr><td><b>Naranja</b><small>Plato + agua</small></td><td>$145</td><td>$145</td><td>$175</td></tr>
+      <tr class="ms-rec"><td><b>Mesa de 2</b><small>2 Platos del mismo sabor + 2 aguas. $5 menos que dos Naranja y una bolsa en vez de dos.</small></td><td>$285</td><td>$142.50</td><td>$345</td></tr>
+      <tr class="ms-rec"><td><b>Mesa de 4</b><small>2 órdenes de 6, arroz y frijoles de 450 ml, 4 aguas. Es el ancla.</small></td><td>$525</td><td>$131.25</td><td>$645</td></tr>
+      <tr><td><b>Mesa de 6</b><small>Se retira: con 18 piezas y pastel entero deja menos que la de 4 y tarda más en la línea.</small></td><td style="text-decoration:line-through;color:#8a93ad">$699</td><td>—</td><td>—</td></tr>
+    </table></div>
+
+    <div class="ms-st" style="margin-top:26px">La ubicación: lado derecho, de regreso a casa</div>
+    <ul class="ms-list">
+      <li><b>Regla:</b> entrar y salir sin vuelta izquierda ni retorno, antes de que la gente se meta a su colonia. Que quepan cinco autos dentro del predio y dos bahías sin tapar a motos ni peatones.</li>
+      <li><b>Tres corredores a medir</b> (no son terrenos aprobados): Antigua Torreón–San Pedro antes de Senderos; lateral de Torreón–San Pedro antes de Centenario; Antigua Torreón–San Pedro hacia De los Árboles.</li>
+      <li><b>Tráfico:</b> SICT reporta ~28 mil vehículos diarios por sentido en Torreón–San Pedro km 0. No son clientes: hay que contar dos semanas, cada 15 minutos, de 11 a 21 h, cuántos autos particulares pueden entrar.</li>
+      <li><b>En dinero:</b> capturando 2 % de los autos que pueden entrar, hacen falta ~2,250 a la hora de comida y ~1,150 en la cena.</li>
+    </ul>
+
+    <div class="ms-st" style="margin-top:26px">El hábito, sin regalar dinero</div>
+    <ul class="ms-list">
+      <li><b>Volver a pedir en un toque</b> a tu hora de siempre (ya está en <a href="/pedir/" target="_blank" rel="noopener" style="color:#93C5FD">la app</a>).</li>
+      <li><b>Recordatorio semanal voluntario:</b> «¿te lo recordamos cada martes a las 7:30?». Un aviso 30 minutos antes; ninguno si ya pediste. Sin cobro automático.</li>
+      <li><b>Sin monedero de $1,000 → $1,100:</b> cuesta ~$13 mil al mes y no está probado que traiga gente.</li>
+      <li><b>Complementos de un toque:</b> salsa, crema o queso extra ($12–$18), de lo que el CEDIS ya prepara.</li>
+    </ul>
+    <div class="ms-rule">
+      <div style="background:#14301f;border:1px solid #1f6b3d;color:#bbf7d0"><b>53+ cenas</b>con 92 comidas → ~$100 mil al mes. Se diseña el local en la avenida.</div>
+      <div style="background:#33290f;border:1px solid #7a5d12;color:#fde68a"><b>42 a 52</b>→ Dúo le gana a Casa, pero poco. Negociar renta y bolsa antes de construir.</div>
+      <div style="background:#2a1515;border:1px solid #5b2a2a;color:#fecaca"><b>Menos de 42</b>→ quedarse con Casa en horario corto. No comprar crecimiento con descuentos.</div>
+    </div>
+  </div>
+
   <div class="ms-foot">
     Proceso: borrador de Claude → auditoría de GPT-6.3 Astra → plan final. Documentos completos:
+    <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/07-plan-final-2.md" target="_blank" rel="noopener">plan final 2 (Dúo)</a> ·
+    <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/06-auditoria-astra-2.md" target="_blank" rel="noopener">auditoría 2</a> ·
     <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/04-plan-final.md" target="_blank" rel="noopener">plan final</a> ·
     <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/03-auditoria-astra.md" target="_blank" rel="noopener">auditoría con todas las cuentas y fuentes</a> ·
     <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/01-borrador-claude.md" target="_blank" rel="noopener">borrador</a>.<br>
@@ -2137,6 +2190,14 @@ const _showTab=window.showTab;
 window.showTab=function(id,btn){_showTab(id,btn);if(id==='menu')setTimeout(msInit,30);};
 if(location.hash==='#menu'){const b=[...document.querySelectorAll('#tabs button')].find(x=>x.getAttribute('onclick').includes("'menu'"));if(b)showTab('menu',b);}
 })();
+</script>
+<script>
+/* 09 · cenas: 26 × (92 × $82.78 + cenas × $105.83) − $242,350 (auditoría 2, sección B) */
+(function(){var r=document.getElementById('msCena');if(!r)return;var o=document.getElementById('msCenaOut'),t=document.getElementById('msCenaTx');
+function f(v){return (v<0?'−$':'$')+Math.abs(Math.round(v)).toLocaleString('es-MX');}
+function p(){var c=+r.value,u=26*(92*82.7796677+c*105.8307)-242350;o.textContent=f(u)+' al mes';o.style.color=u>=69587?'#86EFAC':u>0?'#FCD34D':'#FCA5A5';
+t.innerHTML=c+' cenas: '+(u<0?'<b>pierde dinero</b> (hacen falta 17 para cubrir gastos).':u<69587?'gana, pero <b>menos que Casa</b> ($69,587). Hacen falta 42.':u<100000?'<b>le gana a Casa</b> por '+f(u-69587)+' al mes.':'<b>más de $100 mil al mes.</b>');}
+r.addEventListener('input',p);p();})();
 </script>
 </body>
 </html>
