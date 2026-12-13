@@ -164,6 +164,40 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .inst.si{display:flex;}
 .inst button{margin-left:auto;background:var(--az);color:#fff;font-weight:800;border-radius:10px;padding:8px 12px;font-size:.8rem;white-space:nowrap;}
 .inst .x{background:none;color:var(--su);padding:4px 6px;margin-left:0;}
+/* complementos */
+.comps{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 14px;border-top:1px dashed #e3e4f2;}
+.comps .et{width:100%;font-size:.68rem;font-weight:800;letter-spacing:.12em;color:var(--su);padding-top:8px;}
+.cp{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--li);background:#fff;border-radius:20px;height:38px;padding:0 13px;font-size:.8rem;font-weight:700;color:var(--az);}
+.cp b{font-weight:800;color:var(--tx);}
+.cp.on{background:#eef0ff;border-color:var(--az);padding:0 4px 0 12px;}
+.cp.on button{width:30px;height:30px;border-radius:50%;font-weight:800;color:var(--az);display:grid;place-items:center;}
+.cp.on button.x{color:var(--su);font-size:.85rem;}
+.pcomps{margin-top:12px;}
+.pcomps .et{font-size:.68rem;font-weight:800;letter-spacing:.12em;color:var(--su);margin-bottom:8px;}
+.pcomps .fila2{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
+.pcomps .fila2::-webkit-scrollbar{display:none;}
+.pcomps .cp{flex-shrink:0;}
+.cub{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--su);margin-top:12px;cursor:pointer;}
+.cub input{position:absolute;opacity:0;pointer-events:none;}
+.cub .sw{width:42px;height:26px;border-radius:13px;background:#d9dbef;position:relative;flex-shrink:0;transition:background .2s;}
+.cub .sw:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s;}
+.cub input:checked+.sw{background:var(--az);}
+.cub input:checked+.sw:after{left:19px;}
+.cub b{color:var(--tx);}
+/* volver a pedir */
+.recs-t{font-size:.72rem;font-weight:800;letter-spacing:.16em;color:var(--su);margin:2px 2px 8px;}
+.recs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px 6px;padding:0 16px 6px;scrollbar-width:none;}
+.recs::-webkit-scrollbar{display:none;}
+.rc{flex:0 0 auto;width:230px;scroll-snap-align:start;text-align:left;background:#fff;border:1.5px solid var(--li);border-radius:16px;padding:11px 13px;display:flex;flex-direction:column;gap:4px;}
+.rc.uno{background:var(--az);border-color:var(--az);color:#fff;}
+.rc small{font-size:.66rem;font-weight:800;letter-spacing:.12em;opacity:.75;}
+.rc span{font-size:.8rem;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.rc em{font-style:normal;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.88rem;margin-top:2px;}
+.rc em i{font-style:normal;font-size:.74rem;background:rgba(255,255,255,.18);border-radius:8px;padding:3px 8px;}
+.rc:not(.uno) em i{background:#eef0ff;color:var(--az);}
+.atajos{display:flex;gap:8px;margin:-2px 0 6px;}
+.atajos button{border:1.5px solid var(--li);background:#fff;border-radius:18px;padding:6px 12px;font-size:.76rem;font-weight:700;color:var(--az);}
+.atajos button.on{background:var(--az);border-color:var(--az);color:#fff;}
 [hidden]{display:none!important;}
 </style>
 </head>
@@ -205,7 +239,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
     <div class="hola" id="hola"></div>
     <div class="sub" id="horario"></div>
     <div class="inst" id="inst"><span id="instTx"></span><button id="bInst">Instalar</button><button class="x" id="bInstX" aria-label="Cerrar">✕</button></div>
-    <div class="rep" id="rep" hidden><div><b>Lo de siempre</b><span id="repTx"></span></div><button id="bRep">Repetir</button></div>
+    <div id="recBox" hidden><div class="recs-t">VOLVER A PEDIR</div><div class="recs" id="recs"></div></div>
     <div class="tit">ENCHILADAS · CON CREMA, QUESO Y CEBOLLA</div>
     <div id="lEnch"></div>
     <div class="tit">PARA ACOMPAÑAR</div>
@@ -236,10 +270,13 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   <div id="pLineas"></div>
   <div id="pCombos"></div>
   <div id="pSuger"></div>
+  <div class="pcomps" id="pComps"></div>
   <div class="total"><span>Total</span><b id="pTotal">$0</b></div>
+  <label class="cub"><input type="checkbox" id="cCub"><span class="sw"></span><span id="cubTx"></span></label>
   <div class="bloque">
     <div class="et">¿A QUÉ HORA PASAS?</div>
     <div class="hora"><b id="hHora">—</b><span id="hFalta"></span></div>
+    <div class="atajos" id="hAtajos"></div>
     <input type="range" id="hBar" min="0" max="100" step="1" value="0" aria-label="Hora en que pasas">
     <div class="regla"><span id="hIni"></span><span id="hFin"></span></div>
   </div>
@@ -286,6 +323,13 @@ const EXTRA=[
   {id:'torta',nombre:'Torta de elote',pl:'Tortas de elote',desc:'Rebanada',precio:35,torta:1},
   {id:'arroz',nombre:'Arroz rojo',pl:'Arroces rojos',desc:'450 ml',precio:39},
   {id:'frijoles',nombre:'Frijoles refritos',pl:'Frijoles refritos',desc:'450 ml',precio:45}];
+// Complementos: salen de lo que el CEDIS ya hace; se agregan con un toque
+const COMP=[
+  {id:'salsa_rojas',nombre:'Salsa roja extra',corto:'Salsa roja',pl:'Salsas rojas extra',desc:'60 ml',precio:12,para:'rojas'},
+  {id:'salsa_verdes',nombre:'Salsa verde extra',corto:'Salsa verde',pl:'Salsas verdes extra',desc:'60 ml',precio:12,para:'verdes'},
+  {id:'salsa_ento',nombre:'Salsa de jitomate extra',corto:'Salsa de jitomate',pl:'Salsas de jitomate extra',desc:'60 ml',precio:12,para:'ento'},
+  {id:'crema',nombre:'Crema extra',corto:'Crema',pl:'Cremas extra',desc:'60 ml',precio:12},
+  {id:'queso',nombre:'Queso fresco extra',corto:'Queso',pl:'Quesos extra',desc:'40 g',precio:18}];
 const SUC=[
   {id:'jardin',nombre:'Torreón Jardín',desc:'Recoges en mostrador o en tu carro'},
   {id:'constitucion',nombre:'Constitución',desc:'Recoges en mostrador o en tu carro'},
@@ -296,10 +340,11 @@ const COMBO={naranja:{nombre:'Combo Naranja',precio:145},morado:{nombre:'Combo M
 const CAT={};
 ENCH.forEach((e,i)=>{for(const f in FORM)CAT[e.id+'_'+f]={nombre:FORM[f].nombre+' · '+e.nombre,corto:(f==='plato'?'Plato ':'Orden de 6 ')+e.nombre,pl:(f==='plato'?'Platos ':'Órdenes de 6 ')+e.nombre,precio:FORM[f].precio,plato:f==='plato'?1:0,color:e.color,n:i+1};});
 EXTRA.forEach(x=>CAT[x.id]={nombre:x.nombre,corto:x.nombre,pl:x.pl||x.nombre,precio:x.precio,agua:x.agua||0,torta:x.torta||0});
+COMP.forEach(x=>CAT[x.id]={nombre:x.nombre,corto:x.corto,pl:x.pl,precio:x.precio,comp:1});
 
 // ═══ Estado guardado ═══
 const LS='potaje_v1';
-const S=Object.assign({usuario:null,suc:'jardin',tarjeta:null,usarTarjeta:true,carrito:{},pedidos:[],zoom:1,instCerrado:0},JSON.parse(localStorage.getItem(LS)||'{}'));
+const S=Object.assign({usuario:null,suc:'jardin',tarjeta:null,usarTarjeta:true,carrito:{},pedidos:[],zoom:1,instCerrado:0,cubiertos:false,repetido:null},JSON.parse(localStorage.getItem(LS)||'{}'));
 const guardar=()=>localStorage.setItem(LS,JSON.stringify(S));
 const $=id=>document.getElementById(id);
 const pesos=v=>'$'+Math.round(v).toLocaleString('es-MX');
@@ -342,12 +387,17 @@ $('bOtroCel').onclick=()=>{$('paso2').hidden=true;$('paso1').hidden=false;$('inC
 function stepper(id){const q=S.carrito[id]||0;return `<div class="st ${q?'':'cero'}" data-id="${id}"><button class="menos" aria-label="Quitar uno">−</button><span class="n">${q}</span><button class="mas" aria-label="Agregar">${q?'+':'Agregar'}</button></div>`;}
 function pintarMenu(){
   $('lEnch').innerHTML=ENCH.map((e,i)=>`<div class="card"><div class="cab"><div class="num" style="background:${e.color}">${i+1}</div><div><h3>${e.nombre}</h3></div></div>`+
-    Object.keys(FORM).map(f=>`<div class="fila"><div class="q"><b>${FORM[f].nombre}</b><span>${FORM[f].desc}</span></div><div class="precio">${pesos(FORM[f].precio)}</div>${stepper(e.id+'_'+f)}</div>`).join('')+`</div>`).join('');
+    Object.keys(FORM).map(f=>`<div class="fila"><div class="q"><b>${FORM[f].nombre}</b><span>${FORM[f].desc}</span></div><div class="precio">${pesos(FORM[f].precio)}</div>${stepper(e.id+'_'+f)}</div>`).join('')+`<div class="comps" data-e="${e.id}" hidden></div></div>`).join('');
   $('lExtra').innerHTML=EXTRA.map(x=>`<div class="fila"><div class="q"><b>${x.nombre}</b><span>${x.desc}</span></div><div class="precio">${pesos(x.precio)}</div>${stepper(x.id)}</div>`).join('');
-  barra();
+  pintarComps();barra();
 }
 function cambia(id,d){const q=Math.max(0,(S.carrito[id]||0)+d);if(q)S.carrito[id]=q;else delete S.carrito[id];guardar();vibra();
-  document.querySelectorAll(`.st[data-id="${id}"]`).forEach(el=>el.outerHTML=stepper(id));barra();if(hojaAbierta==='hPedido')pintarPedido();}
+  document.querySelectorAll(`.st[data-id="${id}"]`).forEach(el=>el.outerHTML=stepper(id));pintarComps();barra();if(hojaAbierta==='hPedido')pintarPedido();}
+// etiqueta de complemento: apagada = "+ Crema $12"; prendida = "Crema ×2  +  ✕"
+function chip(id){const q=S.carrito[id]||0,c=CAT[id];return q?`<span class="cp on">${c.corto}${q>1?' ×'+q:''}<button data-cp="${id}" aria-label="Otra">+</button><button class="x" data-cpx="${id}" aria-label="Quitar">✕</button></span>`:`<button class="cp" data-cp="${id}">+ ${c.corto} <b>${pesos(c.precio)}</b></button>`;}
+const compsDe=eid=>['salsa_'+eid,'crema','queso'];
+function pintarComps(){document.querySelectorAll('.comps[data-e]').forEach(el=>{const eid=el.dataset.e, lleva=Object.keys(FORM).some(f=>S.carrito[eid+'_'+f]);el.hidden=!lleva;if(lleva)el.innerHTML='<div class="et">PARA QUE LLEGUEN COMO RECIÉN SERVIDAS</div>'+compsDe(eid).map(chip).join('');});}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-cp]'),x=e.target.closest('[data-cpx]');if(a){cambia(a.dataset.cp,1);return;}if(x){cambia(x.dataset.cpx,-1);}});
 document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b)return;const id=b.parentNode.dataset.id;cambia(id,b.classList.contains('mas')?1:-1);});
 
 // precios con combos automáticos: Plato + agua = Naranja; Plato + agua + torta = Morado
@@ -381,7 +431,12 @@ function pintarHora(){
   const falta=horaSel-w.ahora;
   $('hFalta').textContent=w.dia==='Mañana'?'mañana':(falta<=PREP+PASO?'lo antes posible · en '+falta+' min':(falta<60?'en '+falta+' min':'en '+Math.floor(falta/60)+' h '+(falta%60?falta%60+' min':'')));
   $('hIni').textContent=(w.dia==='Mañana'?'Mañana ':'')+hm(w.ini);$('hFin').textContent=hm(w.fin);
+  const mia=miHora(), ok=mia!==null&&mia>w.ini&&mia<=w.fin;
+  $('hAtajos').innerHTML=`<button data-h="${w.ini}" class="${horaSel===w.ini?'on':''}">Lo antes posible</button>`+(ok?`<button data-h="${mia}" class="${horaSel===mia?'on':''}">Mi hora · ${hm(mia)}</button>`:'');
 }
+// la hora a la que más suele pasar (de sus pedidos)
+function miHora(){if(!S.pedidos.length)return null;const c={};S.pedidos.forEach(p=>c[p.hora]=(c[p.hora]||0)+1);return +Object.keys(c).sort((a,b)=>c[b]-c[a]||0)[0];}
+$('hAtajos').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;horaSel=+b.dataset.h;vibra();pintarHora();});
 $('hBar').addEventListener('input',e=>{const w=ventana();horaSel=w.ini+(+e.target.value)*PASO;pintarHora();if(+e.target.value%6===0)vibra();});
 
 // ═══ Hoja del pedido ═══
@@ -395,15 +450,23 @@ function pintarPedido(){
   if(k.platos>k.aguas)sug=`<div class="suger"><span>Agrega un agua y tu Plato queda en <b>Combo Naranja</b> (+$26).</span><button data-add="jamaica">+ Jamaica</button></div>`;
   else if(k.platos&&k.mor<k.platos&&k.tortas<k.platos)sug=`<div class="suger"><span>Con torta de elote queda en <b>Combo Morado</b> (+$24).</span><button data-add="torta">+ Torta</button></div>`;
   $('pSuger').innerHTML=sug;
+  // complementos según las enchiladas que lleva
+  const eids=ENCH.map(e=>e.id).filter(eid=>Object.keys(FORM).some(f=>S.carrito[eid+'_'+f]));
+  const cps=[...new Set(eids.flatMap(compsDe))].sort((a,b)=>(a.startsWith('salsa')?0:1)-(b.startsWith('salsa')?0:1));
+  $('pComps').innerHTML=cps.length?`<div class="et">COMPLEMENTOS</div><div class="fila2">${cps.map(chip).join('')}</div>`:'';
+  $('cCub').checked=!!S.cubiertos;
+  $('cubTx').innerHTML=S.cubiertos?'<b>Con cubiertos y servilletas</b>':'Vas a casa: <b>sin cubiertos</b> (tócalo si los necesitas)';
   $('pTotal').textContent=pesos(k.total);
   pintarHora();pintarPago(k);
 }
 $('pSuger').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)cambia(b.dataset.add,1);});
+$('cCub').addEventListener('change',e=>{S.cubiertos=e.target.checked;guardar();pintarPedido();});
 function pintarPago(k=cuenta()){
   const t=S.tarjeta, usar=!!(t&&S.usarTarjeta);
   $('cTarj').checked=usar;
   $('pagoTx').innerHTML=t?`Pagar ahora con mi tarjeta<span class="tarj"><i></i>${t.marca} •••• ${t.ult}</span>`:`Pagar ahora con tarjeta<span>Toca para guardar una tarjeta (demostración)</span>`;
-  $('bPedir').innerHTML=(usar?'Pagar y pedir · ':'Pedir y pasar por él · ')+pesos(k.total);
+  const otraVez=S.repetido&&S.repetido===firma(S.carrito);
+  $('bPedir').innerHTML=(otraVez?(usar?'Volver a pedir y pagar · ':'Volver a pedir · '):(usar?'Pagar y pedir · ':'Pedir y pasar por él · '))+pesos(k.total);
   $('pNota').textContent=usar?'Llegas, dices tu nombre y te vas. Ya está pagado.':'Pagas al recoger: tarjeta, celular o efectivo.';
 }
 $('cTarj').addEventListener('change',e=>{if(!S.tarjeta){S.tarjeta={marca:'Visa',ult:'4242',token:'tok_demo_'+Date.now().toString(36)};}S.usarTarjeta=e.target.checked;guardar();pintarPago();});
@@ -414,8 +477,8 @@ $('bPedir').onclick=async()=>{
   b.disabled=true;b.innerHTML=`<span class="giro"></span>${usar?'Autorizando con tu tarjeta…':'Enviando tu pedido…'}`;
   await new Promise(r=>setTimeout(r,usar?1300:800));   // simulación: aquí iría el cobro con el token y el envío a la cocina
   const w=ventana();
-  const ped={folio:String(Math.floor(100+Math.random()*900)),fecha:Date.now(),dia:w.dia,hora:horaSel,suc:S.suc,items:{...S.carrito},total:k.total,pagado:usar,tarjeta:usar?S.tarjeta.ult:null,llegue:false};
-  S.pedidos.unshift(ped);S.pedidos=S.pedidos.slice(0,20);S.carrito={};guardar();
+  const ped={folio:String(Math.floor(100+Math.random()*900)),fecha:Date.now(),dia:w.dia,hora:horaSel,suc:S.suc,items:{...S.carrito},cubiertos:!!S.cubiertos,total:k.total,pagado:usar,tarjeta:usar?S.tarjeta.ult:null,llegue:false};
+  S.pedidos.unshift(ped);S.pedidos=S.pedidos.slice(0,20);S.carrito={};S.repetido=null;guardar();
   b.disabled=false;cerrar(true);history.replaceState(null,'');
   mostrarListo(ped);
 };
@@ -429,7 +492,7 @@ function mostrarListo(p){
   const suc=SUC.find(s=>s.id===p.suc);
   $('lCuando').innerHTML=`Te esperamos <b>${p.dia==='Mañana'?'mañana':'hoy'} a las ${hm(p.hora)}</b><br>en <b>${suc.nombre}</b>`;
   $('lFolio').textContent='#'+p.folio;
-  $('lRes').innerHTML=`<div class="lin"><div class="q">${resumen(p.items)}</div></div><div class="lin"><div class="q">${p.pagado?'Pagado con Visa •••• '+p.tarjeta:'Pagas al recoger'}</div><b>${pesos(p.total)}</b></div>`;
+  $('lRes').innerHTML=`<div class="lin"><div class="q">${resumen(p.items)}<span>${p.cubiertos?'Con cubiertos y servilletas':'Sin cubiertos'}</span></div></div><div class="lin"><div class="q">${p.pagado?'Pagado con Visa •••• '+p.tarjeta:'Pagas al recoger'}</div><b>${pesos(p.total)}</b></div>`;
   const llegue=()=>{$('bLlegue').hidden=p.llegue;$('lLlegue').innerHTML=p.llegue?'<b>Ya vamos con tu pedido.</b> Quédate en tu carro.':'Al llegar, estaciónate en la bahía de pedidos y toca «Ya llegué»: te lo llevamos al carro.';};
   llegue();
   $('bLlegue').onclick=()=>{p.llegue=true;guardar();vibra();llegue();estado();};
@@ -459,8 +522,20 @@ const zoom=d=>{S.zoom=Math.min(1.3,Math.max(.9,Math.round((S.zoom+d)*100)/100));
 $('zMen').onclick=()=>zoom(-.1);$('zMas').onclick=()=>zoom(.1);
 $('bSalir').onclick=()=>{S.usuario=null;guardar();cerrar(true);history.replaceState(null,'');iniciar();};
 
-function repetir(p){S.carrito={...p.items};guardar();pintarMenu();if(hojaAbierta)cerrar(true);history.replaceState(null,'');pintarPedido();abrir('hPedido');}
-$('bRep').onclick=()=>repetir(S.pedidos[0]);
+const firma=it=>Object.keys(it).filter(k=>CAT[k]&&it[k]).sort().map(k=>k+':'+it[k]).join(',');
+function repetir(p){S.carrito={...p.items};S.repetido=firma(p.items);S.cubiertos=!!p.cubiertos;const w=ventana();horaSel=(p.hora>=w.ini&&p.hora<=w.fin)?p.hora:null;guardar();pintarMenu();if(hojaAbierta)cerrar(true);history.replaceState(null,'');pintarPedido();abrir('hPedido');}
+function recientes(){
+  const vistos={},lista=[];
+  S.pedidos.forEach(p=>{const f=firma(p.items);if(!f)return;if(!vistos[f]){vistos[f]={p,n:0};lista.push(vistos[f]);}vistos[f].n++;});
+  lista.sort((a,b)=>b.n-a.n||b.p.fecha-a.p.fecha);
+  return lista.slice(0,3);
+}
+function pintarRecientes(){
+  const r=recientes();$('recBox').hidden=!r.length;
+  const dia=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'HOY':d<2?'AYER':new Date(t).toLocaleDateString('es-MX',{weekday:'long'}).toUpperCase();};
+  $('recs').innerHTML=r.map((x,i)=>`<button class="rc ${i===0?'uno':''}" data-r="${S.pedidos.indexOf(x.p)}"><small>${i===0&&x.n>1?'LO DE SIEMPRE':i===0?'TU ÚLTIMO PEDIDO':dia(x.p.fecha)}</small><span>${resumen(x.p.items)}</span><em>${pesos(cuenta(x.p.items).total)}<i>Pedir otra vez</i></em></button>`).join('');
+}
+$('recs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)repetir(S.pedidos[+b.dataset.r]);});
 
 function cabecera(){
   $('sucNom').textContent=SUC.find(s=>s.id===S.suc).nombre;
@@ -469,7 +544,7 @@ function cabecera(){
   $('hola').textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+', '+S.usuario.nombre;
   const w=ventana();
   $('horario').textContent=w.dia==='Hoy'?`Pide ahora y pasa desde las ${hm(w.ini)} hasta las ${hm(HORARIO.cierra)}.`:`Ya cerramos por hoy. Pide para mañana desde las ${hm(HORARIO.abre)}.`;
-  const u=S.pedidos[0];$('rep').hidden=!u;if(u)$('repTx').textContent=resumen(u.items)+' · '+pesos(cuenta(u.items).total);
+  pintarRecientes();
 }
 function entrarMenu(){ver('vMenu');cabecera();pintarMenu();instalable();}
 function iniciar(){if(S.usuario)entrarMenu();else{ver('vEntrar');$('paso1').hidden=false;$('paso2').hidden=true;}}
