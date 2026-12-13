@@ -38,6 +38,6 @@ Con 1 % solo el primero paga. El 2 y el 3 necesitan unas 102 órdenes al día co
 cd herramientas/ubicaciones
 curl -o osm/coahuila.osm.pbf https://download.openstreetmap.fr/extracts/north-america/mexico/coahuila-latest.osm.pbf
 python3 -m venv venv && venv/bin/pip install osmium numpy
-venv/bin/python analizar.py osm/coahuila.osm.pbf ../../publico/tablero/ubicaciones.json
+venv/bin/python analizar.py ciudades/torreon.json   # sale en publico/tablero/ciudades/torreon.json y rehace el índice
 ```
 Tarda unos 10 minutos. El extracto (17 MB) no se sube al repo.

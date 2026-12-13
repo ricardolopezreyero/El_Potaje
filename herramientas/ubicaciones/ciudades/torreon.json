@@ -1,0 +1,20 @@
+{
+  "id": "torreon",
+  "nombre": "Torreón",
+  "estado": "Coahuila",
+  "pbf": "osm/coahuila.osm.pbf",
+  "fuente": "OpenStreetMap (extracto de Coahuila del 17-nov-2026, openstreetmap.fr) · © colaboradores de OpenStreetMap, ODbL",
+  "bbox": [25.40, -103.56, 25.70, -103.18],
+  "centro": [25.54, -103.40],
+  "zoom": 12,
+  "limites": ["Torreón"],
+  "municipios": [{"nombre": "Torreón", "habitantes": 720848, "por_hogar": 3.4}],
+  "viajes_tarde": 150000,
+  "sucursales": [
+    {"nombre": "Torreón Jardín", "lat": 25.5551, "lng": -103.3996},
+    {"nombre": "Constitución", "lat": 25.5397, "lng": -103.4562}
+  ],
+  "sct": [{"nombre": "Torreón–San Pedro km 0", "tdpa": 28440, "anio": 2025, "contiene": ["San Pedro"], "fuente": "SCT, Datos Viales 2026"}],
+  "abasto": {"tipo": "cedis", "texto": "El CEDIS de Torreón ya existe: los puntos nuevos solo suman la ruta diaria que ya está en los fijos del plan ($12,000 al mes)."},
+  "notas": ["Gómez Palacio y Lerdo están en Durango y no entran.", "Las sucursales actuales están en ubicaciones aproximadas."]
+}

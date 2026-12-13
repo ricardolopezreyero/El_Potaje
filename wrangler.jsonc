@@ -1,5 +1,5 @@
 // RLR · El Potaje en elpotaje.capitaltorreon.com — Ricardo López Reyero
-// La página y la app son estáticas (./publico). El Worker solo atiende /api/* y /correo/* (correo de bienvenida).
+// La página y la app son estáticas (./publico). El Worker atiende /api/*, /correo/* (correo de bienvenida) y /r/* (ligas de referido).
 // Secretos del Worker: RESEND_API_KEY (solo envío, dominio capitaltorreon.com), PRUEBA (para /api/bienvenida/prueba)
 // DUENAS (correos de Google con todos los permisos, separados por coma; desde el tablero se agregan más personas)
 // y VAPID_PRIVADA (JWK de la llave privada de los avisos; la copia está en ~/.elpotaje-vapid.json, fuera del repo).
@@ -9,7 +9,7 @@
   "account_id": "93695b987a7460c681c06ca4df901ef4",
   "main": "src/index.js",
   "compatibility_date": "2026-09-01",
-  "assets": { "directory": "./publico", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/correo/*", "/pedir/catalogo.js"] },
+  "assets": { "directory": "./publico", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/correo/*", "/pedir/catalogo.js", "/r/*"] },
   "kv_namespaces": [{ "binding": "BIENVENIDAS", "id": "1b4849cc0726495d804d76c3cea2bbac" }],
   // pedidos de la app y ajustes del tablero (recetas, inventario, proveedores, dueñas): migraciones/
   // llave pública de los avisos al teléfono (Web Push); la privada es el secreto VAPID_PRIVADA

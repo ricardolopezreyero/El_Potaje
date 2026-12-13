@@ -1,4 +1,4 @@
-# RLR · El Potaje · dónde poner el drive-thru en Torreón — Ricardo López Reyero
+# RLR · El Potaje · dónde poner drive-thrus en cualquier ciudad — Ricardo López Reyero
 # Modelo de tráfico de regreso a casa (tarde) con datos abiertos de OpenStreetMap y 50,000 puntos candidatos.
 #
 #   1. Hogares: largo de calles residenciales por celda de 250 m (dónde vive la gente).
@@ -13,33 +13,40 @@
 #      acceso (troncal sin lateral), competencia y cercanía a las sucursales actuales. Utilidad y meses
 #      para recuperar con los números del plan Dúo (escenarios-2.json).
 #
-# Uso:  python analizar.py osm/coahuila.osm.pbf ../../publico/tablero/ubicaciones.json
+# Uso:  python analizar.py ciudades/saltillo.json      (escribe publico/tablero/ciudades/saltillo.json)
+#   La ciudad se describe en un JSON (ver ciudades/*.json y SKILL.md): límites, población, aforos, sucursales.
 # Necesita: osmium (pyosmium) y numpy.  Datos © colaboradores de OpenStreetMap (ODbL).
-import sys, json, math, heapq, time
+import sys, json, math, heapq, time, os
 from collections import defaultdict
 import numpy as np
 import osmium
 
-PBF, SALIDA = sys.argv[1], sys.argv[2]
-BBOX = (25.40, -103.56, 25.70, -103.18)          # lat min, lon min, lat max, lon max (zona urbana con holgura)
-LAT0 = 25.54
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CFG = json.load(open(sys.argv[1]))
+PBF = os.path.join(AQUI, CFG['pbf'])
+SALIDA = sys.argv[2] if len(sys.argv) > 2 else os.path.join(AQUI, '../../publico/tablero/ciudades', CFG['id'] + '.json')
+BBOX = tuple(CFG['bbox'])                         # lat min, lon min, lat max, lon max (zona urbana con holgura)
+LAT0, LON0 = CFG['centro']
 MX = 111320 * math.cos(math.radians(LAT0)); MY = 110540   # metros por grado
-xy = lambda lat, lon: ((lon + 103.4) * MX, (lat - LAT0) * MY)
-ll = lambda x, y: (LAT0 + y / MY, -103.4 + x / MX)
+xy = lambda lat, lon: ((lon - LON0) * MX, (lat - LAT0) * MY)
+ll = lambda x, y: (LAT0 + y / MY, LON0 + x / MX)
 
 # ── supuestos (todos se dicen en el mapa) ──
-HABITANTES = 720848            # Torreón, Censo 2020 (INEGI)
-POR_HOGAR = 3.4                # estimado
-HOGARES = HABITANTES / POR_HOGAR
-VIAJES_TARDE = 150000          # viajes en auto de regreso a casa entre 1 y 9 pm (≈ 0.7 por hogar; supuesto)
-BETA_KM = 4.0
-N_PUNTOS = 50000
+MUNIS = CFG['municipios']                                  # [{nombre, habitantes (Censo), por_hogar}]
+HABITANTES = sum(m['habitantes'] for m in MUNIS)
+HOGARES = sum(m['habitantes'] / m['por_hogar'] for m in MUNIS)
+POR_HOGAR = round(HABITANTES / HOGARES, 2)
+VIAJES_TARDE = CFG.get('viajes_tarde') or round(HOGARES * CFG.get('viajes_por_hogar', 0.7) / 1000) * 1000   # regresos a casa en auto de 1 a 9 pm (supuesto)
+BETA_KM = CFG.get('beta_km', 4.0)
+N_PUNTOS = CFG.get('n_puntos', 50000)
 CAP_PASO = 0.010               # 1 % de quienes pasan del lado correcto (supuesto)
 CAP_LOCAL = 0.0025             # 0.25 % de los hogares a 2 km pide cada día (supuesto)
 TOPE_ORDENES = 230             # un carril con dos bahías: ~36 por hora pico (plan)
 PLAN = dict(contribucion=91.50, fijos=242350, renta_plan=32000, inversion=1300000, dias=26)
-SUC = [('Torreón Jardín', 25.5551, -103.3996), ('Constitución', 25.5397, -103.4562)]   # aproximadas
-SCT = dict(nombre='Torreón–San Pedro km 0', tdpa=28440, anio=2025)                     # SCT, Datos Viales 2026
+PLAN.update(CFG.get('plan', {}))
+SUC = [(s['nombre'], s['lat'], s['lng']) for s in CFG.get('sucursales', [])]
+SCTS = CFG.get('sct', [])                                  # aforos reales para contrastar
+LIMITES = set(CFG['limites'])                              # municipios (admin_level 6 en OpenStreetMap)
 
 VEL = {'motorway': 80, 'motorway_link': 40, 'trunk': 70, 'trunk_link': 40, 'primary': 50, 'primary_link': 35,
        'secondary': 40, 'secondary_link': 30, 'tertiary': 35, 'tertiary_link': 30, 'unclassified': 30,
@@ -51,7 +58,7 @@ dentro = lambda lat, lon: BBOX[0] <= lat <= BBOX[2] and BBOX[1] <= lon <= BBOX[3
 
 class H(osmium.SimpleHandler):
     def __init__(s):
-        super().__init__(); s.vias = []; s.trabajo = []; s.comida = []; s.zonas = []; s.limite = None
+        super().__init__(); s.vias = []; s.trabajo = []; s.comida = []; s.zonas = []; s.limite = []
 
     def node(s, n):
         if not n.location.valid() or not dentro(n.location.lat, n.location.lon): return
@@ -59,7 +66,7 @@ class H(osmium.SimpleHandler):
         if 'shop' in t or 'office' in t or t.get('amenity') in ('school', 'university', 'college', 'hospital', 'clinic', 'bank', 'restaurant', 'cafe', 'fast_food', 'pharmacy'):
             s.trabajo.append((n.location.lat, n.location.lon, 3 if t.get('amenity') in ('university', 'hospital') else 1))
         if t.get('amenity') == 'fast_food' or (t.get('amenity') == 'restaurant' and t.get('drive_through') == 'yes'):
-            s.comida.append((n.location.lat, n.location.lon, t.get('name', '')))
+            s.comida.append((n.location.lat, n.location.lon, t.get('brand') or t.get('name', '')))
 
     def way(s, w):
         hw = w.tags.get('highway')
@@ -72,9 +79,14 @@ class H(osmium.SimpleHandler):
 
     def area(s, a):
         t = a.tags
-        if t.get('boundary') == 'administrative' and t.get('admin_level') == '6' and t.get('name') == 'Torreón':
-            s.limite = [[(n.lat, n.lon) for n in r] for r in a.outer_rings()]
+        if t.get('boundary') == 'administrative' and t.get('admin_level') == '6' and t.get('name') in LIMITES:
+            s.limite += [[(n.lat, n.lon) for n in r] for r in a.outer_rings()]
             return
+        if t.get('amenity') == 'fast_food' and a.from_way():
+            try:
+                c = [(n.lat, n.lon) for n in next(iter(a.outer_rings()))]
+                if c and dentro(*c[0]): s.comida.append((sum(p[0] for p in c) / len(c), sum(p[1] for p in c) / len(c), t.get('brand') or t.get('name', '')))
+            except Exception: pass
         lu = t.get('landuse')
         if lu in ('industrial', 'commercial', 'retail') or t.get('amenity') in ('university', 'hospital'):
             try:
@@ -83,16 +95,16 @@ class H(osmium.SimpleHandler):
                     if not c or not dentro(c[0][0], c[0][1]): continue
                     P = np.array([xy(la, lo) for la, lo in c]); x, y = P[:, 0], P[:, 1]
                     area = 0.5 * abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1)))
-                    s.zonas.append((lu or t.get('amenity'), float(x.mean()), float(y.mean()), area, P))
+                    s.zonas.append((lu or t.get('amenity'), float(x.mean()), float(y.mean()), area, P, t.get('name', '')))
             except Exception: pass
 
 
 t0 = time.time(); h = H(); h.apply_file(PBF, locations=True, idx='flex_mem')
 print(f'leído en {time.time()-t0:.0f} s · vías {len(h.vias)} · puntos de trabajo {len(h.trabajo)} · zonas {len(h.zonas)} · comida rápida {len(h.comida)} · límite {"sí" if h.limite else "no"}')
 
-# límite municipal (para quedarnos con Torreón)
+# límite municipal (para quedarnos con los municipios de la ciudad)
 anillos = [np.array([xy(la, lo) for la, lo in r]) for r in (h.limite or [])]
-def en_torreon(X, Y):
+def en_ciudad(X, Y):
     if not anillos: return np.ones(len(X), bool)
     r = np.zeros(len(X), bool)
     for A in anillos:
@@ -130,8 +142,9 @@ for la, lo, w in h.trabajo: x, y = xy(la, lo); trab_c[(int(x // C), int(y // C))
 def dentro_pol(px, py, A):
     x0, y0 = A[:, 0], A[:, 1]; x1, y1 = np.roll(x0, -1), np.roll(y0, -1)
     return bool((((y0 > py) != (y1 > py)) & (px < (x1 - x0) * (py - y0) / (y1 - y0 + 1e-12) + x0)).sum() % 2)
-for lu, x, y, A, Pz in h.zonas:
-    v = A / 10000 * PESO_HA.get(lu, 5)
+polos = []
+for lu, x, y, A, Pz, nz in h.zonas:
+    v = A / 10000 * PESO_HA.get(lu, 5); polos.append((nz, lu, A / 10000, v, x, y))
     xs = np.arange(Pz[:, 0].min(), Pz[:, 0].max() + C, C); ys = np.arange(Pz[:, 1].min(), Pz[:, 1].max() + C, C)
     cel = [(int(cx // C), int(cy // C)) for cx in xs for cy in ys if dentro_pol(cx, cy, Pz)] or [(int(x // C), int(y // C))]
     for c in cel: trab_c[c] += v / len(cel)
@@ -144,9 +157,9 @@ for c, v in act_c.items(): trab_c[c] += v / ta * tt * (0.4 / 0.6)
 for (i, j), v in trab_c.items(): trab[(i * C // Z, j * C // Z)] += v
 hogZ = defaultdict(float)
 for (i, j), v in hog_celda.items(): hogZ[(i * C // Z, j * C // Z)] += v
-# quedarnos con las zonas dentro de Torreón
+# quedarnos con las zonas dentro de la ciudad
 def filtra(d):
-    ks = list(d.keys()); X = np.array([(k[0] + .5) * Z for k in ks]); Y = np.array([(k[1] + .5) * Z for k in ks]); m = en_torreon(X, Y)
+    ks = list(d.keys()); X = np.array([(k[0] + .5) * Z for k in ks]); Y = np.array([(k[1] + .5) * Z for k in ks]); m = en_ciudad(X, Y)
     return {k: d[k] for k, ok in zip(ks, m) if ok and d[k] > 0}
 hogZ = filtra(hogZ); trab = filtra(trab)
 s = sum(hogZ.values()); hogZ = {k: v * HOGARES / s for k, v in hogZ.items()}
@@ -209,16 +222,23 @@ for it in range(1, 5):
     print(f'  vuelta {it}: máximo {flujo.max():.0f} vehículos en un tramo')
 print(f'asignación: {len(tk)} orígenes × 4 vueltas en {time.time()-t0:.0f} s')
 
-# contraste con el aforo de la SCT (Torreón–San Pedro, salida de la ciudad hacia San Pedro)
-sct = None
-cand_sct = [i for i, (a, b, L, hw, nom) in enumerate(aristas) if 'San Pedro' in nom and hw in ('trunk', 'primary', 'motorway')]
-if cand_sct:
-    i = max(cand_sct, key=lambda i: flujo[i]); sct = dict(modelo=round(float(flujo[i])), arista=aristas[i][4])
-    print(f'SCT {SCT["nombre"]}: TDPA {SCT["tdpa"]} por sentido (todo el día, todos los viajes) · modelo regreso a casa {sct["modelo"]}')
+# contraste con aforos reales (SCT o municipio): el tramo con más flujo cerca del punto medido
+sct = []
+for st in SCTS:
+    keys = [k.lower() for k in st['contiene']]
+    cand = [e for e, (a, b, L, hw, nom) in enumerate(aristas) if hw.replace('_link', '') in ('motorway', 'trunk', 'primary', 'secondary') and any(k in nom.lower() for k in keys)]
+    if 'lat' in st:
+        sx, sy = xy(st['lat'], st['lng'])
+        cand = [e for e in cand if math.hypot((nodo_xy[aristas[e][0]][0] + nodo_xy[aristas[e][1]][0]) / 2 - sx, (nodo_xy[aristas[e][0]][1] + nodo_xy[aristas[e][1]][1]) / 2 - sy) < st.get('radio_m', 2000)]
+    r = {k: v for k, v in st.items() if k not in ('contiene', 'radio_m')}
+    if cand:
+        e = max(cand, key=lambda e: flujo[e]); r.update(modelo=round(float(flujo[e])), arista=aristas[e][4])
+        print(f'aforo {st["nombre"]}: {st["tdpa"]} por sentido (todo el día) · modelo regreso a casa {r["modelo"]} ({r["modelo"] / st["tdpa"] * 100:.0f} %)')
+    sct.append(r)
 
 # ── 50,000 puntos: del lado derecho del sentido de cada avenida ──
 el = [i for i, a in enumerate(aristas) if a[3] in AVENIDA and flujo[i] > 0]
-Ltot = sum(aristas[i][2] for i in el); paso = Ltot / (N_PUNTOS * 1.12)   # de más: luego se recortan a los de Torreón
+Ltot = sum(aristas[i][2] for i in el); paso = Ltot / (N_PUNTOS * 1.12)   # de más: luego se recortan a los de la ciudad
 pts = []; resto = 0.0
 for i in el:
     a, b, L, hw, nom = aristas[i]; (x1, y1), (x2, y2) = nodo_xy[a], nodo_xy[b]; dx, dy = (x2 - x1) / L, (y2 - y1) / L
@@ -226,8 +246,8 @@ for i in el:
     while s_ <= L: pts.append((x1 + dx * s_ + dy * 25, y1 + dy * s_ - dx * 25, i)); s_ += paso
     resto = (resto + L) % paso
 X = np.array([p[0] for p in pts]); Y = np.array([p[1] for p in pts]); E = np.array([p[2] for p in pts])
-m = en_torreon(X, Y); X, Y, E = X[m][:N_PUNTOS], Y[m][:N_PUNTOS], E[m][:N_PUNTOS]
-print(f'puntos: {len(pts)} generados · {len(X)} dentro de Torreón (paso {paso:.0f} m)')
+m = en_ciudad(X, Y); X, Y, E = X[m][:N_PUNTOS], Y[m][:N_PUNTOS], E[m][:N_PUNTOS]
+print(f'puntos: {len(pts)} generados · {len(X)} dentro de la ciudad (paso {paso:.0f} m)')
 
 F = flujo[E]
 acc = np.array([0.5 if aristas[e][3].startswith('trunk') else 1.0 for e in E])          # troncal: solo si hay lateral
@@ -256,9 +276,12 @@ for i in orden_:
     nom = aristas[E[i]][4]
     if all(math.hypot(X[i] - X[j], Y[i] - Y[j]) > 2500 for j in top) and (len(top) >= 3 or all(aristas[E[j]][4] != nom for j in top)): top.append(i)
     if len(top) == 12: break
+def rumbo_de(e):
+    (x1, y1), (x2, y2) = nodo_xy[aristas[e][0]], nodo_xy[aristas[e][1]]
+    return (math.degrees(math.atan2(x2 - x1, y2 - y1)) + 360) % 360
 def ficha(i):
-    a, b, L, hw, nom = aristas[E[i]]; (x1, y1), (x2, y2) = nodo_xy[a], nodo_xy[b]
-    rumbo = (math.degrees(math.atan2(x2 - x1, y2 - y1)) + 360) % 360
+    a, b, L, hw, nom = aristas[E[i]]
+    rumbo = rumbo_de(E[i])
     hacia = ['norte', 'noreste', 'oriente', 'sureste', 'sur', 'suroeste', 'poniente', 'noroeste'][int((rumbo + 22.5) // 45) % 8]
     la, lo = ll(X[i], Y[i])
     return dict(lat=round(la, 5), lng=round(lo, 5), calle=nom or '(sin nombre en el mapa)', clase=hw, sentido=hacia,
@@ -280,18 +303,52 @@ for i in range(len(X)):
     k = (int(X[i] // 300), int(Y[i] // 300))
     if k not in rej or util[i] > util[rej[k]]: rej[k] = i
 # cada punto: lat, lng, pasan, hogares a 2 km, factor (acceso × competencia × sucursales), renta estimada — el mapa recalcula con la captura que elijan
-puntos = [[*[round(v, 5) for v in ll(X[i], Y[i])], round(float(F[i])), round(float(hog2[i])), round(float(acc[i] * compf[i] * canib[i]), 3), round(float(renta[i]), -2)] for i in rej.values()]
+# + calle (índice en «calles») y rumbo, para que el tablero arme la red de puntos sin que dos compitan por los mismos autos
+calles = []; ci = {}
+def calle_i(nom):
+    if nom not in ci: ci[nom] = len(calles); calles.append(nom or '(sin nombre en el mapa)')
+    return ci[nom]
+puntos = [[*[round(v, 5) for v in ll(X[i], Y[i])], round(float(F[i])), round(float(hog2[i])), round(float(acc[i] * compf[i] * canib[i]), 3), round(float(renta[i]), -2), calle_i(aristas[E[i]][4]), round(rumbo_de(E[i]))] for i in rej.values()]
+# de dónde salen los viajes (trabajo y actividad) en celdas de 500 m, y los polos con nombre
+sal = defaultdict(float)
+for (i, j), v in trab_c.items(): sal[(i * C // 500, j * C // 500)] += v
+tv = sum(sal.values()); salidas = [[*[round(v, 4) for v in ll((i + .5) * 500, (j + .5) * 500)], round(v / tv * VIAJES_TARDE)] for (i, j), v in sal.items() if v / tv * VIAJES_TARDE >= 60]
+mp = en_ciudad(np.array([p[4] for p in polos]), np.array([p[5] for p in polos])) if polos else []
+agr = defaultdict(lambda: [0.0, 0.0, '', 0.0, 0.0])
+for (nz, lu, ha, v, x, y), ok in zip(polos, mp):
+    if not ok or not nz: continue
+    g = agr[nz]; g[0] += ha; g[1] += v; g[2] = lu; g[3] = x; g[4] = y
+ttot = sum(trab_c.values())
+polos_top = sorted(([nz, g[2], round(g[0]), round(g[1] / ttot * VIAJES_TARDE), *[round(v, 4) for v in ll(g[3], g[4])]] for nz, g in agr.items()), key=lambda r: -r[3])[:12]
+# avenidas con más regreso a casa (máximo por sentido en cualquier tramo con ese nombre)
+porcalle = defaultdict(float)
+for e, (a, b, L, hw, nom) in enumerate(aristas):
+    if hw in AVENIDA and nom: porcalle[nom] = max(porcalle[nom], float(flujo[e]))
+corredores = [[n, round(v)] for n, v in sorted(porcalle.items(), key=lambda kv: -kv[1])[:10]]
 hogares = [[*[round(v, 4) for v in ll((i + .5) * C, (j + .5) * C)], round(v)] for (i, j), v in hog_celda.items() if v > 20]
 
 res = dict(
-    generado='2026-12-13', fuente='OpenStreetMap (extracto de Coahuila del 17-nov-2026, openstreetmap.fr) · © colaboradores de OpenStreetMap, ODbL',
+    id=CFG['id'], nombre=CFG['nombre'], centro=CFG['centro'], zoom=CFG.get('zoom', 12), municipios=MUNIS, notas=CFG.get('notas', []),
+    generado=time.strftime('%Y-%m-%d'), fuente=CFG['fuente'],
     puntos_analizados=int(len(X)), paso_m=round(paso), viables=int((util > 0).sum()), recuperan_24=int((meses <= 24).sum()),
     supuestos=dict(habitantes=HABITANTES, por_hogar=POR_HOGAR, hogares=round(HOGARES), viajes_tarde=VIAJES_TARDE, beta_km=BETA_KM,
                    cap_paso=CAP_PASO, cap_local=CAP_LOCAL, tope_ordenes=TOPE_ORDENES, **PLAN),
-    sct=dict(**SCT, **(sct or {})), sucursales=[dict(nombre=n, lat=la, lng=lo) for n, la, lo in SUC],
-    mejores=mejores, tramos=tramos, puntos=puntos, hogares=hogares,
-    comida=[[round(la, 5), round(lo, 5), n] for la, lo, n in h.comida if en_torreon(np.array([xy(la, lo)[0]]), np.array([xy(la, lo)[1]]))[0]],
+    sct=sct, sucursales=[dict(nombre=n, lat=la, lng=lo) for n, la, lo in SUC], abasto=CFG.get('abasto', {}),
+    mejores=mejores, tramos=tramos, puntos=puntos, calles=calles, hogares=hogares, salidas=salidas, polos=polos_top, corredores=corredores,
+    comida=[[round(la, 5), round(lo, 5), n] for la, lo, n in h.comida if en_ciudad(np.array([xy(la, lo)[0]]), np.array([xy(la, lo)[1]]))[0]],
 )
 json.dump(res, open(SALIDA, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'viables {res["viables"]} · recuperan en 24 meses o menos {res["recuperan_24"]}')
 for k, f in enumerate(mejores[:5], 1): print(k, f['calle'], f['sentido'], f['paso'], 'pasan', f['ordenes'], 'órdenes', f['meses'], 'meses', f['lat'], f['lng'])
+
+# ── índice de ciudades para el tablero: se rehace con todas las ciudades ya calculadas ──
+DIR = os.path.dirname(SALIDA); indice = []
+for f in sorted(os.listdir(DIR)):
+    if not f.endswith('.json') or f == 'indice.json': continue
+    d = json.load(open(os.path.join(DIR, f))); S_ = d['supuestos']
+    indice.append(dict(id=d['id'], nombre=d['nombre'], habitantes=S_['habitantes'], hogares=S_['hogares'], viajes=S_['viajes_tarde'],
+                       viables=d['viables'], recuperan_24=d['recuperan_24'], sucursales=len(d['sucursales']), abasto=d.get('abasto', {}).get('tipo', 'cedis'),
+                       mejor=dict(calle=d['mejores'][0]['calle'], meses=d['mejores'][0]['meses']) if d['mejores'] else None, generado=d['generado']))
+indice.sort(key=lambda c: (c['abasto'] != 'cedis', -c['habitantes']))
+json.dump(indice, open(os.path.join(DIR, 'indice.json'), 'w'), ensure_ascii=False, indent=1)
+print('índice:', ', '.join(c['nombre'] for c in indice))

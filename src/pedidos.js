@@ -5,6 +5,10 @@
 //   POST /api/pedidos/estado  {pase, ids}      → cómo van sus pedidos (nuevo · preparando · listo · entregado)
 //   POST /api/avisos/suscribir {pase, sub}     → «Avísame cuando esté listo» (Web Push)
 //   GET  /api/avisos/llave · POST /api/avisos/ultimo {endpoint} → llave pública y el texto del último aviso (lo lee el service worker)
+//   POST /api/saldo           {pase}           → su código de referido (bonito: ricardo-lopez), su saldo, sus movimientos y los porcentajes
+//   El pedido puede traer saldo (cuánto usa) y ref {codigo, producto}: la liga por la que llegó. El referido queda ligado
+//   a quien lo refirió solo si es su primer pedido. Al entregarse: 3 % de cada pedido del referido a quien lo refirió
+//   y 2 % de lo pagado con tarjeta en la app a quien pagó. Cancelar devuelve el saldo usado. Todo se recalcula si el pedido regresa.
 // Equipo (cabecera authorization: Bearer <pase>). Cada persona tiene permisos: preparar · ventanilla · disponible · tablero · precios · usuarios.
 // Los correos del secreto DUENAS tienen todos y no se pueden quitar.
 //   GET  /api/equipo/yo                      → quién es, sus permisos, su sucursal y si ya leyó la filosofía
@@ -21,7 +25,9 @@
 //   GET/PUT /api/tablero/ajustes             → recetas, inventario, proveedores y colchón (un JSON)
 //   GET/PUT /api/tablero/precios  {precios}  → precios que cobra la app (PUT: permiso precios); vacío = precio base
 //   GET/PUT /api/tablero/agotado  {ids}      → lo que se acabó HOY (PUT: permiso disponible); al día siguiente vuelve solo
-// Menú: GET /pedir/catalogo.js sale con self.AJUSTES_POTAJE = {precios, agotado} antepuesto.
+//   GET  /api/tablero/referidos              → top referidores (personas, pedidos, venta que metieron, saldo ganado) y el saldo de la casa
+//   PUT  /api/tablero/saldo  {ref, tarjeta}  → los dos porcentajes (permiso precios)
+// Menú: GET /pedir/catalogo.js sale con self.AJUSTES_POTAJE = {precios, agotado, saldo} antepuesto.
 import { verificarPase } from "./verificar.js";
 import { avisarListo } from "./avisos.js";
 
@@ -98,7 +104,7 @@ function llevaAgotado(id, ag) {
 export async function catalogo(req, env) {
   const a = await env.ASSETS.fetch(new Request(new URL("/pedir/catalogo.js", req.url)));
   let aj = { precios: {}, agotado: { fecha: "", ids: [] } };
-  if (env.DB) { try { aj = { precios: await leer(env, "precios", {}), agotado: await leer(env, "agotado", { fecha: "", ids: [] }) }; } catch {} }
+  if (env.DB) { try { aj = { precios: await leer(env, "precios", {}), agotado: await leer(env, "agotado", { fecha: "", ids: [] }), saldo: await leer(env, "saldo", SALDO_DEF) }; } catch {} }
   const js = "self.AJUSTES_POTAJE=" + JSON.stringify(aj).replace(/</g, "\\u003c") + ";\n" + (await a.text());
   return new Response(js, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" } });
 }
@@ -111,8 +117,43 @@ async function mover(env, ctx, a, id, estado, cond = "") {
   const t = Date.now(), set = { preparando: ", prepara = COALESCE(prepara, ?1), prepara_nombre = COALESCE(prepara_nombre, ?2), tomado = COALESCE(tomado, ?3)", listo: ", listo_en = ?3, prepara = COALESCE(prepara, ?1), prepara_nombre = COALESCE(prepara_nombre, ?2)", entregado: ", entregado_en = ?3, entrega = ?1", nuevo: ", prepara = NULL, prepara_nombre = NULL, tomado = NULL", cancelado: "" }[estado];
   const r = await env.DB.prepare(`UPDATE pedidos SET estado = ?4, cambio = ?3${set} WHERE id = ?5 AND (?6 = '' OR suc = ?6)${cond} RETURNING *`).bind(a.email, nombreCorto(a), t, estado, String(id || ""), a.suc).first();
   if (r && estado === "listo" && r.canal === "app") ctx.waitUntil(avisarListo(env, r.id));
+  if (r) await ajustarSaldo(env, r);
   return r ? fila(r) : null;
 }
+// ═══ Saldo y referidos ═══
+const SALDO_DEF = { ref: 3, tarjeta: 2 };
+const r2 = (n) => Math.round(n * 100) / 100;
+const saldoDe = async (env, sub) => r2(((await env.DB.prepare("SELECT COALESCE(SUM(monto), 0) s FROM saldo WHERE sub = ?").bind(sub).first()) || {}).s || 0);
+// cada vez que un pedido de la app cambia de estado, su saldo queda como debe: idempotente, nada se duplica
+async function ajustarSaldo(env, r) {
+  if (!r || r.canal !== "app" || !r.sub) return;
+  const pc = await leer(env, "saldo", SALDO_DEF), t = Date.now(), st = [];
+  if (r.estado === "entregado") {
+    const conTarjeta = r.pagado && !r.pago ? r2(r.total - (r.saldo_usado || 0)) : 0;   // pagado en la app (no cobrado en la ventanilla)
+    if (conTarjeta > 0 && pc.tarjeta > 0) st.push(env.DB.prepare("INSERT OR IGNORE INTO saldo (sub, tipo, monto, pedido, de, creado) VALUES (?, 'tarjeta', ?, ?, '', ?)").bind(r.sub, r2(conTarjeta * pc.tarjeta / 100), r.id, t));
+    const ref = await env.DB.prepare("SELECT por FROM referidos WHERE sub = ?").bind(r.sub).first();
+    if (ref && pc.ref > 0) st.push(env.DB.prepare("INSERT OR IGNORE INTO saldo (sub, tipo, monto, pedido, de, creado) VALUES (?, 'referido', ?, ?, ?, ?)").bind(ref.por, r2(r.total * pc.ref / 100), r.id, nombreCorto({ nombre: r.cliente, email: "" }), t));
+  } else st.push(env.DB.prepare("DELETE FROM saldo WHERE pedido = ? AND tipo IN ('tarjeta', 'referido')").bind(r.id));
+  if (r.estado === "cancelado" && r.saldo_usado > 0) st.push(env.DB.prepare("INSERT OR IGNORE INTO saldo (sub, tipo, monto, pedido, de, creado) VALUES (?, 'devolucion', ?, ?, '', ?)").bind(r.sub, r.saldo_usado, r.id, t));
+  else if (r.estado !== "cancelado") st.push(env.DB.prepare("DELETE FROM saldo WHERE pedido = ? AND tipo = 'devolucion'").bind(r.id));
+  await env.DB.batch(st);
+}
+// código bonito: nombre y apellido sin acentos (ricardo-lopez); si ya existe, ricardo-lopez-2
+const sinAcentos = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+async function codigoDe(env, q) {
+  const c = await env.DB.prepare("SELECT codigo FROM codigos WHERE sub = ?").bind(q.sub).first();
+  if (c) return c.codigo;
+  const ps = sinAcentos(q.name).replace(/[^a-z\s]/g, " ").split(/\s+/).filter((w) => w && !/^(ing|lic|dr|dra|mtro|mtra|arq|sr|sra|cp)$/.test(w));
+  let base = (ps.length ? ps.slice(0, 2).join("-") : sinAcentos(String(q.email).split("@")[0]).replace(/[^a-z0-9]/g, "")).slice(0, 24) || "amigo";
+  for (let i = 1; i < 50; i++) {
+    const cod = i === 1 ? base : base + "-" + i;
+    const r = await env.DB.prepare("INSERT OR IGNORE INTO codigos (sub, codigo, nombre, correo, creado) VALUES (?, ?, ?, ?, ?)").bind(q.sub, cod, limpio(q.name, 80), limpio(q.email, 120), Date.now()).run();
+    if (r.meta.changes) return cod;
+    const y = await env.DB.prepare("SELECT codigo FROM codigos WHERE sub = ?").bind(q.sub).first(); if (y) return y.codigo;
+  }
+  return null;
+}
+
 const actual = async (env, id) => { const r = await env.DB.prepare("SELECT * FROM pedidos WHERE id = ?").bind(String(id || "")).first(); return r ? fila(r) : null; };
 
 export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
@@ -127,10 +168,39 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     if (ag.fecha === diaTorreon(x.recoge)) { const s_ = new Set(ag.ids), malos = Object.keys(JSON.parse(x.items)).filter((k) => llevaAgotado(k, s_)); if (malos.length) return json({ error: "agotado", ids: malos }, 409); }
     const hoy = await env.DB.prepare("SELECT COUNT(*) n FROM pedidos WHERE sub = ? AND creado > ?").bind(q.sub, Date.now() - 864e5).first();
     if (hoy && hoy.n >= 30) return json({ error: "demasiados" }, 429);
-    const id = crypto.randomUUID(), ahora = Date.now();
-    await env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'nuevo', ?)")
-      .bind(id, x.folio, ahora, x.recoge, x.suc, x.items, x.total, x.pagado, x.cubiertos, x.recoge_por, x.factura, x.origen, limpio(q.name, 80), limpio(q.email, 120), q.sub, ahora).run();
-    return json({ id });
+    const id = crypto.randomUUID(), ahora = Date.now(), st = [];
+    // saldo: lo que pide usar, sin pasar de lo que tiene ni del total
+    let usar = r2(Math.max(0, Number(d.pedido.saldo) || 0));
+    if (usar) usar = Math.min(usar, await saldoDe(env, q.sub), x.total);
+    // liga de referido: solo cuenta en su primer pedido y si no es su propia liga
+    let ref = null;
+    const rc = d.pedido.ref && typeof d.pedido.ref === "object" ? String(d.pedido.ref.codigo || "").toLowerCase() : "";
+    if (/^[a-z0-9-]{2,40}$/.test(rc)) {
+      const c = await env.DB.prepare("SELECT sub FROM codigos WHERE codigo = ?").bind(rc).first();
+      const ya = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM referidos WHERE sub = ?1) r, (SELECT COUNT(*) FROM pedidos WHERE sub = ?1) p").bind(q.sub).first();
+      if (c && c.sub !== q.sub && !ya.r && !ya.p) {
+        ref = rc;
+        st.push(env.DB.prepare("INSERT OR IGNORE INTO referidos (sub, por, codigo, producto, nombre, correo, creado) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(q.sub, c.sub, rc, limpio(d.pedido.ref.producto, 60), limpio(q.name, 80), limpio(q.email, 120), ahora));
+      }
+    }
+    // el saldo se descuenta solo si todavía alcanza en ese instante (el lote es una transacción):
+    // dos pedidos al mismo tiempo no gastan el mismo saldo; al segundo le toca sin saldo
+    if (usar > 0) st.unshift(env.DB.prepare("INSERT INTO saldo (sub, tipo, monto, pedido, de, creado) SELECT ?1, 'uso', ?2, ?3, '', ?4 WHERE (SELECT COALESCE(SUM(monto), 0) FROM saldo WHERE sub = ?1) >= ?5").bind(q.sub, -usar, id, ahora, usar - 0.001));
+    st.splice(usar > 0 ? 1 : 0, 0, env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, saldo_usado, ref) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'nuevo', ?, COALESCE((SELECT -monto FROM saldo WHERE pedido = ? AND tipo = 'uso'), 0), ?)")
+      .bind(id, x.folio, ahora, x.recoge, x.suc, x.items, x.total, x.pagado, x.cubiertos, x.recoge_por, x.factura, x.origen, limpio(q.name, 80), limpio(q.email, 120), q.sub, ahora, id, ref));
+    await env.DB.batch(st);
+    const hecho = await env.DB.prepare("SELECT saldo_usado FROM pedidos WHERE id = ?").bind(id).first();
+    return json({ id, saldo_usado: hecho ? hecho.saldo_usado : 0, referido: !!ref, saldo: await saldoDe(env, q.sub) });
+  }
+
+  if (p === "/api/saldo" && m === "POST") {
+    const d = await req.json().catch(() => ({}));
+    const q = await quien(d.pase, env, u); if (!q || !q.sub) return json({ error: "sin sesión" }, 401);
+    const codigo = await codigoDe(env, q);
+    const movs = (await env.DB.prepare("SELECT tipo, monto, de, creado FROM saldo WHERE sub = ? ORDER BY creado DESC LIMIT 30").bind(q.sub).all()).results || [];
+    const g = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM referidos WHERE por = ?1) personas, (SELECT COALESCE(SUM(monto), 0) FROM saldo WHERE sub = ?1 AND tipo = 'referido') ganado, (SELECT COALESCE(SUM(monto), 0) FROM saldo WHERE sub = ?1 AND tipo = 'tarjeta') tarjeta").bind(q.sub).first();
+    const por = await env.DB.prepare("SELECT c.nombre FROM referidos r JOIN codigos c ON c.sub = r.por WHERE r.sub = ?").bind(q.sub).first();
+    return json({ codigo, saldo: await saldoDe(env, q.sub), movs, personas: g.personas, ganado: r2(g.ganado), tarjeta: r2(g.tarjeta), te_refirio: por ? nombreCorto({ nombre: por.nombre, email: "" }) : null, pc: await leer(env, "saldo", SALDO_DEF) });
   }
 
   if (p === "/api/pedidos/llegue" && m === "POST") {
@@ -282,7 +352,7 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     return json({ pedido: await actual(env, id) });
   }
 
-  if (!puede(a, "tablero") && !(p === "/api/tablero/agotado" && puede(a, "disponible", "preparar", "ventanilla")) && !(p === "/api/tablero/precios" && puede(a, "precios"))) return prohibido(a);
+  if (!puede(a, "tablero") && !(p === "/api/tablero/agotado" && puede(a, "disponible", "preparar", "ventanilla")) && !(p === "/api/tablero/precios" && puede(a, "precios")) && !(p === "/api/tablero/saldo" && puede(a, "precios"))) return prohibido(a);
 
   if (p === "/api/tablero/pedidos" && m === "GET") {
     const desde = Number(u.searchParams.get("desde")), hasta = Number(u.searchParams.get("hasta"));
@@ -319,6 +389,25 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
       for (const [k, v] of Object.entries(d.precios || {}).slice(0, 120)) { const n = Math.round(Number(v) * 100) / 100; if (/^(form|pack|litro|extra|comp|res|combo)\.[a-z0-9_]{1,30}$/.test(k) && n > 0 && n <= 5000) out[k] = n; }
       await escribir(env, "precios", out); return json({ precios: out });
     }
+  }
+
+  if (p === "/api/tablero/referidos" && m === "GET") {
+    const top = (await env.DB.prepare(`SELECT c.codigo, c.nombre, c.correo,
+        (SELECT COUNT(*) FROM referidos r WHERE r.por = c.sub) personas,
+        (SELECT COUNT(*) FROM pedidos x JOIN referidos r ON x.sub = r.sub WHERE r.por = c.sub AND x.estado <> 'cancelado') pedidos,
+        (SELECT COALESCE(SUM(x.total), 0) FROM pedidos x JOIN referidos r ON x.sub = r.sub WHERE r.por = c.sub AND x.estado <> 'cancelado') venta,
+        (SELECT COALESCE(SUM(s.monto), 0) FROM saldo s WHERE s.sub = c.sub AND s.tipo = 'referido') ganado,
+        (SELECT COALESCE(SUM(s.monto), 0) FROM saldo s WHERE s.sub = c.sub) saldo
+      FROM codigos c ORDER BY venta DESC, personas DESC LIMIT 200`).all()).results || [];
+    const tot = await env.DB.prepare(`SELECT COALESCE(SUM(CASE WHEN tipo = 'referido' THEN monto END), 0) referido, COALESCE(SUM(CASE WHEN tipo = 'tarjeta' THEN monto END), 0) tarjeta,
+      COALESCE(-SUM(CASE WHEN tipo = 'uso' THEN monto END), 0) - COALESCE(SUM(CASE WHEN tipo = 'devolucion' THEN monto END), 0) usado, COALESCE(SUM(monto), 0) pendiente FROM saldo`).first();
+    const nuevos = (await env.DB.prepare("SELECT r.nombre, r.producto, r.creado, c.nombre por FROM referidos r LEFT JOIN codigos c ON c.sub = r.por ORDER BY r.creado DESC LIMIT 20").all()).results || [];
+    return json({ top: top.filter((x) => x.personas > 0), ligas: top.length, totales: tot, nuevos, pc: await leer(env, "saldo", SALDO_DEF) });
+  }
+  if (p === "/api/tablero/saldo" && m === "PUT") {
+    if (!puede(a, "precios")) return prohibido(a);
+    const d = await req.json().catch(() => ({})), v = (n) => Math.round(Math.min(10, Math.max(0, Number(n) || 0)) * 10) / 10;
+    const pc = { ref: v(d.ref), tarjeta: v(d.tarjeta) }; await escribir(env, "saldo", pc); return json({ pc });
   }
 
   if (p === "/api/tablero/agotado") {

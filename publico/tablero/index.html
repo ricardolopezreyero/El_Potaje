@@ -107,6 +107,15 @@ input.busca{border:1.5px solid var(--li);border-radius:999px;padding:11px 16px;m
 .lug .ojo{margin-top:10px;font-size:12.5px;color:#7c2d12;background:#fff7ed;border-radius:10px;padding:8px 10px;line-height:1.45}
 .pin{width:30px;height:30px;border-radius:50%;background:var(--na);color:#fff;display:grid;place-items:center;font-weight:900;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);font-family:Roboto,Arial;font-size:14px}
 .pin.suc{background:var(--az);font-size:10px}
+.pin.red{background:var(--az);font-size:13px}
+.ciudades{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.ciu{background:#fff;border:1.5px solid var(--li);border-radius:14px;padding:10px 16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit}
+.ciu b{font-size:16px;font-weight:900}.ciu span{font-size:12.5px;color:var(--su)}
+.ciu.on{border-color:var(--az);background:var(--az);color:#fff}.ciu.on span{color:#c7d2fe}
+.ciuMas{font-size:12.5px;color:var(--su);max-width:220px;line-height:1.4}
+.redCtl{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:0 18px 12px}.redCtl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--su)}.redCtl input{width:150px;padding:8px 10px;border:1.5px solid var(--li);border-radius:10px;font:inherit;font-size:14px}
+#tRed tr.mejor td{background:#ecfdf5}#tRed .letra{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--az);color:#fff;font-size:11px;font-weight:900}
+.mueve{padding:0 18px 16px}.barra{display:grid;grid-template-columns:minmax(120px,190px) 1fr 64px;gap:10px;align-items:center;font-size:13px;margin:6px 0}.barra span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.barra i{display:block;height:10px;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#dc2626)}.barra b{text-align:right}
 .metodo{padding:0 18px 16px;font-size:14px;line-height:1.6;color:var(--tx2)}.metodo ul{margin:6px 0}.metodo li{margin:4px 0 4px 18px}.metodo b{color:var(--tx)}
 tr.clic{cursor:pointer}tr.clic:hover td{background:#fafbfc}
 main{padding:24px 28px 80px;max-width:1320px}
@@ -198,6 +207,8 @@ td input:focus{outline:2px solid var(--az);border-color:transparent}
 @media(max-width:900px){.side{position:fixed;left:0;top:0;z-index:700;transform:translateX(-102%);transition:transform .25s;box-shadow:8px 0 30px rgba(0,0,0,.25)}.app.menu .side{transform:none}.app.menu .velo{display:block;position:fixed;inset:0;z-index:650;background:rgba(15,23,42,.45)}#bMenu{display:grid}.top{padding:10px 16px}main{padding:18px 16px 80px}.tres{grid-template-columns:1fr}.mapaPanel{position:static;width:auto;box-shadow:none;border-top:1px solid var(--li);border-radius:0}#mapa{height:460px}}
 @media(max-width:640px){.kanban{grid-template-columns:1fr}h1{font-size:23px}.lead{font-size:14px}select.suc{max-width:150px}.top .tt{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:10px 12px;border-radius:12px}.kpi b{font-size:20px}.kpi span{font-size:11.5px}.aviso{flex-wrap:wrap}.aviso label{margin-left:0}input.busca{min-width:0;flex:1}}
 @media print{.side,.top,.fila,.aviso,.noimp,.dias{display:none!important}main{padding:0}body{background:#fff}.card{border:0}td input{border:0;width:auto}}
+#tReferidos th:nth-child(2),#tReferidos td:nth-child(2),#tReferidos th:last-child,#tReferidos td:last-child,#tNuevosRef th,#tNuevosRef td{text-align:left}
+#tNuevosRef td{white-space:normal}
 </style>
 </head>
 <body>
@@ -213,7 +224,7 @@ td input:focus{outline:2px solid var(--az);border-color:transparent}
 <aside class="side" id="side">
   <div class="marca"><img src="/pedir/icono-192.png" alt=""><div>EL POTAJE<small>Tablero de las dueñas</small></div></div>
   <div class="estado"><i></i><span id="sEstado">Conectando…</span></div>
-  <div class="grp">OPERACIÓN</div><nav id="nav"><button data-v="hoy" class="on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><span><b>Hoy</b></span></button><button data-v="pedidos"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span><b>Pedidos</b></span><span class="n" id="nNuevos" hidden></span></button><button data-v="producir"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20V10l6-4 6 4v10"/><path d="M10 20v-5h4v5"/></svg></span><span><b>Cuánto producir</b></span></button><button data-v="compras"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11L21 7H7"/></svg></span><span><b>Compras</b></span></button><a class="ext" href="/preparar/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 21h16"/><path d="M6 17c0-4 2.7-7 6-7s6 3 6 7z"/><path d="M12 10V7M10 4h4"/></svg></span><span><b>Preparación ↗</b></span></a><a class="ext" href="/ventanilla/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 16l2-6h14l2 6v3H3z"/><circle cx="7.5" cy="16.5" r="1.5"/><circle cx="16.5" cy="16.5" r="1.5"/><path d="M6 10l2-4h8l2 4"/></svg></span><span><b>Ventanilla ↗</b></span></a><div class="grp">VENTA</div><button data-v="precios"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></span><span><b>Precios</b></span></button><button data-v="menu"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 006 0V3"/><path d="M17 21V3c-2 1-3 4-3 8h3"/></svg></span><span><b>Disponible hoy</b></span></button><button data-v="clientes"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a3.5 3.5 0 010 7M18 14c2.5.6 4 2.6 4 6"/></svg></span><span><b>Clientes</b></span></button><button data-v="corte"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span><b>Corte del día</b></span></button><div class="grp">PLANEAR</div><button data-v="historial"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b>Historial</b></span></button><button data-v="recetas"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2z"/><path d="M6 17a2 2 0 012-2h11"/></svg></span><span><b>Recetas e insumos</b></span></button><button data-v="ubicaciones"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-12a7 7 0 0114 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span><b>Ubicaciones</b></span></button><button data-v="empaques"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span><span><b>Empaques</b></span></button><div class="grp">CUENTA</div><button data-v="equipo"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span><b>Usuarios y permisos</b></span></button></nav>
+  <div class="grp">OPERACIÓN</div><nav id="nav"><button data-v="hoy" class="on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><span><b>Hoy</b></span></button><button data-v="pedidos"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span><b>Pedidos</b></span><span class="n" id="nNuevos" hidden></span></button><button data-v="producir"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20V10l6-4 6 4v10"/><path d="M10 20v-5h4v5"/></svg></span><span><b>Cuánto producir</b></span></button><button data-v="compras"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11L21 7H7"/></svg></span><span><b>Compras</b></span></button><a class="ext" href="/preparar/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 21h16"/><path d="M6 17c0-4 2.7-7 6-7s6 3 6 7z"/><path d="M12 10V7M10 4h4"/></svg></span><span><b>Preparación ↗</b></span></a><a class="ext" href="/ventanilla/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 16l2-6h14l2 6v3H3z"/><circle cx="7.5" cy="16.5" r="1.5"/><circle cx="16.5" cy="16.5" r="1.5"/><path d="M6 10l2-4h8l2 4"/></svg></span><span><b>Ventanilla ↗</b></span></a><div class="grp">VENTA</div><button data-v="precios"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></span><span><b>Precios</b></span></button><button data-v="menu"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 006 0V3"/><path d="M17 21V3c-2 1-3 4-3 8h3"/></svg></span><span><b>Disponible hoy</b></span></button><button data-v="clientes"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a3.5 3.5 0 010 7M18 14c2.5.6 4 2.6 4 6"/></svg></span><span><b>Clientes</b></span></button><button data-v="referidos"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></span><span><b>Referidos y saldo</b></span></button><button data-v="corte"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span><b>Corte del día</b></span></button><div class="grp">PLANEAR</div><button data-v="historial"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b>Historial</b></span></button><button data-v="recetas"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2z"/><path d="M6 17a2 2 0 012-2h11"/></svg></span><span><b>Recetas e insumos</b></span></button><button data-v="ubicaciones"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-12a7 7 0 0114 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span><b>Ubicaciones</b></span></button><button data-v="empaques"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span><span><b>Empaques</b></span></button><div class="grp">CUENTA</div><button data-v="equipo"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span><b>Usuarios y permisos</b></span></button></nav>
   <div class="pie"><span class="yo" id="yo"></span><div><b id="yoNom"></b><span id="yoMail"></span></div><button id="bSalir">Salir</button></div>
 </aside>
 <div class="velo" id="velo"></div>
@@ -294,6 +305,22 @@ td input:focus{outline:2px solid var(--az);border-color:transparent}
     <div class="card"><div class="scroll"><table id="tClientes"></table></div></div>
   </section>
 
+  <!-- REFERIDOS Y SALDO -->
+  <section data-vista="referidos" hidden>
+    <h1>Referidos y saldo</h1>
+    <p class="lead">Cada comensal tiene su liga y un QR por producto. Quien pide por esa liga la primera vez queda como su referido para siempre. El saldo es dinero que solo sirve para pedir en El Potaje: no se cambia por efectivo.</p>
+    <div class="kpis" id="rfKpis"></div>
+    <div class="card"><h2>Quién te trae más clientes</h2><div class="sub">Venta: lo que han comprado sus referidos (sin cancelados). Saldo ganado: el % de esa venta, ya entregada.</div><div class="scroll"><table id="tReferidos"></table></div></div>
+    <div class="dos">
+      <div class="card"><h2>Los dos porcentajes</h2>
+        <div class="sub">Se aplican a los pedidos que se entreguen desde que los cambias. Para cambiarlos se necesita el permiso de precios.</div>
+        <div class="redCtl"><label>Por referir <input type="number" id="rfRef" min="0" max="10" step="0.5"> %</label><label>Por pagar con tarjeta en la app <input type="number" id="rfTarj" min="0" max="10" step="0.5"> %</label></div>
+        <div style="padding:0 18px 8px"><button class="btn" id="rfGuardar">Guardar porcentajes</button><span class="pq" id="rfMsg" style="display:inline;margin-left:8px"></span></div>
+        <div class="sub" id="rfEj"></div></div>
+      <div class="card"><h2>Los que llegaron por una liga</h2><div class="scroll"><table id="tNuevosRef"></table></div></div>
+    </div>
+  </section>
+
   <!-- CORTE -->
   <section data-vista="corte" hidden>
     <h1>Corte del día</h1>
@@ -332,15 +359,18 @@ td input:focus{outline:2px solid var(--az);border-color:transparent}
 
   <!-- UBICACIONES -->
   <section data-vista="ubicaciones" hidden>
-    <h1>Dónde abrir el siguiente</h1>
-    <p class="lead" id="ubLead">Mapa de Torreón para decidir dónde abrir. 50,000 puntos calificados por el tráfico de regreso a casa que pasa del lado correcto de la avenida. Es un modelo con datos abiertos: dice <b>dónde ir a contar autos</b>, no dónde firmar.</p>
+    <h1>Dónde abrir</h1>
+    <p class="lead" id="ubLead">Cargando el análisis…</p>
+    <div class="ciudades" id="ubCiudades"></div>
     <div class="kpis" id="ubKpis"></div>
     <div class="tres" id="ubTres"></div>
     <div class="mapaCaja"><div id="mapa"></div>
       <div class="mapaPanel">
         <h4>QUÉ SE VE</h4>
         <label><input type="checkbox" id="lyTraf" checked> Tráfico de regreso a casa</label>
+        <label><input type="checkbox" id="lyRed" checked> La red sugerida (A, B, C…)</label>
         <label><input type="checkbox" id="lyPts" checked> Puntos que recuperan la inversión</label>
+        <label><input type="checkbox" id="lySal"> De dónde salen (trabajo)</label>
         <label><input type="checkbox" id="lyHog"> Dónde vive la gente</label>
         <label><input type="checkbox" id="lyCom"> Comida rápida (competencia)</label>
         <div class="esc"></div><div class="escT"><span>poco tráfico</span><span>mucho</span></div>
@@ -349,7 +379,12 @@ td input:focus{outline:2px solid var(--az);border-color:transparent}
         <div id="ubCapTx"></div>
       </div>
     </div>
-    <div class="card"><h2>Los 12 mejores puntos</h2><div class="sub">Separados al menos 2.5 km. Toca uno para verlo en el mapa.</div><div class="scroll"><table id="tUb"></table></div></div>
+    <div class="card"><h2>La red para esta ciudad</h2><div class="sub" id="ubRedSub"></div><div class="redCtl" id="ubRedCtl"></div><div class="scroll"><table id="tRed"></table></div><div class="metodo" id="ubRedTx"></div></div>
+    <div class="dos">
+      <div class="card"><h2>Por dónde regresan a casa</h2><div class="sub">Las avenidas con más autos rumbo a casa de 1 a 9 pm, en su sentido más cargado (modelo).</div><div class="mueve" id="ubMueve"></div></div>
+      <div class="card"><h2>De dónde salen</h2><div class="sub">Zonas de trabajo con nombre en el mapa y cuántos regresos a casa salen de ahí por la tarde (modelo).</div><div class="scroll" id="ubPolos"></div></div>
+    </div>
+    <div class="card"><h2>Los 12 mejores puntos, cada uno solo</h2><div class="sub">Separados al menos 2.5 km. Toca uno para verlo en el mapa.</div><div class="scroll"><table id="tUb"></table></div></div>
     <div class="card"><h2>Cómo se calculó y qué tan confiable es</h2><div class="metodo" id="ubMetodo"></div></div>
   </section>
 

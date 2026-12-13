@@ -1,0 +1,42 @@
+{
+  "id": "saltillo",
+  "nombre": "Saltillo",
+  "estado": "Coahuila",
+  "pbf": "osm/coahuila.osm.pbf",
+  "fuente": "OpenStreetMap (extracto de Coahuila del 17-nov-2026, openstreetmap.fr) · © colaboradores de OpenStreetMap, ODbL",
+  "bbox": [25.25, -101.30, 25.65, -100.78],
+  "centro": [25.46, -100.99],
+  "zoom": 11,
+  "limites": ["Saltillo", "Ramos Arizpe", "Arteaga"],
+  "municipios": [
+    {"nombre": "Saltillo", "habitantes": 879958, "por_hogar": 3.62},
+    {"nombre": "Ramos Arizpe", "habitantes": 122243, "por_hogar": 3.52},
+    {"nombre": "Arteaga", "habitantes": 29578, "por_hogar": 3.42}
+  ],
+  "viajes_por_hogar": 0.7,
+  "sucursales": [],
+  "sct": [
+    {"nombre": "Carretera 40 Saltillo–Monterrey, Zincamex (km 4.25)", "tdpa": 55137, "anio": 2025, "lat": 25.4865, "lng": -100.9704, "contiene": [""], "radio_m": 600},
+    {"nombre": "Carretera 40, Ramos Arizpe (km 11.3)", "tdpa": 50825, "anio": 2025, "lat": 25.5160, "lng": -100.9576, "contiene": [""], "radio_m": 600},
+    {"nombre": "Carretera 57, entrada oriente (km 17)", "tdpa": 36133, "anio": 2025, "lat": 25.4366, "lng": -100.9073, "contiene": [""], "radio_m": 600},
+    {"nombre": "Libramiento José López Portillo, cruce a Arteaga (km 2.5)", "tdpa": 22590, "anio": 2025, "lat": 25.4501, "lng": -100.8928, "contiene": [""], "radio_m": 600},
+    {"nombre": "Carretera 54, entrada sur (km 354)", "tdpa": 18724, "anio": 2025, "lat": 25.3883, "lng": -101.0060, "contiene": [""], "radio_m": 600},
+    {"nombre": "Saltillo–Arteaga (km 0)", "tdpa": 18422, "anio": 2025, "lat": 25.4422, "lng": -100.9528, "contiene": [""], "radio_m": 600}
+  ],
+  "abasto": {
+    "tipo": "nuevo",
+    "distancia_km": 257,
+    "camion_mes": 175000,
+    "camion_puntos": 4,
+    "cocina_inversion": 2500000,
+    "cocina_fijos": 175000,
+    "texto": "En Saltillo no hay CEDIS.",
+    "fuentes": "Camión refrigerado diario Torreón–Saltillo–Torreón (514 km): diésel 128 L a $27.69 [F Profeco nov-2026, rendimiento 4 km/L E] + casetas C2 2 × $427 [F 2026] + mantenimiento $0.80/km [E] ≈ $4,825 al día × 26 + chofer $24,300 [E] + renta o pago del camión $25,000 [E] ≈ $175,000 al mes; alcanza para ~4 puntos [E]. Cocina propia: nave de 350 m² a $105/m² = $36,750 [rango de anuncios $85–125/m², M] + 6 cocineros a $13,000 con 35 % de carga = $105,300 [E; mínimo 2027 $10,589, F] + gas, luz y agua $25,000 [E] + administración $8,000 [E] ≈ $175,000 al mes; inversión de equipo y adecuación $2.5 M [E]."
+  },
+  "notas": [
+    "Incluye Saltillo, Ramos Arizpe y Arteaga, y Derramadero como polo de trabajo.",
+    "Los viajes por hogar (0.7) son los mismos de Torreón para poder comparar. El estudio de movilidad de 2026 (3.46 millones de viajes al día, ~70 % en auto) sugiere que la tarde podría traer hasta el doble: el resultado es conservador.",
+    "GM Ramos Arizpe trabaja un turno desde enero de 2026 y la RAM de Derramadero arrancó con uno: los polos industriales pueden pesar menos de lo que dice su superficie.",
+    "El cambio de turno de 2 a 4 pm cae dentro del horario: es una oportunidad que el modelo no premia aparte."
+  ]
+}

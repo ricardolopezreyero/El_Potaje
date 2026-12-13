@@ -1,6 +1,6 @@
 # Monetización · lo que faltaba tocar (13-dic-2026)
 
-Cuatro palancas que todavía no habíamos discutido. No se repiten aquí las que ya se decidieron (monedero no, Comidas para 2/4, complementos, piloto, recordatorio). Las cifras son **estimaciones** sobre ventas de ~$1.08 M/mes (escenario del plan final 2) y se tienen que confirmar.
+Cuatro palancas que todavía no habíamos discutido. No se repiten aquí las que ya se decidieron (monedero prepagado no —el saldo que se gana por referir y pagar con tarjeta sí, ver [app/03](../app/03-referidos-gustos-y-primer-pedido.md)—, Comidas para 2/4, complementos, piloto, recordatorio). Las cifras son **estimaciones** sobre ventas de ~$1.08 M/mes (escenario del plan final 2) y se tienen que confirmar.
 
 1. **Cobrar dentro de la app con Orkesta Pay.** Cada pedido pagado en la app evita la comisión de la terminal. La diferencia es de ~2 puntos de venta, unos $20–25 mil al mes si casi todo se paga en la app. *Las tasas de las dos (≈1.2 % contra ≈3 %) hay que confirmarlas con Orkesta y con el banco de la terminal.* Además, el dinero llega antes del pedido, así no hay pedidos que nadie recoja. Sigue en pausa: «no hagas nada de pagos todavía».
 2. **Pedidos programados para empresas, colegios y eventos por la mañana.** El CEDIS cocina para abrir a la 1 pm y en la mañana tiene capacidad libre. Charolas «Para la casa» y Comidas para 4 a oficinas, juntas y eventos, con pedido el día anterior y entrega a una hora fija, son una línea nueva sin un local nuevo. La merma es cero porque todo va sobre pedido.

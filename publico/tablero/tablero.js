@@ -95,7 +95,7 @@ $('bMenu').onclick = () => $('vApp').classList.add('menu'); $('velo').onclick = 
 $('fSuc').onchange = (e) => { T.suc = e.target.value; localStorage.ep_suc = T.suc; pintar(); };
 function pintar() {
   avisoEjemplo();
-  ({ hoy: pintarHoy, pedidos: pintarPedidos, producir: pintarProducir, compras: pintarCompras, precios: pintarPrecios, menu: pintarAgotado, clientes: pintarClientes, corte: pintarCorte, historial: pintarHistorial, recetas: pintarRecetas, ubicaciones: pintarUbicaciones, empaques: () => {}, equipo: pintarEquipo })[T.vista]();
+  ({ hoy: pintarHoy, pedidos: pintarPedidos, producir: pintarProducir, compras: pintarCompras, precios: pintarPrecios, menu: pintarAgotado, clientes: pintarClientes, referidos: pintarReferidos, corte: pintarCorte, historial: pintarHistorial, recetas: pintarRecetas, ubicaciones: pintarUbicaciones, empaques: () => {}, equipo: pintarEquipo })[T.vista]();
 }
 
 // ═══ PEDIDOS ═══

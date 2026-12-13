@@ -1,0 +1,18 @@
+[
+ {
+  "id": "torreon",
+  "nombre": "Torreón",
+  "habitantes": 720848,
+  "hogares": 212014,
+  "viajes": 150000,
+  "viables": 14,
+  "recuperan_24": 3,
+  "sucursales": 2,
+  "abasto": "cedis",
+  "mejor": {
+   "calle": "Carretera Mieleras",
+   "meses": 12.4
+  },
+  "generado": "2026-12-13"
+ }
+]

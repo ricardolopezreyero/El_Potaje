@@ -136,6 +136,32 @@ function pintarClientes() {
 }
 function csvClientes(cs) { const e = (s) => '"' + String(s ?? '').replace(/"/g, '""') + '"'; return '﻿Cliente,Correo,Pedidos,Gastó,Ticket,Último pedido,Primer pedido,Lo que más pide\n' + cs.map((c) => [c.nombre, c.correo, c.n, Math.round(c.total), Math.round(c.total / c.n), new Date(c.ultimo).toLocaleDateString('es-MX'), new Date(c.primero).toLocaleDateString('es-MX'), c.fav].map(e).join(',')).join('\n'); }
 $('clBusca').addEventListener('input', pintarClientes);
+
+// ═══ REFERIDOS Y SALDO ═══
+// 3 % de lo que compran los referidos y 2 % de lo pagado con tarjeta en la app (se cambian aquí). Sale de /api/tablero/referidos.
+let RF = null;
+async function pintarReferidos() {
+  try { RF = await api('/api/tablero/referidos'); } catch (e) { $('rfKpis').innerHTML = '<div class="kpi"><b>—</b><span>No se pudo leer: ' + esc(e.message) + '</span></div>'; return; }
+  const t = RF.totales || {}, pc = RF.pc || { ref: 3, tarjeta: 2 }, venta = RF.top.reduce((a, x) => a + x.venta, 0);
+  $('rfKpis').innerHTML = `<div class="kpi"><b>${RF.top.length}</b><span>comensales que ya trajeron a alguien (de ${RF.ligas} con liga)</span></div>`
+    + `<div class="kpi ok"><b>${pesos(venta)}</b><span>vendido a referidos</span></div>`
+    + `<div class="kpi"><b>${pesos2(t.referido + t.tarjeta)}</b><span>saldo dado · ${pesos2(t.referido)} por referir, ${pesos2(t.tarjeta)} por tarjeta</span></div>`
+    + `<div class="kpi"><b>${pesos2(t.usado)}</b><span>saldo ya usado en pedidos</span></div>`
+    + `<div class="kpi"><b>${pesos2(t.pendiente)}</b><span>saldo por usar (lo que la casa debe en comida)</span></div>`;
+  $('tReferidos').innerHTML = '<tr><th>#</th><th>Comensal</th><th>Personas</th><th>Pedidos</th><th>Venta que trajo</th><th>Saldo ganado</th><th>Saldo hoy</th><th>Liga</th></tr>'
+    + (RF.top.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.nombre || 'Sin nombre')}</b><span class="pq">${esc(x.correo || '')}</span></td><td>${x.personas}</td><td>${x.pedidos}</td><td><b>${pesos(x.venta)}</b></td><td>${pesos2(x.ganado)}</td><td>${pesos2(x.saldo)}</td><td class="pq">/r/${esc(x.codigo)}</td></tr>`).join('')
+      || '<tr><td colspan="8" class="vacio">Todavía nadie ha traído a alguien. Cada producto de la app tiene su botón de compartir con QR.</td></tr>');
+  $('tNuevosRef').innerHTML = '<tr><th>Quién llegó</th><th>Lo invitó</th><th>Por</th><th>Cuándo</th></tr>'
+    + (RF.nuevos.map((x) => `<tr><td>${esc(x.nombre || '—')}</td><td>${esc(x.por || '—')}</td><td class="pq">${esc((x.producto || 'la liga general').replace(/-/g, ' '))}</td><td>${fechaL(x.creado)}</td></tr>`).join('') || '<tr><td colspan="4" class="vacio">Aquí aparecen conforme lleguen.</td></tr>');
+  $('rfRef').value = pc.ref; $('rfTarj').value = pc.tarjeta; ejemploRf();
+}
+const pesos2 = (v) => '$' + (+v || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function ejemploRf() { const r = +$('rfRef').value || 0, k = +$('rfTarj').value || 0; $('rfEj').innerHTML = `Ejemplo con una Comida para 4 de $525: quien la refirió gana <b>${pesos2(525 * r / 100)}</b>; quien la pagó con tarjeta en la app gana <b>${pesos2(525 * k / 100)}</b>. Juntos, ${num(r + k, 1)} % de la venta regresa como comida.`; }
+$('rfRef').addEventListener('input', ejemploRf); $('rfTarj').addEventListener('input', ejemploRf);
+$('rfGuardar').onclick = async () => {
+  try { const d = await api('/api/tablero/saldo', { method: 'PUT', body: JSON.stringify({ ref: +$('rfRef').value, tarjeta: +$('rfTarj').value }) }); $('rfRef').value = d.pc.ref; $('rfTarj').value = d.pc.tarjeta; $('rfMsg').textContent = ' Guardado: ' + d.pc.ref + ' % y ' + d.pc.tarjeta + ' %.'; ejemploRf(); }
+  catch (e) { $('rfMsg').textContent = e.s === 403 ? ' Para cambiarlos se necesita el permiso de precios.' : ' No se guardó: ' + e.message; }
+};
 $('clCsv').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvClientes(clientes())], { type: 'text/csv' })); a.download = 'el-potaje-clientes.csv'; a.click(); };
 $('clComp').onclick = () => navigator.share({ files: [new File([csvClientes(clientes())], 'el-potaje-clientes.csv', { type: 'text/csv' })], title: 'Clientes de El Potaje' }).catch(() => {});
 
@@ -159,18 +185,70 @@ function pintarCorte() {
 }
 $('coDias').onclick = (e) => { const b = e.target.closest('[data-o]'); if (!b) return; coDia = +b.dataset.o; pintarCorte(); };
 
-// ═══ UBICACIONES ═══
+// ═══ UBICACIONES · varias ciudades y la red de puntos de cada una ═══
 const pesosS = (v) => v < 0 ? '−' + pesos(-v) : pesos(v);
-let UB = null, MAPA = null, CAPAS = {};
+let UB = null, UBI = null, MAPA = null, CAPAS = {}, UBC = localStorage.ep_ciudad || 'torreon';
 const colorFlujo = (v, max) => { const t = Math.min(1, Math.sqrt(v / max)); return t < .33 ? '#fcd34d' : t < .55 ? '#f59e0b' : t < .78 ? '#dc2626' : '#7f1d1d'; };
+const KM = (a, b) => Math.hypot((a.lng - b.lng) * 111.32 * Math.cos(a.lat * Math.PI / 180), (a.lat - b.lat) * 110.54);
+const LETRA = 'ABCDEFGHIJ';
+const TIPO = { industrial: 'Industria', commercial: 'Comercio', retail: 'Comercio', university: 'Universidad', hospital: 'Hospital' };
 function calcPunto(F, hog, factor, renta, cap) {
   const S = UB.supuestos, ord = Math.min((cap * F + S.cap_local * hog) * factor, S.tope_ordenes);
   const util = ord * S.dias * S.contribucion - (S.fijos - S.renta_plan + renta);
   return { ord, util, meses: util > 0 ? S.inversion / util : Infinity };
 }
+// La red: se eligen los puntos uno por uno. Cada punto nuevo le quita a los que ya están:
+// −20 % si están a menos de 2.5 km (comparten casas) y la mitad de los autos si está en la misma avenida y sentido a menos de 4 km.
+function evalRed(set, cap) {
+  const S = UB.supuestos;
+  return set.map((p) => {
+    let pf = 1, hf = 1;
+    for (const q of set) {
+      if (q === p) continue; const d = KM(p, q);
+      if (d < 2.5) hf *= 0.8;
+      if (q.calle === p.calle && d < 4 && Math.abs(((p.rumbo - q.rumbo + 540) % 360) - 180) > 135) pf *= 0.5;
+    }
+    const ord = Math.min((cap * p.F * pf + S.cap_local * p.hog) * p.factor * hf, S.tope_ordenes);
+    return { ...p, ord, util: ord * S.dias * S.contribucion - (S.fijos - S.renta_plan + p.renta) };
+  });
+}
+function redDe(cap, nmax) {
+  const cand = UB.puntos.map((p) => ({ lat: p[0], lng: p[1], F: p[2], hog: p[3], factor: p[4], renta: p[5], calle: p[6], rumbo: p[7], solo: calcPunto(p[2], p[3], p[4], p[5], cap).util }))
+    .sort((a, b) => b.solo - a.solo).slice(0, 1500);
+  const set = [], filas = [];
+  for (let n = 1; n <= nmax; n++) {
+    let mejor = null, mt = -Infinity;
+    for (const c of cand) {
+      if (set.includes(c) || set.some((q) => KM(q, c) < 1)) continue;
+      const t = evalRed([...set, c], cap).reduce((s, p) => s + p.util, 0);
+      if (t > mt) { mt = t; mejor = c; }
+    }
+    if (!mejor) break;
+    set.push(mejor); filas.push({ n, pts: evalRed(set, cap) });
+  }
+  return filas;
+}
+function abastoDe() {
+  const A = UB.abasto || {}, g = JSON.parse(localStorage['ep_abasto_' + UB.id] || '{}');
+  return { ...A, camion_mes: g.camion_mes ?? A.camion_mes, cocina_inversion: g.cocina_inversion ?? A.cocina_inversion, cocina_fijos: g.cocina_fijos ?? A.cocina_fijos };
+}
+function filaRed(f) {
+  const S = UB.supuestos, A = abastoDe(), u = f.pts.reduce((s, p) => s + p.util, 0), ord = f.pts.reduce((s, p) => s + p.ord, 0), inv = f.n * S.inversion;
+  const ops = A.tipo === 'nuevo'
+    ? [{ modo: Math.ceil(f.n / (A.camion_puntos || 4)) > 1 ? Math.ceil(f.n / (A.camion_puntos || 4)) + ' camiones diarios desde Torreón' : 'Camión diario desde Torreón', neto: u - Math.ceil(f.n / (A.camion_puntos || 4)) * A.camion_mes, inv }, { modo: 'Cocina propia en la ciudad', neto: u - A.cocina_fijos, inv: inv + A.cocina_inversion }]
+    : [{ modo: 'CEDIS actual', neto: u, inv }];
+  ops.forEach((o) => o.meses = o.neto > 0 ? o.inv / o.neto : Infinity);
+  const o = ops.sort((a, b) => a.meses - b.meses || b.neto - a.neto)[0];
+  return { ...f, u, ord, ...o };
+}
 async function pintarUbicaciones() {
-  if (!UB) { try { UB = await fetch('ubicaciones.json').then((r) => r.json()); } catch (e) { $('ubLead').textContent = 'No se pudo cargar el análisis.'; return; } }
+  if (!UBI) { try { UBI = await fetch('ciudades/indice.json', { cache: 'no-cache' }).then((r) => r.json()); } catch (e) { $('ubLead').textContent = 'No se pudo cargar el análisis.'; return; } }
+  if (!UBI.some((c) => c.id === UBC)) UBC = UBI[0].id;
+  if (!UB || UB.id !== UBC) { UB = await fetch('ciudades/' + UBC + '.json', { cache: 'no-cache' }).then((r) => r.json()); UB._nueva = true; }
   const cap = +$('ubCap').value / 100, S = UB.supuestos;
+  $('ubCiudades').innerHTML = UBI.map((c) => `<button class="ciu${c.id === UBC ? ' on' : ''}" data-ciu="${c.id}"><b>${esc(c.nombre)}</b><span>${num(c.habitantes)} habitantes · ${c.abasto === 'cedis' ? 'CEDIS y ' + c.sucursales + ' sucursales' : 'ciudad nueva'}</span></button>`).join('') +
+    '<div class="ciuMas">Otra ciudad se agrega con el mismo método y aparece aquí.</div>';
+  $('ubLead').innerHTML = `Mapa de ${esc(UB.nombre)} para decidir dónde abrir. ${num(UB.puntos_analizados)} puntos calificados por el tráfico de regreso a casa que pasa del lado correcto de la avenida. Es un modelo con datos abiertos: dice <b>dónde ir a contar autos</b>, no dónde firmar.`;
   $('ubCapTx').innerHTML = `<b>${(cap * 100).toFixed(1)} %</b> de los autos que pasan rumbo a su casa del lado correcto, más ${(S.cap_local * 100).toFixed(2)} % de los hogares a 2 km cada día.`;
   const pts = UB.puntos.map((p) => ({ lat: p[0], lng: p[1], ...calcPunto(p[2], p[3], p[4], p[5], cap) }));
   const viables = pts.filter((p) => p.util > 0), rec24 = pts.filter((p) => p.meses <= 24);
@@ -181,41 +259,70 @@ async function pintarUbicaciones() {
     <div class="ojo">${m.clase.startsWith('trunk') ? 'Carretera: solo sirve con lateral y entrada legal. ' : ''}${m.competencia ? m.competencia + ' de comida rápida a 400 m. ' : ''}${m.cerca_sucursal ? 'A menos de 2.5 km de una sucursal actual (aproximada). ' : ''}Antes de firmar: contar autos dos semanas, de 11 a 9, por sentido.</div></button>`).join('');
   $('tUb').innerHTML = '<tr><th>#</th><th style="text-align:left">Avenida y sentido</th><th>Pasan</th><th>Hogares 2 km</th><th>Órdenes/día</th><th>Renta (est.)</th><th>Utilidad/mes</th><th>Meses</th></tr>' +
     mej.map((m, i) => `<tr class="clic" data-lug="${i}"><td>${i + 1}</td><td style="text-align:left;white-space:normal"><b>${esc(m.calle)}</b><span class="pq">hacia el ${m.sentido}${m.clase.startsWith('trunk') ? ' · carretera (lateral)' : ''}</span></td><td>${num(m.paso)}</td><td>${num(m.hogares_2km)}</td><td>${num(m.ord)}</td><td>${pesos(m.renta)}</td><td class="${m.util > 0 ? 'bien' : 'mal'}">${pesosS(m.util)}</td><td>${isFinite(m.meses) ? num(m.meses, 1) : '—'}</td></tr>`).join('');
-  const sct = UB.sct;
-  $('ubMetodo').innerHTML = `<p><b>Qué se hizo.</b> Con el mapa abierto de Torreón (${esc(UB.fuente)}):</p><ul>
+  // la red
+  const A = abastoDe(), filas = redDe(cap, 8).map(filaRed);
+  const ok = filas.filter((f) => isFinite(f.meses)), best = ok.length ? ok.reduce((a, b) => (b.neto > a.neto && b.meses <= Math.max(24, a.meses) ? b : a)) : null;
+  $('ubRedSub').innerHTML = `Los puntos se eligen uno por uno: cada uno nuevo es el que más suma a la red, ya descontando lo que le quita a los demás. ${A.tipo === 'nuevo' ? `Aquí no hay CEDIS: se compara surtir con un camión diario desde Torreón (${num(A.distancia_km)} km) contra poner una cocina propia en la ciudad.` : esc(A.texto || '')}`;
+  $('ubRedCtl').innerHTML = A.tipo === 'nuevo' ? `<label>Camión diario desde Torreón, al mes<input type="number" step="5000" data-ab="camion_mes" value="${A.camion_mes}"></label><label>Cocina propia: inversión<input type="number" step="100000" data-ab="cocina_inversion" value="${A.cocina_inversion}"></label><label>Cocina propia: fijos al mes<input type="number" step="5000" data-ab="cocina_fijos" value="${A.cocina_fijos}"></label><span class="tag na">supuestos: muévanlos</span>` : '';
+  $('tRed').innerHTML = '<tr><th>Puntos</th><th style="text-align:left">El que se suma</th><th>Órdenes/día de la red</th><th>Utilidad de los puntos</th><th style="text-align:left">Cómo se surte</th><th>Utilidad neta/mes</th><th>Inversión</th><th>Recupera</th></tr>' +
+    filas.map((f) => { const p = f.pts[f.n - 1]; return `<tr class="clic${f === best ? ' mejor' : ''}" data-red="${f.n - 1}"><td><b>${f.n}</b></td><td style="text-align:left;white-space:normal"><span class="letra">${LETRA[f.n - 1]}</span> <b>${esc(UB.calles[p.calle])}</b></td><td>${num(f.ord)}</td><td class="${f.u > 0 ? 'bien' : 'mal'}">${pesosS(f.u)}</td><td style="text-align:left">${f.modo}</td><td class="${f.neto > 0 ? 'bien' : 'mal'}">${pesosS(f.neto)}</td><td>${pesos(f.inv)}</td><td>${isFinite(f.meses) ? num(f.meses, 1) + ' meses' : 'no recupera'}</td></tr>`; }).join('');
+  $('ubRedTx').innerHTML = best ? `<p><b>Lo que conviene con ${(cap * 100).toFixed(1)} %: ${best.n} punto${best.n > 1 ? 's' : ''}</b> (${best.pts.map((p, i) => LETRA[i] + ' · ' + esc(UB.calles[p.calle])).join(', ')}), surtido con ${best.modo.replace(/^CEDIS/, "el CEDIS").replace(/^Camión/, "camión").replace(/^Cocina/, "cocina")}. Dejan ${pesosS(best.neto)} al mes y recuperan ${pesos(best.inv)} en ${num(best.meses, 1)} meses. Sumar más puntos ya no mejora la red con esta captura.</p>` : `<p><b>Con ${(cap * 100).toFixed(1)} % ninguna red recupera la inversión.</b> Muevan la captura o los costos para ver desde dónde funciona.</p>`;
+  // cómo se mueve la ciudad
+  const maxC = Math.max(1, ...UB.corredores.map((c) => c[1]));
+  $('ubMueve').innerHTML = UB.corredores.map((c) => `<div class="barra"><span>${esc(c[0])}</span><i style="width:${c[1] / maxC * 100}%"></i><b>${num(c[1])}</b></div>`).join('');
+  $('ubPolos').innerHTML = UB.polos.length ? '<table><tr><th style="text-align:left">Lugar</th><th style="text-align:left">Tipo</th><th>Hectáreas</th><th>Salen por la tarde</th></tr>' + UB.polos.map((p) => `<tr><td style="text-align:left;white-space:normal">${esc(p[0])}</td><td style="text-align:left">${TIPO[p[1]] || p[1]}</td><td>${num(p[2])}</td><td>${num(p[3])}</td></tr>`).join('') + '</table>' : '<p class="sub">El mapa abierto no tiene nombres de zonas de trabajo en esta ciudad.</p>';
+  const ms = UB.municipios.map((m) => `${esc(m.nombre)} (${num(m.habitantes)})`).join(', ');
+  $('ubMetodo').innerHTML = `<p><b>Qué se hizo.</b> Con el mapa abierto (${esc(UB.fuente)}) de ${ms}:</p><ul>
     <li><b>Dónde vive la gente:</b> el largo de calles residenciales en cuadros de 250 m, repartido entre ${num(S.hogares)} hogares (${num(S.habitantes)} habitantes del Censo 2020 ÷ ${S.por_hogar} por hogar).</li>
     <li><b>De dónde regresan:</b> 60 % del trabajo (comercios, oficinas, escuelas, hospitales y zonas industriales y comerciales del mapa) y 40 % de la actividad general según la densidad de calles.</li>
-    <li><b>Viajes:</b> ${num(S.viajes_tarde)} regresos a casa en auto por la tarde (supuesto: ~0.7 por hogar), repartidos por gravedad (entre más lejos, menos viajes; ${S.beta_km} km).</li>
+    <li><b>Viajes:</b> ${num(S.viajes_tarde)} regresos a casa en auto por la tarde (supuesto: ~${num(S.viajes_tarde / S.hogares, 2)} por hogar), repartidos por gravedad (entre más lejos, menos viajes; ${S.beta_km} km).</li>
     <li><b>Rutas:</b> cada viaje toma la ruta más rápida en las calles reales, respetando sentidos; cuando una avenida se satura se vuelve lenta y parte del tráfico toma las alternas.</li>
     <li><b>Los ${num(UB.puntos_analizados)} puntos:</b> uno cada ${UB.paso_m} m sobre avenidas, carreteras y bulevares, siempre del lado derecho del sentido que va a las casas, para entrar sin vuelta izquierda ni retorno.</li>
-    <li><b>Órdenes:</b> el porcentaje que eligen arriba de quienes pasan, más ${(S.cap_local * 100).toFixed(2)} % de los hogares a 2 km por día; tope de ${S.tope_ordenes} por la capacidad de un carril. Se descuenta si es carretera (necesita lateral), si hay comida rápida a 400 m y si está a menos de 2.5 km de una sucursal actual.</li>
-    <li><b>Dinero:</b> los números del plan Dúo: ${pesos(S.contribucion)} de contribución por orden, ${pesos(S.fijos)} de fijos al mes, ${S.dias} días y ${pesos(S.inversion)} de inversión. La renta cambia con el comercio alrededor (estimado: más comercio, más cara).</li></ul>
-    <p><b>Contraste con un aforo real.</b> La SCT midió ${num(sct.tdpa)} vehículos al día por sentido en ${esc(sct.nombre)} (${sct.anio}, todo el día y todos los motivos). El modelo da ${num(sct.modelo || 0)} regresos a casa por la tarde en ese tramo, unos ${sct.modelo ? num(sct.modelo / sct.tdpa * 100) : '—'} % del total. Es razonable, pero es un solo punto de contraste.</p>
-    <p><b>Qué tan confiable es.</b> Sirve para ordenar dónde buscar, no para firmar. No ve terrenos en venta ni precios reales, no sabe de retornos ni accesos, el mapa abierto tiene pocos comercios registrados en el centro y no incluye Gómez Palacio ni Lerdo. Las sucursales actuales están en ubicaciones aproximadas. Antes de firmar, lo que pidió la auditoría: contar autos dos semanas, de lunes a sábado de 11 a 9, por sentido y por acceso, y revisar entrada y salida legales.</p>`;
-  await mapa(pts, mej);
+    <li><b>Órdenes:</b> el porcentaje que eligen arriba de quienes pasan, más ${(S.cap_local * 100).toFixed(2)} % de los hogares a 2 km por día; tope de ${S.tope_ordenes} por la capacidad de un carril. Se descuenta si es carretera (necesita lateral), si hay comida rápida a 400 m y si está a menos de 2.5 km de una sucursal o de otro punto de la red.</li>
+    <li><b>Dinero:</b> los números del plan Dúo: ${pesos(S.contribucion)} de contribución por orden, ${pesos(S.fijos)} de fijos al mes, ${S.dias} días y ${pesos(S.inversion)} de inversión por punto. La renta cambia con el comercio alrededor (estimado: más comercio, más cara).</li></ul>
+    <p><b>Contraste con aforos reales.</b> ${UB.sct.length ? UB.sct.map((a) => `${esc(a.nombre)}: ${num(a.tdpa)} vehículos al día por sentido (${a.anio}, todo el día y todos los motivos); el modelo da ${a.modelo ? num(a.modelo) + ' regresos a casa por la tarde, ' + num(a.modelo / a.tdpa * 100) + ' %' : 'sin tramo en el mapa'}.`).join(' ') + ' En Torreón la referencia fue ≈ 20 %; un tramo muy lejos de eso pide revisar el modelo ahí.' : 'Sin aforos para contrastar.'}</p>
+    <p><b>Qué tan confiable es.</b> Sirve para ordenar dónde buscar, no para firmar. No ve terrenos en venta ni precios reales, no sabe de retornos ni accesos y el mapa abierto tiene pocos comercios y poca comida rápida registrados. ${(UB.notas || []).map(esc).join(' ')} Antes de firmar: contar autos dos semanas, de lunes a sábado de 11 a 9, por sentido y por acceso, y revisar entrada y salida legales.</p>`;
+  await mapa(pts, mej, best || filas[0]);
 }
-async function mapa(pts, mej) {
+function capasCiudad() {
+  Object.values(CAPAS).forEach((c) => c && c.remove()); CAPAS = {};
+  MAPA.setView(UB.centro, UB.zoom || 12);
+  const max = Math.max(...UB.tramos.map((t) => t[4]));
+  CAPAS.traf = L.layerGroup(UB.tramos.slice().sort((a, b) => a[4] - b[4]).map((t) => L.polyline([[t[0], t[1]], [t[2], t[3]]], { color: colorFlujo(t[4], max), weight: 1.5 + 6 * Math.sqrt(t[4] / max), opacity: .85, interactive: false })));
+  const hmax = Math.max(...UB.hogares.map((x) => x[2]));
+  CAPAS.hog = L.layerGroup(UB.hogares.map((x) => L.rectangle([[x[0] - .00113, x[1] - .00124], [x[0] + .00113, x[1] + .00124]], { stroke: false, fillColor: '#2B2E83', fillOpacity: .08 + .5 * x[2] / hmax, interactive: false })));
+  const smax = Math.max(1, ...UB.salidas.map((x) => x[2]));
+  CAPAS.sal = L.layerGroup(UB.salidas.map((x) => L.circleMarker([x[0], x[1]], { radius: 3 + 14 * Math.sqrt(x[2] / smax), stroke: false, fillColor: '#E67E22', fillOpacity: .35 }).bindTooltip(`Salen ≈ ${num(x[2])} viajes a casa por la tarde`)));
+  CAPAS.com = L.layerGroup(UB.comida.map((c) => L.circleMarker([c[0], c[1]], { radius: 4, color: '#374151', weight: 1, fillColor: '#9ca3af', fillOpacity: .9 }).bindTooltip(c[2] || 'Comida rápida')));
+  CAPAS.suc = L.layerGroup(UB.sucursales.map((s) => L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: '<div class="pin suc">EP</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) }).bindTooltip(s.nombre + ' (ubicación aproximada)'))).addTo(MAPA);
+  [['Traf', 'traf'], ['Hog', 'hog'], ['Sal', 'sal'], ['Com', 'com']].forEach(([k, c]) => { if ($('ly' + k).checked) CAPAS[c].addTo(MAPA); });
+}
+async function mapa(pts, mej, red) {
   for (let i = 0; !window.L && i < 40; i++) await new Promise((r) => setTimeout(r, 100));
   if (!window.L) return;
   if (!MAPA) {
-    MAPA = L.map('mapa', { zoomControl: true, preferCanvas: true }).setView([25.535, -103.40], 12);
+    MAPA = L.map('mapa', { zoomControl: true, preferCanvas: true });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>' }).addTo(MAPA);
-    const max = Math.max(...UB.tramos.map((t) => t[4]));
-    CAPAS.traf = L.layerGroup(UB.tramos.sort((a, b) => a[4] - b[4]).map((t) => L.polyline([[t[0], t[1]], [t[2], t[3]]], { color: colorFlujo(t[4], max), weight: 1.5 + 6 * Math.sqrt(t[4] / max), opacity: .85, interactive: false })));
-    const hmax = Math.max(...UB.hogares.map((x) => x[2]));
-    CAPAS.hog = L.layerGroup(UB.hogares.map((x) => L.rectangle([[x[0] - .00113, x[1] - .00124], [x[0] + .00113, x[1] + .00124]], { stroke: false, fillColor: '#2B2E83', fillOpacity: .08 + .5 * x[2] / hmax, interactive: false })));
-    CAPAS.com = L.layerGroup(UB.comida.map((c) => L.circleMarker([c[0], c[1]], { radius: 4, color: '#374151', weight: 1, fillColor: '#9ca3af', fillOpacity: .9 }).bindTooltip(c[2] || 'Comida rápida')));
-    CAPAS.suc = L.layerGroup(UB.sucursales.map((s) => L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: '<div class="pin suc">EP</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) }).bindTooltip(s.nombre + ' (ubicación aproximada)'))).addTo(MAPA);
-    CAPAS.traf.addTo(MAPA);
-    ['Traf', 'Hog', 'Com'].forEach((k) => $('ly' + k).onchange = (e) => e.target.checked ? CAPAS[k.toLowerCase()].addTo(MAPA) : CAPAS[k.toLowerCase()].remove());
-    $('lyPts').onchange = (e) => e.target.checked ? CAPAS.pts.addTo(MAPA) : CAPAS.pts.remove();
+    [['Traf', 'traf'], ['Hog', 'hog'], ['Sal', 'sal'], ['Com', 'com'], ['Pts', 'pts'], ['Red', 'red']].forEach(([k, c]) => $('ly' + k).onchange = (e) => e.target.checked ? CAPAS[c].addTo(MAPA) : CAPAS[c].remove());
     $('ubCap').oninput = () => pintarUbicaciones();
-    document.querySelector('[data-vista="ubicaciones"]').addEventListener('click', (e) => { const b = e.target.closest('[data-lug]'); if (!b) return; const m = UB.mejores[+b.dataset.lug]; MAPA.setView([m.lat, m.lng], 16); document.getElementById('mapa').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    const sec = document.querySelector('[data-vista="ubicaciones"]');
+    sec.addEventListener('click', (e) => {
+      const c = e.target.closest('[data-ciu]'); if (c) { UBC = localStorage.ep_ciudad = c.dataset.ciu; pintarUbicaciones(); return; }
+      const b = e.target.closest('[data-lug]'), r = e.target.closest('[data-red]');
+      const m = b ? UB.mejores[+b.dataset.lug] : r ? CAPAS._red[+r.dataset.red] : null; if (!m) return;
+      MAPA.setView([m.lat, m.lng], 16); $('mapa').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    sec.addEventListener('change', (e) => { const i = e.target.closest('[data-ab]'); if (!i) return; const g = JSON.parse(localStorage['ep_abasto_' + UB.id] || '{}'); g[i.dataset.ab] = +i.value; localStorage['ep_abasto_' + UB.id] = JSON.stringify(g); pintarUbicaciones(); });
   }
+  if (UB._nueva) { capasCiudad(); UB._nueva = false; }
   setTimeout(() => MAPA.invalidateSize(), 50);
-  if (CAPAS.pts) CAPAS.pts.remove(); if (CAPAS.top) CAPAS.top.remove();
+  ['pts', 'top', 'red'].forEach((k) => CAPAS[k] && CAPAS[k].remove());
   CAPAS.pts = L.layerGroup(pts.filter((p) => p.util > 0).map((p) => L.circleMarker([p.lat, p.lng], { radius: 5, color: '#fff', weight: 1.5, fillColor: p.meses <= 24 ? '#15803d' : '#86efac', fillOpacity: .95 }).bindTooltip(`${num(p.ord)} órdenes al día · ${isFinite(p.meses) ? num(p.meses, 1) + ' meses' : ''}`)));
   if ($('lyPts').checked) CAPAS.pts.addTo(MAPA);
   CAPAS.top = L.layerGroup(mej.map((m, i) => L.marker([m.lat, m.lng], { zIndexOffset: 1000 - i, icon: L.divIcon({ className: '', html: `<div class="pin" style="${i > 2 ? 'background:#fff;color:#E67E22;width:24px;height:24px;font-size:11px' : ''}">${i + 1}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) })
     .bindPopup(`<b>${i + 1}. ${esc(m.calle)}</b><br>Hacia el ${m.sentido}<br>Pasan rumbo a casa: <b>${num(m.paso)}</b><br>Órdenes al día: <b>${num(m.ord)}</b><br>Utilidad al mes: <b>${pesosS(m.util)}</b><br>${isFinite(m.meses) ? 'Recupera en <b>' + num(m.meses, 1) + ' meses</b>' : 'No recupera con esta captura'}`))).addTo(MAPA);
+  CAPAS._red = red ? red.pts : [];
+  CAPAS.red = L.layerGroup(CAPAS._red.map((p, i) => L.marker([p.lat, p.lng], { zIndexOffset: 2000, icon: L.divIcon({ className: '', html: `<div class="pin red">${LETRA[i]}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) })
+    .bindPopup(`<b>Red · ${LETRA[i]}. ${esc(UB.calles[p.calle])}</b><br>Órdenes al día en la red: <b>${num(p.ord)}</b><br>Utilidad al mes: <b>${pesosS(p.util)}</b>`)));
+  if ($('lyRed').checked) CAPAS.red.addTo(MAPA);
 }
