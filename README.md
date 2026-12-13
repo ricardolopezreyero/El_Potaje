@@ -8,7 +8,7 @@ El proyecto completo en una sola página: modelo 3D, planos (A-00 a A-05 y la ca
 
 ## App de pedidos · https://elpotaje.capitaltorreon.com/pedir/
 
-App de navegador instalable (iPhone: Compartir → Agregar a inicio; Android: botón Instalar; la invitación sale al terminar el primer pedido). El menú se ve sin registrarse; nombre y celular se piden dentro de la hoja al confirmar la primera vez. **Agregar → Ver pedido → Pagar y pedir**.
+App de navegador instalable (iPhone: Compartir → Agregar a inicio; Android: botón Instalar; la invitación sale al terminar el primer pedido). Sin login no se ve nada: **Login** con Google por el login de la casa (`login.capitaltorreon.com`, que para El Potaje se ve solo con su marca). La primera vez hay un onboarding de siete pantallas animadas que termina eligiendo cómo pagar (tarjeta guardada como token o en el local; efectivo se acepta, pero se pide evitarlo). **Agregar → Ver pedido → Pagar y pedir**. Las diez mejoras de esta vuelta están en [docs/app/02-login-onboarding-y-diez-mejoras.md](docs/app/02-login-onboarding-y-diez-mejoras.md): ¿para cuántos?, pedido en curso, voy en camino, avísame cuando esté listo, elegir día, quién recoge, factura, la sucursal más cercana y calificar con una cara.
 
 - **Para la casa primero:** Paquete de 8 ($209, $26 la pieza), Paquete de 16 ($399), «Para la casa» (16 enchiladas + 1 L de arroz + 1 L de frijoles, $529) y litros de frijoles, arroz y salsa. Dos accesos arriba: 🏠 Para la casa / 🍽 Para comer ya. Una Orden de 6 sugiere cambiar a Paquete de 8 por la diferencia real. Modelo en [08-volumen-para-la-casa.md](docs/menu/08-volumen-para-la-casa.md).
 - **Mesas después:** Mesa de 2 ($285, $142.50 por persona) y Mesa de 4 ($525), con el sabor en la misma tarjeta. Dos Platos del mismo sabor + dos aguas cobran solos el precio de Mesa de 2; Plato + agua es Naranja y + torta, Morado. La sugerencia dice la diferencia real del carrito.
@@ -17,7 +17,7 @@ App de navegador instalable (iPhone: Compartir → Agregar a inicio; Android: bo
 - **Hora:** de 1:00 a 9:00 pm, lunes a sábado; 15 min mínimo (25 con Mesa de 4). Atajos «Lo antes posible» y «Mi hora». Domingo o de noche ofrece el siguiente día abierto.
 - **Al llegar:** «Llegué · bahía 1/2». Recordatorio semanal voluntario, sin cobro automático. Cerrar sesión borra historial, tarjeta y carrito.
 
-**Demostración:** el código del celular, la tarjeta guardada (Visa •••• 4242) y el envío a la cocina son simulados; no se cobra nada. Todo vive en `publico/pedir/` (horario, precios y sucursales arriba del script). Al cambiarla, subir `VERSION` en `sw.js`.
+**Demostración:** la tarjeta guardada (Visa •••• 4242) y el envío a la cocina son simulados; no se cobra nada. Todo vive en `publico/pedir/` (horario, precios y sucursales arriba del script). Al cambiarla, subir `VERSION` en `sw.js`.
 
 ## Menú simple (dic-2026)
 
