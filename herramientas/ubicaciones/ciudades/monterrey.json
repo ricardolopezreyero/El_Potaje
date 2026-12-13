@@ -1,0 +1,303 @@
+{
+  "id": "monterrey",
+  "nombre": "Monterrey",
+  "fase": 2,
+  "estado": "Nuevo León",
+  "pbf": "osm/nuevo-leon.osm.pbf",
+  "fuente": "OpenStreetMap (extracto de Nuevo León del 13-dic-2026, openstreetmap.fr) · © colaboradores de OpenStreetMap, ODbL",
+  "bbox": [
+    25.4,
+    -100.62,
+    26.0,
+    -99.95
+  ],
+  "centro": [
+    25.69,
+    -100.31
+  ],
+  "zoom": 11,
+  "limites": [
+    "Monterrey",
+    "Apodaca",
+    "Guadalupe",
+    "General Escobedo",
+    "Juárez",
+    "San Nicolás de los Garza",
+    "García",
+    "Santa Catarina",
+    "Pesquería",
+    "San Pedro Garza García",
+    "Cadereyta Jiménez",
+    "El Carmen",
+    "General Zuazua",
+    "Salinas Victoria",
+    "Ciénega de Flores",
+    "Santiago"
+  ],
+  "municipios": [
+    {
+      "nombre": "Monterrey",
+      "habitantes": 1142994,
+      "por_hogar": 3.475,
+      "autos": 0.629,
+      "empleo": 638978
+    },
+    {
+      "nombre": "Apodaca",
+      "habitantes": 656464,
+      "por_hogar": 3.613,
+      "autos": 0.667,
+      "empleo": 291672
+    },
+    {
+      "nombre": "Guadalupe",
+      "habitantes": 643143,
+      "por_hogar": 3.524,
+      "autos": 0.641,
+      "empleo": 161083
+    },
+    {
+      "nombre": "General Escobedo",
+      "habitantes": 481213,
+      "por_hogar": 3.653,
+      "autos": 0.554
+    },
+    {
+      "nombre": "Juárez",
+      "habitantes": 471523,
+      "por_hogar": 3.508,
+      "autos": 0.461
+    },
+    {
+      "nombre": "San Nicolás de los Garza",
+      "habitantes": 412199,
+      "por_hogar": 3.385,
+      "autos": 0.693,
+      "empleo": 163172
+    },
+    {
+      "nombre": "García",
+      "habitantes": 397205,
+      "por_hogar": 3.457,
+      "autos": 0.464
+    },
+    {
+      "nombre": "Santa Catarina",
+      "habitantes": 306322,
+      "por_hogar": 3.695,
+      "autos": 0.611,
+      "empleo": 105766
+    },
+    {
+      "nombre": "Pesquería",
+      "habitantes": 147624,
+      "por_hogar": 3.38,
+      "autos": 0.3
+    },
+    {
+      "nombre": "San Pedro Garza García",
+      "habitantes": 132169,
+      "por_hogar": 3.503,
+      "autos": 0.79,
+      "empleo": 178269
+    },
+    {
+      "nombre": "Cadereyta Jiménez",
+      "habitantes": 122337,
+      "por_hogar": 3.275,
+      "autos": 0.538
+    },
+    {
+      "nombre": "El Carmen",
+      "habitantes": 104478,
+      "por_hogar": 3.478,
+      "autos": 0.335
+    },
+    {
+      "nombre": "General Zuazua",
+      "habitantes": 102149,
+      "por_hogar": 3.447,
+      "autos": 0.38
+    },
+    {
+      "nombre": "Salinas Victoria",
+      "habitantes": 86766,
+      "por_hogar": 3.412,
+      "autos": 0.39
+    },
+    {
+      "nombre": "Ciénega de Flores",
+      "habitantes": 68747,
+      "por_hogar": 3.361,
+      "autos": 0.346
+    },
+    {
+      "nombre": "Santiago",
+      "habitantes": 46784,
+      "por_hogar": 3.244,
+      "autos": 0.742
+    }
+  ],
+  "autos_ref": 0.65,
+  "viajes_por_hogar": 0.7,
+  "n_puntos": 150000,
+  "red_max": 60,
+  "rejilla_m": 300,
+  "sucursales": [],
+  "sct": [
+    {
+      "nombre": "Carretera 85 a Laredo, Escobedo (km 12.1)",
+      "tdpa": 65873,
+      "anio": 2024,
+      "lat": 25.8006,
+      "lng": -100.2771,
+      "contiene": [
+        ""
+      ],
+      "radio_m": 700
+    },
+    {
+      "nombre": "Carretera 40 libre a Saltillo, entrada a Monterrey (km 79.2)",
+      "tdpa": 74706,
+      "anio": 2024,
+      "lat": 25.6744,
+      "lng": -100.4264,
+      "contiene": [
+        ""
+      ],
+      "radio_m": 700
+    },
+    {
+      "nombre": "Carretera 40, Santa Catarina 1.er acceso (km 62.5)",
+      "tdpa": 38140,
+      "anio": 2024,
+      "lat": 25.6876,
+      "lng": -100.4956,
+      "contiene": [
+        ""
+      ],
+      "radio_m": 700
+    },
+    {
+      "nombre": "Carretera Nacional, Monterrey (km 287)",
+      "tdpa": 87029,
+      "anio": 2024,
+      "lat": 25.6025,
+      "lng": -100.2665,
+      "contiene": [
+        ""
+      ],
+      "radio_m": 700
+    },
+    {
+      "nombre": "Carretera 54, Miguel Alemán en Apodaca (km 19.1)",
+      "tdpa": 77215,
+      "anio": 2024,
+      "lat": 25.7507,
+      "lng": -100.2,
+      "contiene": [
+        ""
+      ],
+      "radio_m": 700
+    },
+    {
+      "nombre": "Carretera 40 a Reynosa, Villa Juárez (km 19.1)",
+      "tdpa": 30726,
+      "anio": 2024,
+      "lat": 25.6521,
+      "lng": -100.1085,
+      "contiene": [
+        ""
+      ],
+      "radio_m": 700
+    },
+    {
+      "nombre": "Carretera 53 a Monclova, Libramiento (km 3.5)",
+      "tdpa": 17096,
+      "anio": 2024,
+      "lat": 25.8326,
+      "lng": -100.3085,
+      "contiene": [
+        ""
+      ],
+      "radio_m": 700
+    }
+  ],
+  "inmueble": {
+    "lote_m2": 800,
+    "tasa": 14.5,
+    "plusvalia": 7.5,
+    "gastos": 7,
+    "enganche": 30,
+    "plazo_meses": 120,
+    "base": {
+      "renta_m2": 30,
+      "precio_m2": 3500
+    },
+    "por_municipio": {
+      "San Pedro Garza García": {
+        "renta_m2": 155,
+        "precio_m2": 36000
+      },
+      "Monterrey": {
+        "renta_m2": 120,
+        "precio_m2": 18000
+      },
+      "San Nicolás de los Garza": {
+        "renta_m2": 70,
+        "precio_m2": 11800
+      },
+      "Guadalupe": {
+        "renta_m2": 55,
+        "precio_m2": 8000
+      },
+      "Apodaca": {
+        "renta_m2": 80,
+        "precio_m2": 9000
+      },
+      "General Escobedo": {
+        "renta_m2": 60,
+        "precio_m2": 7000
+      },
+      "Santa Catarina": {
+        "renta_m2": 45,
+        "precio_m2": 6000
+      },
+      "Juárez": {
+        "renta_m2": 35,
+        "precio_m2": 4200
+      },
+      "García": {
+        "renta_m2": 35,
+        "precio_m2": 4300
+      }
+    },
+    "fuentes": "Precios de oferta en portales (pincali, vivanuncios, inmuebles24, propiedades.com, dic-2026) [M] divididos entre su superficie [E]: San Pedro Vasconcelos $44,692/m², Calzada del Valle ~$32,300; Valle Oriente ~$27,600–31,650; Garza Sada ~$33,900; San Nicolás ~$11,800; Guadalupe $4,600–11,600; Santa Catarina ~$4,300; Juárez $3,700–4,700; García $3,500–5,160. Renta de terreno: Garza Sada $147/m², Gonzalitos $175, La Condesa $120, Apodaca $57–135, Escobedo $50–78 [M]. San Pedro no tiene renta de terreno anunciada: sale del precio × 5.2 % al año (el único cruce renta/precio que se pudo hacer, Garza Sada) [E]. Apodaca y Escobedo no tienen precio de venta: [E]. Tasa: crédito a pymes 13.7 % (ABM 2026) [F], BBVA 14.5 % fija [M]. Plusvalía: vivienda ZM Monterrey +7.55 % anual (SHF, 2T2026) [F, se usa como referencia]."
+  },
+  "abasto": {
+    "tipo": "nuevo",
+    "distancia_km": 364,
+    "camion_desde": "Torreón",
+    "camion_mes": null,
+    "cocina_puntos": 10,
+    "cocina_inversion": 3500000,
+    "cocina_fijos": 280000,
+    "texto": "En Monterrey no hay CEDIS y Torreón queda a 364 km (4 h): se surte con cocina propia.",
+    "surte_a": [
+      {
+        "ciudad": "saltillo",
+        "km": 88,
+        "camion_mes": 100000
+      }
+    ],
+    "fuentes": "Camión desde Torreón no conviene: 727 km ida y vuelta, ~4 h por sentido, casetas C2 ~$753 por sentido (CAPUFE $444 + CAMS $309) [F], ≈ $255,000 al mes por cada 4 puntos y dos choferes [E]. Cocina propia para hasta 10 puntos: nave de 400 m² a $180/m² = $72,000 (naves chicas $130–288/m², M) + 9 cocineros a $13,000 con 35 % de carga = $158,000 [E; mínimo 2027 $10,589, F] + gas, luz y agua $35,000 [E] + administración $15,000 [E] ≈ $280,000 al mes; equipo y adecuación $3.5 M [E]. Desde esa cocina, Saltillo (88 km) se surte con un camión de ≈ $100,000 al mes: diésel 44 L × $27 + casetas C2 2 × $309 + mantenimiento $0.80/km ≈ $1,950 al día × 26, más chofer $24,300 y camión $25,000 [E]."
+  },
+  "notas": [
+    "Son 16 municipios y 5.3 millones de habitantes (Censo 2020). Cada municipio tiene sus hogares del Censo, y los viajes pesan según cuántas viviendas tienen auto: García, Juárez, Pesquería y el norte tienen entre 30 y 46 %, contra 79 % en San Pedro.",
+    "No hay encuesta origen-destino reciente (la última pública es de 2012). Los 0.7 viajes por hogar con auto son los de Torreón, para poder comparar.",
+    "El trabajo de Monterrey, Apodaca, San Pedro, San Nicolás, Guadalupe y Santa Catarina se reparte con su empleo IMSS de mayo de 2026 (Data Nuevo León): el mapa abierto le daba a San Pedro 2.9 % de las salidas y el IMSS le cuenta 9 % del estado. El IMSS registra en el domicilio del patrón, así que los corporativos pueden inflar un poco a San Pedro y Monterrey.",
+    "San Pedro: su reglamento no prohíbe los drive-thru, pero la fila tiene que caber dentro del lote y la entrada debe ir por la avenida principal (arts. 107, 108 y 114). Más de 24 cajones pide estudio de movilidad.",
+    "Transporte de personal: 14.6 % de quienes van a trabajar en Nuevo León (INEGI 2025). Pesa en los parques industriales del norte y del oriente: esos regresos no pasan por un drive-thru.",
+    "La hora pico de la tarde va de 5 a 9 pm: cae completa dentro del horario."
+  ]
+}

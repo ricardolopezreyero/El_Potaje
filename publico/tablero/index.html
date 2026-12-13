@@ -209,6 +209,12 @@ td input:focus{outline:2px solid var(--az);border-color:transparent}
 @media print{.side,.top,.fila,.aviso,.noimp,.dias{display:none!important}main{padding:0}body{background:#fff}.card{border:0}td input{border:0;width:auto}}
 #tReferidos th:nth-child(2),#tReferidos td:nth-child(2),#tReferidos th:last-child,#tReferidos td:last-child,#tNuevosRef th,#tNuevosRef td{text-align:left}
 #tNuevosRef td{white-space:normal}
+.planCap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.planCap button{border:1px solid #d6d8e6;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;color:#2B2E83;cursor:pointer}
+.planCap button.on{background:#2B2E83;color:#fff;border-color:#2B2E83}
+.planCap span{color:#6b7280;font-size:.92em}
+.card.plan table tr.mejor td{background:#eefaf1}
+.card.plan ol{margin:6px 0 0 18px;padding:0}.card.plan li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -362,6 +368,7 @@ td input:focus{outline:2px solid var(--az);border-color:transparent}
     <h1>Dónde abrir</h1>
     <p class="lead" id="ubLead">Cargando el análisis…</p>
     <div class="ciudades" id="ubCiudades"></div>
+    <div class="card plan"><h2>El plan: una ciudad tras otra</h2><div class="sub">Cada ciudad con la red y el surtido que más dinero dejan en 24 meses, ya pagada la inversión. El orden sale de los números: Torreón primero, porque ya tiene CEDIS; Monterrey después, porque su cocina también surte Saltillo. Toquen una ciudad para ver su mapa.</div><div id="ubPlan"></div></div>
     <div class="kpis" id="ubKpis"></div>
     <div class="tres" id="ubTres"></div>
     <div class="mapaCaja"><div id="mapa"></div>
@@ -380,6 +387,7 @@ td input:focus{outline:2px solid var(--az);border-color:transparent}
       </div>
     </div>
     <div class="card"><h2>La red para esta ciudad</h2><div class="sub" id="ubRedSub"></div><div class="redCtl" id="ubRedCtl"></div><div class="scroll"><table id="tRed"></table></div><div class="metodo" id="ubRedTx"></div></div>
+    <div class="card"><h2>¿Rentar o comprar el terreno?</h2><div id="ubInm"></div></div>
     <div class="dos">
       <div class="card"><h2>Por dónde regresan a casa</h2><div class="sub">Las avenidas con más autos rumbo a casa de 1 a 9 pm, en su sentido más cargado (modelo).</div><div class="mueve" id="ubMueve"></div></div>
       <div class="card"><h2>De dónde salen</h2><div class="sub">Zonas de trabajo con nombre en el mapa y cuántos regresos a casa salen de ahí por la tarde (modelo).</div><div class="scroll" id="ubPolos"></div></div>

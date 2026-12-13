@@ -1,6 +1,6 @@
 # Ciudades · dónde abrir El Potaje en cada una
 
-**En vivo:** https://elpotaje.capitaltorreon.com/tablero/#ubicaciones (botones de ciudad arriba del mapa)
+**En vivo:** https://elpotaje.capitaltorreon.com/tablero/#ubicaciones. Arriba está el plan de las ciudades; con los botones de cada ciudad se abre su mapa.
 
 Cada ciudad se agrega con la skill **`potaje-ciudad`** (`herramientas/ubicaciones/SKILL.md`):
 
@@ -11,43 +11,65 @@ Cada ciudad se agrega con la skill **`potaje-ciudad`** (`herramientas/ubicacione
 
 El tablero la muestra sin tocar código.
 
-## Las ciudades
+## El plan (13-dic-2026)
 
-| Ciudad | Habitantes | Surtido | Con 1 % de captura | Con 2 % | Documento |
+| Fase | Ciudad | Con 1 % | Con 1.5 % | Con 2 % | Documento |
 |---|---|---|---|---|---|
-| Torreón | 720,848 | CEDIS actual | 1 punto: Carretera Mieleras, 12.4 meses | 8 puntos con el CEDIS: $10.4 M, 11 meses | [03-ubicaciones](03-ubicaciones.md) |
-| Saltillo | 1,031,779 (con Ramos Arizpe y Arteaga) | sin CEDIS: camión desde Torreón o cocina propia | no paga | 4 puntos con camión, 11 meses; 8 con cocina, 17 meses | [ciudades/saltillo](ciudades/saltillo.md) |
+| 1 | **Torreón** (720 mil hab., CEDIS) | 1 punto: Carretera Mieleras, 16.7 meses | 2 puntos, $2.6 M, 9.2 meses | 4 puntos, $5.2 M, 8 meses | [03-ubicaciones](03-ubicaciones.md) |
+| 2 | **Monterrey** (5.3 M hab., cocina propia) | todavía no (10 puntos: 26 meses) | **20 puntos y 2 cocinas, $33 M, 11.2 meses**; primera ola: 10 puntos, $16.5 M, 8.8 meses | 46 puntos y 5 cocinas, $77.3 M, 9.4 meses | [ciudades/monterrey](ciudades/monterrey.md) |
+| 3 | **Saltillo** (1 M hab.) | todavía no | 4 puntos surtidos desde Monterrey, $5.2 M, 21.6 meses | 10 puntos con cocina propia, $15.5 M, 12.5 meses | [ciudades/saltillo](ciudades/saltillo.md) |
 
-## El modelo, igual en todas
+Con 1.5 %, las tres ciudades suman 26 puntos y $40.8 M de inversión; dejan $3.47 M al mes y recuperan en 11.8 meses [E].
 
-- **Lo que manda es el regreso a casa de 1 a 9 pm**, en la red real de calles, con saturación. El aforo de la SCT solo sirve para contrastar: lo que pone el modelo debe quedar entre 10 y 35 % del aforo de todo el día.
+**¿Por qué Monterrey antes que Saltillo?**
+- Con la misma captura, Monterrey paga primero: es cinco veces más grande y su periferia norte y oriente tiene tierra barata y mucho regreso a casa.
+- Una vez abierta su cocina, Saltillo se surte desde ahí (88 km) en lugar de desde Torreón (257 km).
+- Saltillo sola, con 1.5 %, no recupera en 24 meses. Surtida desde Monterrey, sí.
+
+**San Pedro Garza García no va primero.**
+- Su renta es de 3 a 5 veces la de la periferia.
+- Por la tarde su gente va lejos de casa.
+- Detalle en el documento de Monterrey.
+
+## El modelo, igual en todas (versión de Monterrey)
+
+- **Lo que manda es el regreso a casa de 1 a 9 pm**, en la red real de calles, con saturación.
+  - Las rutas se calculan en paralelo (`rutas.py`).
+  - El aforo de la SCT sirve para contrastar: lo que pone el modelo debe quedar entre 10 y 35 % del aforo de todo el día.
+- **Dónde sí se paran.** Hay calles con mucho tráfico donde nadie se para. Por eso:
+  - no hay puntos en puentes, túneles ni gazas;
+  - una troncal cuenta al 70 % si tiene lateral a la derecha y al 15 % si no;
+  - el paso que cuenta es el que ya va **cerca de su casa**: completo a 6 km o menos de llegar, y baja hasta 40 % a los 20 km. La cena para llevar se compra cerca de casa.
+- **Varios municipios:**
+  - cada uno con sus hogares del Censo;
+  - los viajes pesan con su % de viviendas con auto;
+  - el trabajo se calibra con el empleo IMSS donde lo hay.
 - **Órdenes al día:**
-  - 1 % de los autos que pasan del lado de su casa, más 0.25 % de los hogares a 2 km, con tope de 230.
-  - Se descuenta si es carretera sin lateral (la mitad), si hay comida rápida a 400 m o si hay otra sucursal a 2.5 km.
-- **Dinero por punto, plan Dúo:**
-  - $91.50 de contribución por orden;
-  - $242,350 de fijos al mes;
-  - 26 días;
-  - $1.3 M de inversión.
+  - el % de captura de quienes van cerca de su casa, más 0.25 % de los hogares con auto a 2 km, con tope de 230;
+  - se descuenta por comida rápida a 400 m y por otra sucursal a 2.5 km.
+- **Dinero por punto, plan Dúo:** $91.50 de contribución por orden, $242,350 de fijos al mes, 26 días y $1.3 M de inversión.
+  - La renta sale del municipio y del comercio alrededor.
 - **La red se elige junta:**
-  - −20 % a cada par a menos de 2.5 km;
+  - −20 % a cada par de puntos a menos de 2.5 km;
   - la mitad de los autos si están en la misma avenida y sentido a menos de 4 km.
+- **Cuántos puntos, sin exagerar:** la red más chica que logra al menos 95 % de lo máximo que se puede dejar en 24 meses, ya pagada la inversión.
 
-## El modelo de negocio para crecer a otra ciudad
+## Rentar o comprar
 
-1. **Primero se mide la captura real en Torreón**, con el primer punto. El 1 % es un supuesto; todo cambia entre 1 % y 2 %.
-2. **Ciudad sin CEDIS: hub y rayos.**
-   - Torreón cocina y un camión diario surte hasta ~4 puntos de la otra ciudad. No se invierte en cocina hasta que la ciudad pruebe la captura.
-   - Mientras haya 4 puntos o menos, el camión le gana a la cocina propia: no hay inversión de cocina y el costo se reparte entre los puntos.
-3. **Cocina propia** cuando la red pide más de un camión, o cuando el tablero la marca como lo que más deja.
-   - En Saltillo, con 2 %, eso pasa de 5 puntos en adelante.
-4. **Nunca un punto suelto en otra ciudad**: un camión diario para un solo punto se come lo que deja.
+- **Siempre conviene rentar, con opción a compra, y construir un local desmontable.**
+- En Monterrey, con 1.5 %:
+  - comprar los 20 terrenos costaría $145 M;
+  - su renta es 9 % al año de lo que valen, más 7.5 % de plusvalía;
+  - el mismo dinero metido en puntos rinde 107 % al año.
+- El tablero lo compara con crédito y con dinero propio. La tasa, la plusvalía y los gastos de compra se pueden mover.
+
+## El modelo de negocio para crecer
+
+1. **Se mide la captura real en Torreón**, en Carretera Mieleras. Todo cambia entre 1 % y 2 %; ese número decide cuándo se pasa a la fase siguiente.
+2. **Monterrey, por olas de una cocina.** Cada cocina surte hasta 10 puntos. La segunda cocina se pone cuando los primeros 10 puntos ya probaron la captura.
+3. **Saltillo, desde la cocina de Monterrey.** Lleva su propia cocina cuando su red pase de unos 8 puntos.
+4. **Nunca un punto suelto en otra ciudad.** Un camión diario para un solo punto se come lo que deja.
 
 ## Agregar otra ciudad
 
-Pídele a Claude: «haz lo de Saltillo en <ciudad>». La skill pide:
-- los datos con fuente (INEGI, SCT, movilidad, IMSS, rentas, competencia);
-- el mapa del estado;
-- la corrida: **Torreón tarda ~13 min y Saltillo 66 min**; crece con el número de colonias.
-
-Al terminar, la ciudad aparece sola en el tablero.
+Pídele a Claude: «haz lo de Monterrey en <ciudad>». Tiempos de corrida: Torreón ~1 min, Saltillo ~2 min, Monterrey ~25 min. La ciudad aparece sola en el tablero y en el plan.

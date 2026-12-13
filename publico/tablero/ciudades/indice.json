@@ -5,13 +5,31 @@
   "habitantes": 720848,
   "hogares": 212014,
   "viajes": 150000,
-  "viables": 14,
+  "viables": 3,
   "recuperan_24": 3,
   "sucursales": 2,
   "abasto": "cedis",
+  "fase": 1,
   "mejor": {
    "calle": "Carretera Mieleras",
-   "meses": 12.4
+   "meses": 16.7
+  },
+  "generado": "2026-12-13"
+ },
+ {
+  "id": "monterrey",
+  "nombre": "Monterrey",
+  "habitantes": 5322117,
+  "hogares": 1517575,
+  "viajes": 948000,
+  "viables": 1432,
+  "recuperan_24": 199,
+  "sucursales": 0,
+  "abasto": "nuevo",
+  "fase": 2,
+  "mejor": {
+   "calle": "Avenida Abraham Lincoln",
+   "meses": 6.0
   },
   "generado": "2026-12-13"
  },
@@ -21,13 +39,14 @@
   "habitantes": 1031779,
   "hogares": 286459,
   "viajes": 201000,
-  "viables": 34,
-  "recuperan_24": 26,
+  "viables": 15,
+  "recuperan_24": 0,
   "sucursales": 0,
   "abasto": "nuevo",
+  "fase": 3,
   "mejor": {
-   "calle": "Carretera Saltillo - General Cepeda",
-   "meses": 22.1
+   "calle": "Periférico Luis Echeverría Álvarez",
+   "meses": 57.4
   },
   "generado": "2026-12-13"
  }

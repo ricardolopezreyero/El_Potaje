@@ -4,3 +4,4 @@ node_modules/
 .dev.vars
 herramientas/ubicaciones/osm/
 herramientas/ubicaciones/venv/
+__pycache__/
