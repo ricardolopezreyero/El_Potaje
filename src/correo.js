@@ -74,7 +74,7 @@ ${sec(`${kicker("Lo simple")}${h2("Pides en tres toques")}
 ${sec(`${kicker("Lo elegante")}${h2("Lo que la app hace por ti")}
   ${p("Cada función está ahí para ahorrarte un paso, una llamada o una espera. Ninguna te estorba si no la usas.")}
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 18px">
-    ${funcion("¿Para cuántos?", "Tocas 1, 2, 4 o 5+ y la app te arma el pedido con tu sabor favorito: un Plato con agua, una Mesa de 2, una Mesa de 4 o el paquete Para la casa. Lo cambias como quieras.", "para-cuantos", "Probarlo")}
+    ${funcion("¿Para cuántos?", "Tocas 1, 2, 4 o 5+ y la app te arma el pedido con tu sabor favorito: un Plato con agua, una Comida para 2, una Comida para 4 o el paquete Para la casa. Lo cambias como quieras.", "para-cuantos", "Probarlo")}
     ${funcion("Elige día y hora", "Hoy, mañana o pasado mañana, y la hora exacta en que pasas, de 5 en 5 minutos. Deja resuelta la comida de mañana desde hoy.", "", "")}
     ${funcion("Voy en camino", "Ya que tienes tu folio, avisas si llegas en 5, 10, 15 o 20 minutos. La cocina lo sabe y lo tiene listo para cuando llegues.", "", "")}
     ${funcion("Avísame cuando esté listo", "Te llega un aviso al teléfono cuando la cocina termina tu pedido. No tienes que estar revisando.", "", "")}
@@ -94,7 +94,7 @@ ${sec(`${kicker("Para la casa, primero")}${h2("La comida de toda la familia, en 
     ["Para la casa", "16 enchiladas + 1 litro de arroz + 1 litro de frijoles · comida para 5", "$529"],
     ["Por litro", "Frijoles $79 · Arroz $69 · Salsa roja, verde o de jitomate $79", "desde $69"],
   ])}
-  ${p(`¿Vas a comer tú solo o en pareja? Para eso están los ${b("Platos")} (3 enchiladas, arroz y frijoles) y las ${b("Mesas de 2 y de 4")}, con sus aguas incluidas.`)}
+  ${p(`¿Vas a comer tú solo o en pareja? Para eso están los ${b("Platos")} (3 enchiladas, arroz y frijoles) y las ${b("Comidas para 2 y para 4")}, con sus aguas incluidas.`)}
   ${boton("Ver Para la casa", "para-la-casa", C.na)}
   <p style="margin:10px 0 24px;font:400 14px/1.5 ${F};color:${C.te}">O ve directo a ${a("Para comer ya", "comer-ya")}.</p>`)}
 
@@ -122,7 +122,7 @@ ${sec(`${kicker("A la mano")}${h2("Las ligas que más vas a usar")}
   ${p("Guarda este correo: cada liga abre la app justo donde la necesitas.")}
   ${rapidas([
     ["Pedir para la casa", "Paquetes de 8 y 16, Para la casa y litros", "para-la-casa"],
-    ["Para comer ya", "Platos, combos y Mesas de 2 y de 4", "comer-ya"],
+    ["Para comer ya", "Platos, combos y Comidas para 2 y para 4", "comer-ya"],
     ["Volver a pedir lo de siempre", "Tu último pedido, listo para repetirlo en un toque", "volver-a-pedir"],
     ["¿Para cuántos?", "La app te arma el pedido según cuántos van a comer", "para-cuantos"],
     ["Elegir mi sucursal", "La más cercana a ti, con la distancia", "sucursal"],
@@ -181,7 +181,7 @@ LO QUE LA APP HACE POR TI
 
 PARA LA CASA, PRIMERO
 Paquete de 8: $209 · Paquete de 16: $399 · Para la casa (16 enchiladas + 1 L de arroz + 1 L de frijoles): $529 · Litros desde $69.
-Platos y Mesas de 2 y de 4 para comer ya.
+Platos y Comidas para 2 y para 4 para comer ya.
 
 SEGURA
 Una sola cocina central, caliente hasta que la recoges y cada pedido cerrado con tu folio.
