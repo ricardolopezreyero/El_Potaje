@@ -267,6 +267,113 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 .opp-tx{font-size:10.5px;color:#aaa;line-height:1.8;}
 .opp-tx strong{color:#FCD34D;}
 </style>
+<style>
+/* ── MENÚ SIMPLE (propuesta dic-2026) ── */
+#ms-wrap{flex:1;overflow:auto;background:#111;padding:28px 22px 60px;}
+.ms-max{max-width:1040px;margin:0 auto;}
+.ms-kick{font-size:10px;letter-spacing:3px;color:#FCD34D;margin-bottom:8px;}
+.ms-h1{font-size:26px;line-height:1.25;font-weight:bold;letter-spacing:.5px;margin-bottom:10px;}
+.ms-lead{font-size:13px;line-height:1.75;color:#cfd6ea;max-width:820px;margin-bottom:18px;}
+.ms-lead b{color:#fff;}
+.ms-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:8px;}
+.ms-kpi{background:#161b33;border:1px solid #2244AA;border-radius:8px;padding:12px 14px;}
+.ms-kpi .v{font-size:24px;font-weight:bold;color:#fff;}
+.ms-kpi .v.g{color:#86EFAC;}.ms-kpi .v.y{color:#FCD34D;}
+.ms-kpi .l{font-size:10.5px;color:#9fb0d8;line-height:1.5;margin-top:3px;}
+.ms-nota{font-size:10.5px;color:#8a93ad;line-height:1.6;margin:6px 0 30px;}
+.ms-sec{margin:38px 0 0;}
+.ms-sh{font-size:10px;letter-spacing:2px;color:#888;margin-bottom:4px;}
+.ms-st{font-size:18px;font-weight:bold;color:#fff;margin-bottom:6px;}
+.ms-sp{font-size:12.5px;color:#b9c2da;line-height:1.7;margin-bottom:14px;max-width:860px;}
+/* letrero */
+.ms-board{background:#fff;color:#2B2E83;border-radius:14px;padding:22px 22px 18px;font-family:'Avenir Next','Montserrat','Segoe UI',Arial,sans-serif;}
+.ms-bhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #2B2E83;padding-bottom:12px;margin-bottom:16px;}
+.ms-brand b{display:block;font-size:30px;letter-spacing:4px;font-weight:800;line-height:1;}
+.ms-brand span{font-size:10px;letter-spacing:4px;font-weight:600;}
+.ms-toggle{display:flex;background:#eef0fb;border-radius:20px;padding:3px;}
+.ms-toggle button{border:0;background:transparent;color:#2B2E83;font:600 11px 'Avenir Next',Arial,sans-serif;padding:6px 14px;border-radius:16px;cursor:pointer;}
+.ms-toggle button.on{background:#2B2E83;color:#fff;}
+.ms-step{font-size:11px;letter-spacing:2.5px;font-weight:800;margin:4px 0 10px;}
+.ms-step i{display:inline-block;width:20px;height:20px;border-radius:50%;background:#2B2E83;color:#fff;font-style:normal;text-align:center;line-height:20px;margin-right:8px;font-size:11px;letter-spacing:0;}
+.ms-enchs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.ms-ench{border:2px solid #2B2E83;border-radius:12px;padding:12px 12px 10px;display:flex;gap:12px;align-items:center;}
+.ms-ench .n{font-size:40px;font-weight:800;line-height:1;min-width:30px;}
+.ms-ench .t{font-size:16px;font-weight:800;line-height:1.15;}
+.ms-ench .s{font-size:11px;color:#5a5f9e;margin-top:3px;}
+.ms-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
+.ms-combos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.ms-combo{border-radius:12px;overflow:hidden;border:2px solid var(--c);}
+.ms-combo .top{padding:9px 10px 6px;text-align:center;}
+.ms-combo .top b{display:block;font-size:13px;letter-spacing:1.5px;font-weight:800;color:var(--c);}
+.ms-combo .top span{font-size:11px;color:#4b4f8a;line-height:1.35;display:block;margin-top:3px;min-height:30px;}
+.ms-combo .pr{background:var(--c);color:#fff;text-align:center;font-size:24px;font-weight:800;padding:5px 0;}
+.ms-extras{display:flex;flex-wrap:wrap;gap:8px;border-top:1px dashed #b9bce0;padding-top:12px;}
+.ms-extra{background:#eef0fb;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:600;}
+.ms-extra b{font-weight:800;margin-left:6px;}
+.ms-bfoot{font-size:10.5px;color:#6b6fa8;margin-top:12px;line-height:1.6;}
+/* escenarios */
+.ms-ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#161b33;border:1px solid #2244AA;border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:12px;color:#cfd6ea;}
+.ms-ctl input[type=range]{flex:1;min-width:180px;accent-color:#FCD34D;}
+.ms-ctl output{color:#FCD34D;font-weight:bold;font-size:15px;min-width:120px;}
+.ms-ctl button{background:transparent;border:1px solid #445;color:#93C5FD;border-radius:5px;padding:5px 10px;font-family:inherit;font-size:11px;cursor:pointer;}
+.ms-chart{height:260px;position:relative;background:#141414;border:1px solid #222;border-radius:8px;padding:10px;margin-bottom:12px;}
+.ms-tbl{width:100%;border-collapse:collapse;font-size:11.5px;}
+.ms-tblw{overflow-x:auto;border:1px solid #222;border-radius:8px;}
+.ms-tbl th{background:#1a1f3a;color:#9fb0d8;font-weight:normal;font-size:10px;letter-spacing:.5px;text-align:right;padding:8px 8px;white-space:nowrap;}
+.ms-tbl th:first-child,.ms-tbl td:first-child{text-align:left;}
+.ms-tbl td{padding:9px 8px;border-top:1px solid #222;text-align:right;white-space:nowrap;color:#ddd;}
+.ms-tbl td:first-child{white-space:normal;min-width:190px;}
+.ms-tbl td small{display:block;color:#8a93ad;font-size:10px;margin-top:2px;white-space:normal;}
+.ms-tbl tr.rec td{background:rgba(252,211,77,.07);}
+.ms-tbl tr.rec td:first-child{border-left:3px solid #FCD34D;}
+.ms-pos{color:#86EFAC;font-weight:bold;}.ms-neg{color:#F87171;font-weight:bold;}
+.ms-tag{display:inline-block;background:#FCD34D;color:#0D1B50;font-size:9px;font-weight:bold;letter-spacing:1px;padding:2px 6px;border-radius:3px;margin-left:6px;vertical-align:1px;}
+/* cedis */
+.ms-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ms-box{background:#161616;border:1px solid #262626;border-radius:8px;padding:14px;}
+.ms-box h4{font-size:12px;letter-spacing:1px;margin-bottom:8px;color:#fff;}
+.ms-box h4 span{color:#FCD34D;font-size:22px;margin-right:6px;}
+.ms-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.ms-chip{font-size:10.5px;padding:4px 8px;border-radius:4px;background:#222;color:#bbb;}
+.ms-chip.ok{background:#14301f;color:#86EFAC;}
+/* empaques */
+.ms-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}
+.ms-pack{background:#161616;border:1px solid #262626;border-radius:8px;padding:12px;}
+.ms-pack b{display:block;font-size:12.5px;color:#fff;margin-bottom:4px;}
+.ms-pack span{display:block;font-size:11px;color:#a9b1c8;line-height:1.55;}
+.ms-pack .c{color:#FCD34D;font-weight:bold;margin-top:6px;}
+.ms-banner{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.ms-banner div{background:#2a1515;border:1px solid #5b2a2a;color:#fca5a5;border-radius:20px;padding:6px 12px;font-size:11.5px;font-weight:bold;}
+/* flujo */
+.ms-flow{margin-bottom:14px;}
+.ms-flow h5{font-size:12px;color:#fff;margin-bottom:6px;}
+.ms-flow h5 span{color:#FCD34D;margin-left:8px;}
+.ms-bar{display:flex;height:46px;border-radius:6px;overflow:hidden;background:#1a1a1a;}
+.ms-bar div{border-right:2px solid #111;padding:4px 5px;font-size:9.5px;line-height:1.25;color:#fff;overflow:hidden;}
+.ms-bar div em{display:block;font-style:normal;color:rgba(255,255,255,.65);font-size:9px;}
+/* edificio, piloto, no cuadran */
+.ms-list{list-style:none;}
+.ms-list li{font-size:12.5px;color:#cfd6ea;line-height:1.65;padding:9px 0 9px 26px;border-top:1px solid #222;position:relative;}
+.ms-list li:before{content:'→';position:absolute;left:4px;color:#FCD34D;}
+.ms-rule{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.ms-rule div{border-radius:8px;padding:14px;font-size:12px;line-height:1.6;}
+.ms-rule b{display:block;font-size:20px;margin-bottom:4px;}
+.ms-foot{margin-top:46px;padding-top:16px;border-top:1px solid #222;font-size:11px;color:#8a93ad;line-height:1.8;}
+.ms-foot a{color:#93C5FD;}
+@media (max-width:760px){
+  #ms-wrap{padding:18px 12px 50px;}
+  .ms-h1{font-size:21px;}
+  .ms-kpis{grid-template-columns:1fr 1fr;}
+  .ms-enchs,.ms-two,.ms-rule{grid-template-columns:1fr;}
+  .ms-combos{grid-template-columns:1fr 1fr;}
+  .ms-brand b{font-size:24px;}
+  /* barra de pestañas: en celular se desliza de lado */
+  #bar{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  #bar::-webkit-scrollbar{display:none;}
+  #bar>*,#tabs button{flex-shrink:0;}
+}
+@media print{#t-menu{display:none!important;}}
+</style>
 </head>
 <body>
 
@@ -278,6 +385,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
     <button onclick="showTab('plans',this)">📐 Planos</button>
     <button onclick="showTab('specs',this)">📊 Especificaciones</button>
     <button onclick="showTab('decision',this)" style="color:#FCD34D;background:#1E3A8A">🎯 Decisión</button>
+    <button onclick="showTab('menu',this)" style="color:#0D1B50;background:#FCD34D">🍽 Menú simple</button>
   </div>
   <div class="spacer"></div>
   <button class="act-btn" onclick="printPlans()" title="Imprimir o guardar como PDF">🖨 Imprimir Planos</button>
@@ -930,6 +1038,101 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
     </div>
   </div>
 </div>
+</div>
+
+<div class="pane" id="t-menu">
+<div id="ms-wrap"><div class="ms-max">
+  <div class="ms-kick">PROPUESTA · MENÚ SIMPLE · 12 DIC 2026</div>
+  <div class="ms-h1">Menos platillos, más rápido y más utilidad.</div>
+  <p class="ms-lead">Los guisos de El Potaje son buenísimos, pero 21 cosas en el menú que cambian cada día no caben en un drive-thru. La propuesta: <b>tres enchiladas fijas</b>, arroz, frijoles, dos aguas y una torta de elote. El cliente decide en segundos, el CEDIS cocina 13 cosas en vez de 41 y la ventanilla entrega en 30 segundos. Los guisos de siempre se quedan en las sucursales.</p>
+  <div class="ms-kpis">
+    <div class="ms-kpi"><div class="v y" id="msK1">13</div><div class="l">cosas en el menú<br>(hoy son 21)</div></div>
+    <div class="ms-kpi"><div class="v g" id="msK2">$69,587</div><div class="l">utilidad al mes<br>con 120 órdenes al día</div></div>
+    <div class="ms-kpi"><div class="v" id="msK3">84</div><div class="l">órdenes al día para<br>no perder dinero</div></div>
+    <div class="ms-kpi"><div class="v" id="msK4">30 s</div><div class="l">en ventanilla<br>(hoy ~55 s)</div></div>
+  </div>
+  <div class="ms-nota">Son estimaciones de una sucursal nueva, no ventas reales: se confirman con un piloto de cuatro semanas (ver 08). Utilidad de operación antes de crédito, depreciación e ISR.</div>
+
+  <div class="ms-sec">
+    <div class="ms-sh">01 — EL LETRERO</div>
+    <div class="ms-st">Así lo vería el cliente: dos decisiones y listo</div>
+    <p class="ms-sp">Primero el número de su enchilada, luego cómo la quiere. No hay sustituciones ni medios sabores. Los colores Azul, Naranja y Morado se quedan, pero ahora dicen qué incluyen.</p>
+    <div class="ms-board" id="msBoard"></div>
+  </div>
+
+  <div class="ms-sec">
+    <div class="ms-sh">02 — SEIS ESCENARIOS</div>
+    <div class="ms-st">¿Cuántos productos y cuáles dejan más dinero?</div>
+    <p class="ms-sp">Cada escenario tiene su propio volumen supuesto: con un menú más simple salen más órdenes por hora. Mueve la barra para comparar todos <b>con el mismo número de órdenes</b>: el menú Casa gana igual, porque deja más dinero en cada orden.</p>
+    <div class="ms-ctl">
+      <span>Órdenes al día</span>
+      <input type="range" id="msVol" min="60" max="170" step="1" value="120">
+      <output id="msVolOut">supuesto de cada uno</output>
+      <button id="msVolReset" type="button">Volver al supuesto</button>
+    </div>
+    <div class="ms-chart"><canvas id="msChart" role="img" aria-label="Utilidad mensual por escenario"></canvas></div>
+    <div class="ms-tblw"><table class="ms-tbl" id="msTbl"></table></div>
+  </div>
+
+  <div class="ms-sec">
+    <div class="ms-sh">03 — LO QUE COCINA EL CEDIS</div>
+    <div class="ms-st">De 41 preparaciones a 13</div>
+    <p class="ms-sp">Cada preparación es una olla, una bandeja, un pronóstico y una merma. Con el menú Casa, las mismas 5 bases (2 rellenos y 3 salsas) hacen las tres enchiladas.</p>
+    <div class="ms-two" id="msCedis"></div>
+  </div>
+
+  <div class="ms-sec">
+    <div class="ms-sh">04 — EMPAQUES</div>
+    <div class="ms-st">Siete piezas, todas sin unicel</div>
+    <div class="ms-banner"><div>✕ Unicel</div><div>✕ Bolsa de plástico</div><div>✕ Popote</div></div>
+    <p class="ms-sp">Coahuila restringe dar bolsas de plástico, popotes y poliestireno expandido. El Plato y la Orden de 6 usan la misma medida exterior, así se apilan y caben dos en una bolsa. Costos aproximados por pieza en México; hay que pedir muestras y probarlas en moto antes de comprar.</p>
+    <div class="ms-packs" id="msPacks"></div>
+  </div>
+
+  <div class="ms-sec">
+    <div class="ms-sh">05 — SEGUNDO A SEGUNDO</div>
+    <div class="ms-st">El camino de una orden, por canal</div>
+    <p class="ms-sp">En el carril el armado empieza mientras el auto avanza. Quien pidió en la app o por WhatsApp no hace fila: se estaciona en una bahía y se le lleva. Los repartidores recogen en una entrada lateral, sin pasar por la ventanilla. Pago: tocar la tarjeta o el celular; arriba de cierto monto la terminal pide NIP (depende del banco: $1,000 en Banorte, hasta $1,500 en HSBC).</p>
+    <div id="msFlow"></div>
+  </div>
+
+  <div class="ms-sec">
+    <div class="ms-sh">06 — EL EDIFICIO</div>
+    <div class="ms-st">Con 13 productos el edificio puede ser más chico</div>
+    <p class="ms-sp">El proyecto V4 está pensado para una carta de 14–18 guisos: cámara fría de 42 m², dos carriles, dos kioscos y mostrador de 12 m. La auditoría sugiere probar primero un local de ~96 m² y un solo carril, y no comprar la cámara grande hasta comprobar que hace falta.</p>
+    <ul class="ms-list" id="msEdif"></ul>
+  </div>
+
+  <div class="ms-sec">
+    <div class="ms-sh">07 — NÚMEROS QUE NO CUADRAN EN EL PROYECTO</div>
+    <div class="ms-st">Antes de decidir, corregir esto</div>
+    <div class="ms-tblw"><table class="ms-tbl" id="msNo"></table></div>
+  </div>
+
+  <div class="ms-sec">
+    <div class="ms-sh">08 — EL PILOTO</div>
+    <div class="ms-st">Cuatro semanas antes de construir</div>
+    <ul class="ms-list">
+      <li><b>Antes:</b> un punto temporal en Zona Norte, muestras de empaque y precios por escrito; sacar ocho semanas de tickets de Constitución y Torreón Jardín (por hora, canal y platillo).</li>
+      <li><b>Semanas 1 y 3:</b> menú Casa tal cual, de lunes a sábado, 11:00 a 4:30.</li>
+      <li><b>Semanas 2 y 4:</b> menú Casa + mole en cantidad limitada, para saber si un guiso trae clientes nuevos o solo le quita ventas a las enchiladas.</li>
+      <li><b>Medir todos los días:</b> órdenes por hora, ticket, clientes que regresan, merma, tiempo de entrada a salida (meta: 4 min en 9 de cada 10 autos), temperatura y fugas de empaque.</li>
+    </ul>
+    <div class="ms-rule">
+      <div style="background:#14301f;border:1px solid #1f6b3d;color:#bbf7d0"><b>116 o más</b>órdenes al día → se diseña el local definitivo (compacto) y se recupera la inversión en ~24 meses.</div>
+      <div style="background:#33290f;border:1px solid #7a5d12;color:#fde68a"><b>84 a 115</b>→ seguir con recogida de bajo costo y renegociar renta, empaque o inversión. No construir el V4.</div>
+      <div style="background:#2a1515;border:1px solid #5b2a2a;color:#fecaca"><b>Menos de 84</b>→ con estos gastos no conviene abrir otra sucursal.</div>
+    </div>
+  </div>
+
+  <div class="ms-foot">
+    Proceso: borrador de Claude → auditoría de GPT-6.3 Astra → plan final. Documentos completos:
+    <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/04-plan-final.md" target="_blank" rel="noopener">plan final</a> ·
+    <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/03-auditoria-astra.md" target="_blank" rel="noopener">auditoría con todas las cuentas y fuentes</a> ·
+    <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/01-borrador-claude.md" target="_blank" rel="noopener">borrador</a>.<br>
+    Precios con IVA. Costos de comida, empaque, nómina y renta son estimaciones hasta tener facturas y tickets reales.
+  </div>
+</div></div>
 </div>
 
 <script src="/vendor/three.min.js"></script>
@@ -1860,6 +2063,75 @@ function dCalc(){
 }
 window.addEventListener('load',function(){setTimeout(dCalc,400);});
 
+</script>
+<script>
+// ── MENÚ SIMPLE ── datos generados por herramientas/menu_datos.py desde docs/menu/escenarios.json
+/*MENU_DATOS*/const MS={"dias":26,"inversion":1300000,"recomendado":"casa","escenarios":[{"id":"hoy","nombre":"Hoy","resumen":"Rotación fotografiada en un punto nuevo. Plan semanal separado, no monetizado.","sku_cliente":21,"sku_cedis":41,"segundos_ventanilla":55,"autos_hora":15,"personal":7,"merma_pct":10,"ordenes_dia":96,"ticket_promedio":164.3607,"venta_mes":410244.31,"utilidad_mes":-64870.98,"margen_pct":-18.342811,"punto_equilibrio_ordenes_dia":145,"meses_con_rampa":null,"fijos_mes":192150,"riesgos":["Cambios y sobrantes","Sábado sin carta documentada"],"condicion":"Sostener el volumen sin sustituciones ni tiempos extra.","contribucion":50.9932,"componentes":["Chile relleno de carne","Chile relleno de queso","Cortadillo de res","Picadillo","Pollo con rajas","Albóndigas","Mole poblano","Pastel de carne","Salpicón de res","Pescado rebozado","Lasaña","Pollo en salsa de cacahuate","Taquitos fritos","Chicharrón","Rollo de queso","Salsa roja","Salsa de jitomate","Brócoli","Ensalada de ejote","Ensalada verde","Espagueti con tomate","Fideo seco con chipotle","Frijoles","Frijoles de la olla","Papas con chorizo","Pastel azteca","Sopa de verduras","Torta de calabaza","Torta de elote","arroz","calabacita con elote","ensalada","ensalada de betabel","garbanzos","queso con chile","sopa de fideo","sopa de verduras","tortita de papa","Crema","Queso fresco desmoronado","Cebolla picada"]},{"id":"claude","nombre":"Borrador de Claude","resumen":"Seis combinaciones, tres formatos, seis licuados y postre. Mismo precio en apps.","sku_cliente":24,"sku_cedis":17,"segundos_ventanilla":35,"autos_hora":19,"personal":6,"merma_pct":7,"ordenes_dia":112,"ticket_promedio":191.296,"venta_mes":557053.95,"utilidad_mes":21504.88,"margen_pct":4.478141,"punto_equilibrio_ordenes_dia":100,"meses_con_rampa":67.34,"fijos_mes":175950,"riesgos":["Caducidad de licuados","Familiar y comisiones erosionan contribución"],"condicion":"Vender bebidas sin merma alta y armar familiares sin bloquear el pase.","contribucion":67.8073,"componentes":["Rollo de queso","Rollo de pollo","Salsa roja de guajillo","Salsa verde","Salsa de jitomate","Arroz rojo","Frijoles refritos","Crema","Queso fresco desmoronado","Cebolla picada","Fresa","Plátano","Mango","Choco-plátano","Avena-manzana","Papaya-naranja","Torta de elote"]},{"id":"claude_app","nombre":"Claude +20% app","resumen":"Control: la misma canasta, con 20% más en apps redondeado al peso.","sku_cliente":24,"sku_cedis":17,"segundos_ventanilla":35,"autos_hora":19,"personal":6,"merma_pct":7,"ordenes_dia":112,"ticket_promedio":200.225,"venta_mes":583055.2,"utilidad_mes":36119.37,"margen_pct":7.186021,"punto_equilibrio_ordenes_dia":93,"meses_con_rampa":40.4,"fijos_mes":175950,"riesgos":["Caducidad de licuados","Familiar y comisiones erosionan contribución","Elasticidad al precio"],"condicion":"Conservar pedidos a mayor precio y contar con autorización contractual.","contribucion":72.826,"componentes":["Rollo de queso","Rollo de pollo","Salsa roja de guajillo","Salsa verde","Salsa de jitomate","Arroz rojo","Frijoles refritos","Crema","Queso fresco desmoronado","Cebolla picada","Fresa","Plátano","Mango","Choco-plátano","Avena-manzana","Papaya-naranja","Torta de elote"]},{"id":"ultra","nombre":"Ultra simple","resumen":"Dos Platos, dos guarniciones y dos aguas.","sku_cliente":6,"sku_cedis":11,"segundos_ventanilla":24,"autos_hora":33,"personal":5,"merma_pct":3,"ordenes_dia":102,"ticket_promedio":166.3935,"venta_mes":441275.56,"utilidad_mes":19319.77,"margen_pct":5.078671,"punto_equilibrio_ordenes_dia":91,"meses_con_rampa":74.24,"fijos_mes":159750,"riesgos":["Poca variedad","Sin formato para compartir"],"condicion":"Mantener recurrencia con sólo dos recetas y vender aguas.","contribucion":67.5225,"componentes":["Rollo de queso","Rollo de pollo","Salsa roja de guajillo","Salsa verde","Arroz rojo","Frijoles refritos","Crema","Queso fresco desmoronado","Cebolla picada","Jamaica","Limón"]},{"id":"guiso","nombre":"Simple + guiso","resumen":"Casa más un único guiso fijo toda la semana.","sku_cliente":14,"sku_cedis":14,"segundos_ventanilla":35,"autos_hora":21,"personal":5,"merma_pct":6,"ordenes_dia":123,"ticket_promedio":187.0195,"venta_mes":598088.36,"utilidad_mes":70334.61,"margen_pct":13.641487,"punto_equilibrio_ordenes_dia":86,"meses_con_rampa":20.94,"fijos_mes":159750,"riesgos":["Merma de lote","Desplaza Platos de mayor contribución"],"condicion":"Captar suficientes clientes nuevos sin contratar refuerzo.","contribucion":71.9464,"componentes":["Rollo de queso","Rollo de pollo","Salsa roja de guajillo","Salsa verde","Salsa de jitomate","Arroz rojo","Frijoles refritos","Crema","Queso fresco desmoronado","Cebolla picada","Jamaica","Limón","Torta de elote","Pollo con mole"]},{"id":"casa","nombre":"Casa: tres recetas fijas","resumen":"Tres pares salsa–relleno, dos formatos, dos aguas, dos guarniciones, una torta y dos mejoras.","sku_cliente":13,"sku_cedis":13,"segundos_ventanilla":30,"autos_hora":26,"personal":5,"merma_pct":4,"ordenes_dia":120,"ticket_promedio":183.3955,"venta_mes":572193.96,"utilidad_mes":69586.56,"margen_pct":14.107176,"punto_equilibrio_ordenes_dia":84,"meses_con_rampa":21.15,"fijos_mes":159750,"riesgos":["Precio en apps","Dependencia de tres recetas","Demoras o temperatura en ruta"],"condicion":"Conservar el ticket, validar el transporte y no trasladar ventas de otras sucursales.","contribucion":73.5053,"componentes":["Rollo de queso","Rollo de pollo","Salsa roja de guajillo","Salsa verde","Salsa de jitomate","Arroz rojo","Frijoles refritos","Crema","Queso fresco desmoronado","Cebolla picada","Jamaica","Limón","Torta de elote"]}],"menu":{"porciones":"Cada 3: 3 tortillas de 25 g, 75 g de relleno cocido, 90 g de salsa, 15 g crema, 10 g queso fresco, 5 g cebolla. Seis: doble, sin lados. Sin sustituciones.","secciones":[{"titulo":"Azul · Plato","productos":[{"nombre":"Rojas de queso","descripcion":"Azul: 3 piezas + 100 g arroz + 100 g frijoles","precio":119,"precio_plataformas":145},{"nombre":"Verdes de pollo","descripcion":"Azul: 3 piezas + 100 g arroz + 100 g frijoles","precio":119,"precio_plataformas":145},{"nombre":"Entomatadas de queso","descripcion":"Azul: 3 piezas + 100 g arroz + 100 g frijoles","precio":119,"precio_plataformas":145}]},{"titulo":"Con agua o con agua y postre","productos":[{"nombre":"Naranja","descripcion":"Plato a elegir + agua a elegir","precio":145,"precio_plataformas":175},{"nombre":"Morado","descripcion":"Naranja + torta de elote","precio":169,"precio_plataformas":205}]},{"titulo":"Para compartir · 6","productos":[{"nombre":"Rojas de queso","descripcion":"6 piezas sin guarnición","precio":169,"precio_plataformas":205},{"nombre":"Verdes de pollo","descripcion":"6 piezas sin guarnición","precio":169,"precio_plataformas":205},{"nombre":"Entomatadas de queso","descripcion":"6 piezas sin guarnición","precio":169,"precio_plataformas":205}]},{"titulo":"Extras","productos":[{"nombre":"Arroz rojo","descripcion":"450 ml","precio":39,"precio_plataformas":49},{"nombre":"Frijoles refritos","descripcion":"450 ml","precio":45,"precio_plataformas":55},{"nombre":"Agua de Jamaica","descripcion":"500 ml","precio":32,"precio_plataformas":39},{"nombre":"Agua de Limón","descripcion":"500 ml","precio":32,"precio_plataformas":39},{"nombre":"Torta de elote","descripcion":"90 g","precio":35,"precio_plataformas":43}]}]},"empaques":[{"nombre":"Plato SH-93","medidas":"22.86 × 22.86 cm; 3 compartimentos","material":"Bagazo de caña, tapa unida","costo_pieza":5.5,"uso":"3 piezas con arroz y frijoles"},{"nombre":"Seis SH-09","medidas":"22.86 × 22.86 cm; cavidad única","material":"Bagazo de caña, tapa unida","costo_pieza":5.5,"uso":"6 piezas en una capa; validar base útil ≥19 × 14 cm"},{"nombre":"Vaso y tapa","medidas":"9.5 × 11.5 × 8 cm; 16 oz","material":"PP para caliente","costo_pieza":4,"uso":"450 ml de arroz o frijoles"},{"nombre":"Botella y tapa","medidas":"500 ml","material":"PET para frío","costo_pieza":4,"uso":"Agua fresca"},{"nombre":"Caja","medidas":"13 × 13 × 5 cm","material":"Cartón kraft","costo_pieza":3.5,"uso":"Torta de elote"},{"nombre":"Bolsa de fondo plano","medidas":"27.5 × 24 × 34.5 cm","material":"Papel kraft","costo_pieza":7.5,"uso":"Hasta dos almejas; costo objetivo a cotizar"},{"nombre":"Sello de folio","medidas":"7 × 3 cm","material":"Papel autoadherible","costo_pieza":0.5,"uso":"Un sello por bolsa"}],"flujo":[{"canal":"drive_thru","segundos_totales":90,"pasos":[{"inicio":0,"fin":10,"segundos":10,"paso":"Leer número y formato"},{"inicio":10,"fin":25,"segundos":15,"paso":"Capturar y confirmar; enviar comanda"},{"inicio":25,"fin":40,"segundos":15,"paso":"Autorizar pago"},{"inicio":40,"fin":60,"segundos":20,"paso":"Avanzar; armado en paralelo"},{"inicio":60,"fin":66,"segundos":6,"paso":"Identificar folio y pago"},{"inicio":66,"fin":75,"segundos":9,"paso":"Cotejar piezas y bebidas"},{"inicio":75,"fin":86,"segundos":11,"paso":"Entregar"},{"inicio":86,"fin":90,"segundos":4,"paso":"Liberar"}]},{"canal":"pre_pedido","segundos_totales":25,"pasos":[{"inicio":0,"fin":5,"segundos":5,"paso":"Avisar bahía y folio pagado"},{"inicio":5,"fin":10,"segundos":5,"paso":"Validar en pantalla"},{"inicio":10,"fin":16,"segundos":6,"paso":"Juntar bolsa y fríos"},{"inicio":16,"fin":25,"segundos":9,"paso":"Llevar, confirmar y entregar"}]},{"canal":"plataformas","segundos_totales":30,"pasos":[{"inicio":0,"fin":6,"segundos":6,"paso":"Comprobar plataforma y folio"},{"inicio":6,"fin":15,"segundos":9,"paso":"Cotejar bultos y sello"},{"inicio":15,"fin":22,"segundos":7,"paso":"Entregar en lateral"},{"inicio":22,"fin":30,"segundos":8,"paso":"Confirmar retiro en app"}]}],"edificio":["Probar 96 m² brutos: 18 despacho, 24 ensamble, 10 frío, 12 recepción y seco, 12 higiene y personal, 20 circulaciones, instalaciones y muros.","Carril paralelo con conductor junto a ventana, escape, dos bahías y acceso lateral sin cruces para motos.","Retirar segundo kiosco; tableta y terminal móvil con respaldo.","Línea de 5 m, cuatro módulos GN fraccionados y zona fría; pase numerado de cuatro posiciones bajo control.","Abrir ruta limpia desde recepción, separar retornos, lavado, manos y sanitario. Validar suministro caliente diario y segunda ruta."],"nocuadran":[{"dice":"$280–330 mil/mes","deberia":"$2.912–3.432 M/mes","por_que":"280–330 × $400 × 26"},{"dice":"$400 mil/mes y 300 órdenes/día a $400","deberia":"38.46 órdenes/día a $400","por_que":"$400 mil / 26 / $400"},{"dice":"60 autos/h × 5.5 h como demanda","deberia":"330 sólo a plena utilización","por_que":"No hay aforo ni curva de llegadas."},{"dice":"4–5 colaboradores frente a 7","deberia":"Unificar plantilla y cobertura","por_que":"A-05 suma 46.5 horas presenciales."},{"dice":"PE $224,000 y utilidad $110,000","deberia":"$220,472 y $114,000","por_que":"dCalc usa $140,000 fijos y 36.5% variable."},{"dice":"23 meses en carta","deberia":"11.4 meses en dCalc, no retorno neto","por_que":"La página usa bases distintas."},{"dice":"3.06 m de ancho mínimo","deberia":"3.81 m con las dos holguras","por_que":"2.31 + 2 × 0.75"},{"dice":"Ahorro de merma 18%","deberia":"70% relativo entre puntos medios","por_que":"De 10% a 3% son 7 puntos; sin comprobar."},{"dice":"16 oz = medio litro","deberia":"473 ml nominales","por_que":"Dos vasos no completan 1 L."}],"sensibilidad":[{"caso":"Piso","utilidad":-16414.65},{"caso":"Prueba","utilidad":31363.8},{"caso":"Base","utilidad":69586.56},{"caso":"Alta","utilidad":117365.01},{"caso":"Comisión 35%","utilidad":62137.25},{"caso":"Apps 40%, sustituyen DT","utilidad":60230.81},{"caso":"Recetas +10%","utilidad":54384.03},{"caso":"Renta +15 mil","utilidad":54586.56},{"caso":"Bolsa a $17","utilidad":35648.76},{"caso":"Adverso combinado","utilidad":-17126.86}]};/*FIN_MENU_DATOS*/
+(function(){
+const $=id=>document.getElementById(id);
+const pesos=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString('es-MX');
+const esc=MS.escenarios, rec=esc.find(e=>e.id===MS.recomendado);
+const util=(e,n)=>n*MS.dias*e.contribucion-e.fijos_mes;
+let canal='ventanilla', vol=null, chart=null, listo=false;
+const SALSA={'Rojas':'#C0392B','Verdes':'#2E8B57','Entomatadas':'#E67E22'};
+function board(){
+  const s=MS.menu.secciones, P=x=>canal==='app'?x.precio_plataformas:x.precio;
+  const ench=s[0].productos, combos=s[1].productos, seis=s[2].productos[0], ext=s[3].productos;
+  const azul=P(ench[0]);
+  $('msBoard').innerHTML=`
+  <div class="ms-bhead"><div class="ms-brand"><b>EL POTAJE</b><span>COMIDA CASERA PARA LLEVAR</span></div>
+    <div class="ms-toggle"><button data-c="ventanilla" class="${canal==='ventanilla'?'on':''}">Ventanilla y recoger</button><button data-c="app" class="${canal==='app'?'on':''}">En apps de reparto</button></div></div>
+  <div class="ms-step"><i>1</i>ELIGE TU ENCHILADA</div>
+  <div class="ms-enchs">${ench.map((p,i)=>{const k=p.nombre.split(' ')[0];return `<div class="ms-ench"><div class="n">${i+1}</div><div><div class="t">${p.nombre}</div><div class="s"><span class="ms-dot" style="background:${SALSA[k]||'#999'}"></span>con crema, queso y cebolla</div></div></div>`}).join('')}</div>
+  <div class="ms-step"><i>2</i>¿CÓMO LA QUIERES?</div>
+  <div class="ms-combos">
+    <div class="ms-combo" style="--c:#2B2E83"><div class="top"><b>AZUL</b><span>3 enchiladas + arroz + frijoles</span></div><div class="pr">$${azul}</div></div>
+    <div class="ms-combo" style="--c:#F28C1B"><div class="top"><b>NARANJA</b><span>Azul + agua fresca</span></div><div class="pr">$${P(combos[0])}</div></div>
+    <div class="ms-combo" style="--c:#6B3FA0"><div class="top"><b>MORADO</b><span>Azul + agua + torta de elote</span></div><div class="pr">$${P(combos[1])}</div></div>
+    <div class="ms-combo" style="--c:#0D1B50"><div class="top"><b>ORDEN DE 6</b><span>6 del mismo sabor, sin guarnición</span></div><div class="pr">$${P(seis)}</div></div>
+  </div>
+  <div class="ms-extras">${ext.map(p=>`<div class="ms-extra">${p.nombre} <span style="font-weight:400;opacity:.7">${p.descripcion}</span><b>$${P(p)}</b></div>`).join('')}</div>
+  <div class="ms-bfoot">${canal==='app'?'En apps el precio sube para absorber la comisión (~30 %), si el contrato con cada plataforma lo permite. En la app, Naranja y Morado van primero.':'Pide en la app o por WhatsApp y recoge sin fila. Paga tocando tu tarjeta o celular.'} Porción por cada 3: tortillas de maíz, 75 g de relleno, 90 g de salsa, crema, queso fresco y cebolla.</div>`;
+  $('msBoard').querySelectorAll('.ms-toggle button').forEach(b=>b.onclick=()=>{canal=b.dataset.c;board();});
+}
+function tabla(){
+  const n=e=>vol??e.ordenes_dia;
+  $('msTbl').innerHTML=`<tr><th>Escenario</th><th>Cosas en<br>el menú</th><th>Preparaciones<br>CEDIS</th><th>Seg. en<br>ventanilla</th><th>Personas</th><th>Órdenes<br>al día</th><th>Ticket</th><th>Deja por<br>orden</th><th>Utilidad<br>al mes</th><th>Equilibrio<br>órd./día</th><th>Recupera<br>$1.3 M</th></tr>`+
+  esc.map(e=>{const u=util(e,n(e)), r=e.id===MS.recomendado;return `<tr class="${r?'rec':''}"><td><b>${e.nombre}</b>${r?'<span class="ms-tag">RECOMENDADO</span>':''}<small>${e.resumen}</small></td><td>${e.sku_cliente}</td><td>${e.sku_cedis}</td><td>${e.segundos_ventanilla}</td><td>${e.personal}</td><td>${n(e)}</td><td>$${e.ticket_promedio.toFixed(0)}</td><td>$${e.contribucion.toFixed(0)}</td><td class="${u>=0?'ms-pos':'ms-neg'}">${pesos(u)}</td><td>${e.punto_equilibrio_ordenes_dia}</td><td>${vol===null?(e.meses_con_rampa?e.meses_con_rampa.toFixed(0)+' meses':'no recupera'):(u>0?(MS.inversion/u).toFixed(0)+' meses':'no recupera')}</td></tr>`}).join('');
+}
+function grafica(){
+  const n=e=>vol??e.ordenes_dia, vals=esc.map(e=>Math.round(util(e,n(e))));
+  const cols=esc.map((e,i)=>e.id===MS.recomendado?'#FCD34D':(vals[i]>=0?'#86EFAC':'#F87171'));
+  if(typeof Chart==='undefined')return;
+  if(!chart){chart=new Chart($('msChart'),{type:'bar',data:{labels:esc.map(e=>e.nombre),datasets:[{data:vals,backgroundColor:cols,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:300},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Utilidad al mes: '+pesos(c.raw)}}},
+    scales:{x:{ticks:{color:'#888',font:{size:10},callback:v=>pesos(v/1000)+'k'},grid:{color:'rgba(255,255,255,.06)'}},y:{ticks:{color:'#ddd',font:{size:11}},grid:{display:false}}}}});}
+  else{chart.data.datasets[0].data=vals;chart.data.datasets[0].backgroundColor=cols;chart.update();}
+}
+function refrescar(){tabla();grafica();$('msVolOut').textContent=vol===null?'supuesto de cada uno':vol+' para todos';}
+function estatico(){
+  const hoy=esc.find(e=>e.id==='hoy');
+  $('msK1').textContent=rec.sku_cliente;$('msK2').textContent=pesos(rec.utilidad_mes);$('msK3').textContent=rec.punto_equilibrio_ordenes_dia;$('msK4').textContent=rec.segundos_ventanilla+' s';
+  const chips=(arr,ok)=>arr.map(c=>`<span class="ms-chip ${ok?'ok':''}">${c}</span>`).join('');
+  $('msCedis').innerHTML=`<div class="ms-box"><h4><span>${hoy.sku_cedis}</span>HOY</h4><div class="ms-chips">${chips(hoy.componentes,false)}</div></div><div class="ms-box"><h4><span>${rec.sku_cedis}</span>MENÚ CASA</h4><div class="ms-chips">${chips(rec.componentes,true)}</div></div>`;
+  $('msPacks').innerHTML=MS.empaques.map(p=>`<div class="ms-pack"><b>${p.nombre}</b><span>${p.uso}</span><span>${p.medidas} · ${p.material}</span><span class="c">~$${p.costo_pieza.toFixed(2)} por pieza</span></div>`).join('');
+  const NOM={drive_thru:'Auto en el carril, sin fila',pre_pedido:'Pre-pedido pagado (app o WhatsApp), en bahía',plataformas:'Repartidor de Rappi, Uber Eats o DiDi'};
+  const COL=['#1E3A8A','#2548B8','#3B5BDB','#4C6EF5','#5C7CFA','#748FFC','#91A7FF','#A5B4FC'];
+  const max=Math.max(...MS.flujo.map(f=>f.segundos_totales));
+  $('msFlow').innerHTML=MS.flujo.map(f=>`<div class="ms-flow"><h5>${NOM[f.canal]||f.canal}<span>${f.segundos_totales} s</span></h5><div class="ms-bar" style="width:${Math.max(38,f.segundos_totales/max*100)}%">${f.pasos.map((p,i)=>`<div style="flex:${p.segundos};background:${COL[i%COL.length]}" title="${p.paso} · ${p.segundos} s">${p.paso}<em>${p.segundos} s</em></div>`).join('')}</div></div>`).join('');
+  $('msEdif').innerHTML=MS.edificio.map(x=>`<li>${x}</li>`).join('');
+  $('msNo').innerHTML='<tr><th>El proyecto dice</th><th style="text-align:left">Debería decir</th><th style="text-align:left">Por qué</th></tr>'+MS.nocuadran.map(x=>`<tr><td>${x.dice}</td><td style="text-align:left;white-space:normal">${x.deberia}</td><td style="text-align:left;white-space:normal;color:#9aa3bd">${x.por_que}</td></tr>`).join('');
+}
+window.msInit=function(){
+  if(listo){if(chart)chart.resize();return;}
+  listo=true;estatico();board();refrescar();
+  $('msVol').oninput=e=>{vol=+e.target.value;refrescar();};
+  $('msVolReset').onclick=()=>{vol=null;$('msVol').value=120;refrescar();};
+};
+const _showTab=window.showTab;
+window.showTab=function(id,btn){_showTab(id,btn);if(id==='menu')setTimeout(msInit,30);};
+if(location.hash==='#menu'){const b=[...document.querySelectorAll('#tabs button')].find(x=>x.getAttribute('onclick').includes("'menu'"));if(b)showTab('menu',b);}
+})();
 </script>
 </body>
 </html>

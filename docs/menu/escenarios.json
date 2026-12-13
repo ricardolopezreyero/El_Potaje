@@ -1,0 +1,2487 @@
+{
+  "supuestos_globales": {
+    "fecha": "2026-12-12",
+    "moneda": "MXN",
+    "dias_al_mes": 26,
+    "inversion": 1300000,
+    "horas_servicio": 5.5,
+    "iva_pct": 16,
+    "comision_plataformas_pct": 30,
+    "cobro_directo_pct": 2,
+    "otros_fijos_mes": {
+      "renta": 32000,
+      "servicios": 11500,
+      "rutas_cedis": 12000,
+      "limpieza_mantenimiento": 6000,
+      "sistemas_seguros_administracion": 5500,
+      "marketing_local": 5000
+    },
+    "carga_nomina_pct": 35,
+    "sueldo_encargado": 17000,
+    "sueldo_operativo": 12000,
+    "fraccion_pico": 0.55,
+    "horas_pico": 2,
+    "utilizacion": 0.8,
+    "rampa_ventas": [
+      0.6,
+      0.75,
+      0.9,
+      1
+    ],
+    "deuda_ilustrativa_mes": 25000,
+    "unidades": "pct en puntos porcentuales; mezcla y fracciones en 0–1. MXN con IVA para precios, tickets, venta_mes y PE; margen sobre venta sin IVA. null = no hay recuperación.",
+    "origen": "Proyecto: inversión, horario, deuda ilustrativa y carga aproximada. Fotos: combos actuales. Borrador: menú Claude. IVA: LIVA. Demás valores: hipótesis de auditoría, no ventas observadas. Ver 03-auditoria-astra.md.",
+    "metodo": "Las unidades de cada producto por 100 órdenes de cada canal son aditivas. Costo de empaque del producto sin bolsa ni sello; sumar empaque_externo_por_orden del canal. Receta/(1-merma). Comisión o cobro sobre ticket bruto. Utilidad operativa antes de deuda, depreciación e ISR. Conservar precisión hasta el cierre."
+  },
+  "escenarios": [
+    {
+      "id": "hoy",
+      "nombre": "Hoy",
+      "resumen": "Rotación fotografiada en un punto nuevo. Plan semanal separado, no monetizado.",
+      "sku_cliente": 21,
+      "sku_cedis": 41,
+      "componentes_cedis": [
+        "Chile relleno de carne",
+        "Chile relleno de queso",
+        "Cortadillo de res",
+        "Picadillo",
+        "Pollo con rajas",
+        "Albóndigas",
+        "Mole poblano",
+        "Pastel de carne",
+        "Salpicón de res",
+        "Pescado rebozado",
+        "Lasaña",
+        "Pollo en salsa de cacahuate",
+        "Taquitos fritos",
+        "Chicharrón",
+        "Rollo de queso",
+        "Salsa roja",
+        "Salsa de jitomate",
+        "Brócoli",
+        "Ensalada de ejote",
+        "Ensalada verde",
+        "Espagueti con tomate",
+        "Fideo seco con chipotle",
+        "Frijoles",
+        "Frijoles de la olla",
+        "Papas con chorizo",
+        "Pastel azteca",
+        "Sopa de verduras",
+        "Torta de calabaza",
+        "Torta de elote",
+        "arroz",
+        "calabacita con elote",
+        "ensalada",
+        "ensalada de betabel",
+        "garbanzos",
+        "queso con chile",
+        "sopa de fideo",
+        "sopa de verduras",
+        "tortita de papa",
+        "Crema",
+        "Queso fresco desmoronado",
+        "Cebolla picada"
+      ],
+      "productos": [
+        {
+          "nombre": "Cortadillo de res",
+          "formato": "Frijoles / garbanzos",
+          "precio": 130,
+          "precio_plataformas": 159,
+          "costo_comida": 49,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 13.8,
+            "pre_pedido": 17.4,
+            "plataformas": 16.2
+          }
+        },
+        {
+          "nombre": "Picadillo",
+          "formato": "Sopa de verduras / ensalada de betabel",
+          "precio": 130,
+          "precio_plataformas": 159,
+          "costo_comida": 44,
+          "costo_empaque": 9.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 13.8,
+            "pre_pedido": 17.4,
+            "plataformas": 16.2
+          }
+        },
+        {
+          "nombre": "Chile relleno de carne o queso",
+          "formato": "Brócoli / arroz",
+          "precio": 110,
+          "precio_plataformas": 135,
+          "costo_comida": 40,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 11.5,
+            "pre_pedido": 14.5,
+            "plataformas": 13.5
+          }
+        },
+        {
+          "nombre": "Enchiladas rojas",
+          "formato": "Frijoles / arroz",
+          "precio": 110,
+          "precio_plataformas": 135,
+          "costo_comida": 32,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 23.0,
+            "pre_pedido": 29.0,
+            "plataformas": 27.0
+          }
+        },
+        {
+          "nombre": "Entomatadas",
+          "formato": "Frijoles / arroz",
+          "precio": 110,
+          "precio_plataformas": 135,
+          "costo_comida": 32,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 18.4,
+            "pre_pedido": 23.2,
+            "plataformas": 21.6
+          }
+        },
+        {
+          "nombre": "Pollo con rajas",
+          "formato": "Torta de elote / sopa de verduras",
+          "precio": 130,
+          "precio_plataformas": 159,
+          "costo_comida": 46,
+          "costo_empaque": 9.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.45,
+            "pre_pedido": 4.35,
+            "plataformas": 4.05
+          }
+        },
+        {
+          "nombre": "Albóndigas",
+          "formato": "Espagueti con tomate",
+          "precio": 130,
+          "precio_plataformas": 159,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.45,
+            "pre_pedido": 4.35,
+            "plataformas": 4.05
+          }
+        },
+        {
+          "nombre": "Mole poblano",
+          "formato": "Frijoles / arroz",
+          "precio": 130,
+          "precio_plataformas": 159,
+          "costo_comida": 46,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.45,
+            "pre_pedido": 4.35,
+            "plataformas": 4.05
+          }
+        },
+        {
+          "nombre": "Pastel de carne",
+          "formato": "Frijoles de la olla / tortita de papa",
+          "precio": 130,
+          "precio_plataformas": 159,
+          "costo_comida": 49,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.45,
+            "pre_pedido": 4.35,
+            "plataformas": 4.05
+          }
+        },
+        {
+          "nombre": "Salpicón de res",
+          "formato": "Pastel azteca / calabacita con elote",
+          "precio": 140,
+          "precio_plataformas": 169,
+          "costo_comida": 55,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.45,
+            "pre_pedido": 4.35,
+            "plataformas": 4.05
+          }
+        },
+        {
+          "nombre": "Pescado rebozado",
+          "formato": "Ensalada de ejote / sopa de fideo",
+          "precio": 130,
+          "precio_plataformas": 159,
+          "costo_comida": 49,
+          "costo_empaque": 9.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.45,
+            "pre_pedido": 4.35,
+            "plataformas": 4.05
+          }
+        },
+        {
+          "nombre": "Lasaña",
+          "formato": "Ensalada verde",
+          "precio": 110,
+          "precio_plataformas": 135,
+          "costo_comida": 41,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.45,
+            "pre_pedido": 4.35,
+            "plataformas": 4.05
+          }
+        },
+        {
+          "nombre": "Pollo en salsa de cacahuate",
+          "formato": "Torta de calabaza / arroz",
+          "precio": 130,
+          "precio_plataformas": 159,
+          "costo_comida": 46,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.45,
+            "pre_pedido": 4.35,
+            "plataformas": 4.05
+          }
+        },
+        {
+          "nombre": "Taquitos fritos",
+          "formato": "Papas con chorizo / ensalada",
+          "precio": 110,
+          "precio_plataformas": 135,
+          "costo_comida": 39,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.45,
+            "pre_pedido": 4.35,
+            "plataformas": 4.05
+          }
+        },
+        {
+          "nombre": "Chicharrón",
+          "formato": "Fideo seco con chipotle / queso con chile",
+          "precio": 130,
+          "precio_plataformas": 159,
+          "costo_comida": 47,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.45,
+            "pre_pedido": 4.35,
+            "plataformas": 4.05
+          }
+        },
+        {
+          "nombre": "Arroz",
+          "formato": "0.25 L",
+          "precio": 25,
+          "precio_plataformas": 30,
+          "costo_comida": 6,
+          "costo_empaque": 3,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.2,
+            "pre_pedido": 2.7,
+            "plataformas": 1.8
+          }
+        },
+        {
+          "nombre": "Arroz",
+          "formato": "0.5 L",
+          "precio": 45,
+          "precio_plataformas": 54,
+          "costo_comida": 11,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 2.0,
+            "pre_pedido": 4.5,
+            "plataformas": 3.0
+          }
+        },
+        {
+          "nombre": "Arroz",
+          "formato": "1 L",
+          "precio": 80,
+          "precio_plataformas": 96,
+          "costo_comida": 21,
+          "costo_empaque": 7,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 0.8,
+            "pre_pedido": 1.8,
+            "plataformas": 1.2
+          }
+        },
+        {
+          "nombre": "Frijoles",
+          "formato": "0.25 L",
+          "precio": 25,
+          "precio_plataformas": 30,
+          "costo_comida": 6,
+          "costo_empaque": 3,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.2,
+            "pre_pedido": 2.7,
+            "plataformas": 1.8
+          }
+        },
+        {
+          "nombre": "Frijoles",
+          "formato": "0.5 L",
+          "precio": 45,
+          "precio_plataformas": 54,
+          "costo_comida": 11,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 2.0,
+            "pre_pedido": 4.5,
+            "plataformas": 3.0
+          }
+        },
+        {
+          "nombre": "Frijoles",
+          "formato": "1 L",
+          "precio": 80,
+          "precio_plataformas": 96,
+          "costo_comida": 21,
+          "costo_empaque": 7,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 0.8,
+            "pre_pedido": 1.8,
+            "plataformas": 1.2
+          }
+        }
+      ],
+      "mezcla_canales": {
+        "drive_thru": 0.55,
+        "pre_pedido": 0.25,
+        "plataformas": 0.2
+      },
+      "canales": {
+        "drive_thru": {
+          "ticket": 141.565,
+          "ordenes_dia": 52.8,
+          "receta": 47.541,
+          "empaque_externo_por_orden": 8.0,
+          "empaque_total": 15.497,
+          "costo_canal": 2.8313,
+          "ticket_menos_costo_canal": 138.7337,
+          "contribucion": 50.88715977,
+          "contribucion_mes": 69857.89
+        },
+        "pre_pedido": {
+          "ticket": 182.135,
+          "ordenes_dia": 24.0,
+          "receta": 60.853,
+          "empaque_externo_por_orden": 8.8,
+          "empaque_total": 18.593,
+          "costo_canal": 3.6427,
+          "ticket_menos_costo_canal": 178.4923,
+          "contribucion": 67.16278659,
+          "contribucion_mes": 41909.58
+        },
+        "plataformas": {
+          "ticket": 204.831,
+          "ordenes_dia": 19.2,
+          "receta": 56.109,
+          "empaque_externo_por_orden": 12.8,
+          "empaque_total": 21.713,
+          "costo_canal": 61.4493,
+          "ticket_menos_costo_canal": 143.3817,
+          "contribucion": 31.072814943,
+          "contribucion_mes": 15511.55
+        }
+      },
+      "ticket_promedio": 164.3607,
+      "segundos_ventanilla": 55,
+      "segundos_ciclo_carril": 96,
+      "segundos_ciclo_linea": 100,
+      "autos_hora": 15,
+      "capacidad_total_hora": 28,
+      "pico_ordenes_hora": 26.4,
+      "pico_dt_hora": 14.52,
+      "ordenes_dia": 96,
+      "ordenes_mes": 2496,
+      "costo_comida_pct": 37.110949,
+      "receta_por_orden": 52.5826,
+      "empaque_por_orden": 17.5142,
+      "merma_pct": 10,
+      "comision_plataformas_pct": 30,
+      "personal": 7,
+      "nomina_mes": 120150,
+      "otros_fijos_mes": 72000,
+      "fijos_mes": 192150,
+      "venta_mes": 410244.31,
+      "venta_sin_iva_mes": 353658.89,
+      "comida_mes": 131246.17,
+      "merma_mes": 14582.91,
+      "empaque_mes": 43715.44,
+      "comisiones_apps_mes": 30675.49,
+      "cobros_directos_mes": 6159.85,
+      "contribucion_por_orden": 50.99319751,
+      "utilidad_mes": -64870.98,
+      "margen_pct": -18.342811,
+      "punto_equilibrio_mes": 619335.72,
+      "punto_equilibrio_ordenes_dia": 145,
+      "meses_recuperar": null,
+      "utilidad_rampa_mes": [
+        -115782.59,
+        -96690.73,
+        -77598.88,
+        -64870.98
+      ],
+      "meses_con_rampa": null,
+      "utilidad_a_100_ordenes_dia": -59567.69,
+      "riesgos": [
+        "Cambios y sobrantes",
+        "Sábado sin carta documentada"
+      ],
+      "condicion": "Sostener el volumen sin sustituciones ni tiempos extra.",
+      "sku_cliente_dia": 13,
+      "opciones_plan_semanal": 20,
+      "precio_plan_semanal": null,
+      "origen_precios": "Combos de foto por color. Extras y apps estimados. Se repite surtido representativo en sábado."
+    },
+    {
+      "id": "claude",
+      "nombre": "Borrador de Claude",
+      "resumen": "Seis combinaciones, tres formatos, seis licuados y postre. Mismo precio en apps.",
+      "sku_cliente": 24,
+      "sku_cedis": 17,
+      "componentes_cedis": [
+        "Rollo de queso",
+        "Rollo de pollo",
+        "Salsa roja de guajillo",
+        "Salsa verde",
+        "Salsa de jitomate",
+        "Arroz rojo",
+        "Frijoles refritos",
+        "Crema",
+        "Queso fresco desmoronado",
+        "Cebolla picada",
+        "Fresa",
+        "Plátano",
+        "Mango",
+        "Choco-plátano",
+        "Avena-manzana",
+        "Papaya-naranja",
+        "Torta de elote"
+      ],
+      "productos": [
+        {
+          "nombre": "Rojas de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 119,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 16.25,
+            "pre_pedido": 18.75,
+            "plataformas": 16.75
+          }
+        },
+        {
+          "nombre": "Rojas de queso",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 149,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.0,
+            "pre_pedido": 5.5,
+            "plataformas": 5.5
+          }
+        },
+        {
+          "nombre": "Verdes de pollo",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 119,
+          "costo_comida": 35,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 16.25,
+            "pre_pedido": 18.75,
+            "plataformas": 16.75
+          }
+        },
+        {
+          "nombre": "Verdes de pollo",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 149,
+          "costo_comida": 54,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.0,
+            "pre_pedido": 5.5,
+            "plataformas": 5.5
+          }
+        },
+        {
+          "nombre": "Entomatadas de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 119,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 9.75,
+            "pre_pedido": 11.25,
+            "plataformas": 10.05
+          }
+        },
+        {
+          "nombre": "Entomatadas de queso",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 149,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.8,
+            "pre_pedido": 3.3,
+            "plataformas": 3.3
+          }
+        },
+        {
+          "nombre": "Rojas de pollo",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 119,
+          "costo_comida": 35,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 9.75,
+            "pre_pedido": 11.25,
+            "plataformas": 10.05
+          }
+        },
+        {
+          "nombre": "Rojas de pollo",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 149,
+          "costo_comida": 54,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.8,
+            "pre_pedido": 3.3,
+            "plataformas": 3.3
+          }
+        },
+        {
+          "nombre": "Verdes de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 119,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 6.5,
+            "pre_pedido": 7.5,
+            "plataformas": 6.7
+          }
+        },
+        {
+          "nombre": "Verdes de queso",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 149,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.2,
+            "pre_pedido": 2.2,
+            "plataformas": 2.2
+          }
+        },
+        {
+          "nombre": "Entomatadas de pollo",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 119,
+          "costo_comida": 35,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 6.5,
+            "pre_pedido": 7.5,
+            "plataformas": 6.7
+          }
+        },
+        {
+          "nombre": "Entomatadas de pollo",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 149,
+          "costo_comida": 54,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.2,
+            "pre_pedido": 2.2,
+            "plataformas": 2.2
+          }
+        },
+        {
+          "nombre": "Arroz rojo",
+          "formato": "500 ml",
+          "precio": 39,
+          "precio_plataformas": 39,
+          "costo_comida": 9,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.0,
+            "pre_pedido": 7.0,
+            "plataformas": 6.5
+          }
+        },
+        {
+          "nombre": "Frijoles refritos",
+          "formato": "500 ml",
+          "precio": 45,
+          "precio_plataformas": 45,
+          "costo_comida": 11,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.0,
+            "pre_pedido": 7.0,
+            "plataformas": 6.5
+          }
+        },
+        {
+          "nombre": "Licuado de Fresa",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 49,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Licuado de Plátano",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 49,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Licuado de Mango",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 49,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Licuado de Choco-plátano",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 49,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Licuado de Avena-manzana",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 49,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Licuado de Papaya-naranja",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 49,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Torta de elote",
+          "formato": "90 g",
+          "precio": 35,
+          "precio_plataformas": 35,
+          "costo_comida": 10,
+          "costo_empaque": 3.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4,
+            "pre_pedido": 6,
+            "plataformas": 6
+          }
+        },
+        {
+          "nombre": "Naranja",
+          "formato": "Plato + licuado",
+          "precio": 159,
+          "precio_plataformas": 159,
+          "costo_comida": 48.5,
+          "costo_empaque": 9.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 22,
+            "pre_pedido": 22,
+            "plataformas": 26
+          }
+        },
+        {
+          "nombre": "Morado",
+          "formato": "Plato + licuado + torta",
+          "precio": 189,
+          "precio_plataformas": 189,
+          "costo_comida": 58.5,
+          "costo_empaque": 13.0,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 9,
+            "pre_pedido": 12,
+            "plataformas": 14
+          }
+        },
+        {
+          "nombre": "Familiar",
+          "formato": "12 piezas + 1 L de cada guarnición",
+          "precio": 399,
+          "precio_plataformas": 399,
+          "costo_comida": 138,
+          "costo_empaque": 27.0,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 2,
+            "pre_pedido": 9,
+            "plataformas": 7
+          }
+        }
+      ],
+      "mezcla_canales": {
+        "drive_thru": 0.55,
+        "pre_pedido": 0.25,
+        "plataformas": 0.2
+      },
+      "canales": {
+        "drive_thru": {
+          "ticket": 162.9,
+          "ordenes_dia": 61.6,
+          "receta": 47.86,
+          "empaque_externo_por_orden": 8.0,
+          "empaque_total": 16.735,
+          "costo_canal": 3.258,
+          "ticket_menos_costo_canal": 159.642,
+          "contribucion": 68.975668891,
+          "contribucion_mes": 110471.43
+        },
+        "pre_pedido": {
+          "ticket": 229.46,
+          "ordenes_dia": 28.0,
+          "receta": 69.185,
+          "empaque_externo_por_orden": 8.8,
+          "empaque_total": 21.465,
+          "costo_canal": 4.5892,
+          "ticket_menos_costo_canal": 224.8708,
+          "contribucion": 97.363671709,
+          "contribucion_mes": 70880.75
+        },
+        "plataformas": {
+          "ticket": 221.68,
+          "ordenes_dia": 22.4,
+          "receta": 66.835,
+          "empaque_externo_por_orden": 12.8,
+          "empaque_total": 25.085,
+          "costo_canal": 66.504,
+          "ticket_menos_costo_canal": 155.176,
+          "contribucion": 27.648856878,
+          "contribucion_mes": 16102.69
+        }
+      },
+      "ticket_promedio": 191.296,
+      "segundos_ventanilla": 35,
+      "segundos_ciclo_carril": 76,
+      "segundos_ciclo_linea": 80,
+      "autos_hora": 19,
+      "capacidad_total_hora": 36,
+      "pico_ordenes_hora": 30.8,
+      "pico_dt_hora": 16.94,
+      "ordenes_dia": 112,
+      "ordenes_mes": 2912,
+      "costo_comida_pct": 34.555898,
+      "receta_por_orden": 56.98625,
+      "empaque_por_orden": 19.5875,
+      "merma_pct": 7,
+      "comision_plataformas_pct": 30,
+      "personal": 6,
+      "nomina_mes": 103950,
+      "otros_fijos_mes": 72000,
+      "fijos_mes": 175950,
+      "venta_mes": 557053.95,
+      "venta_sin_iva_mes": 480218.92,
+      "comida_mes": 165943.96,
+      "merma_mes": 12490.41,
+      "empaque_mes": 57038.8,
+      "comisiones_apps_mes": 38731.93,
+      "cobros_directos_mes": 8558.95,
+      "contribucion_por_orden": 67.807307193,
+      "utilidad_mes": 21504.88,
+      "margen_pct": 4.478141,
+      "punto_equilibrio_mes": 496385.02,
+      "punto_equilibrio_ordenes_dia": 100,
+      "meses_recuperar": 60.45,
+      "utilidad_rampa_mes": [
+        -57477.07,
+        -27858.84,
+        1759.39,
+        21504.88
+      ],
+      "meses_con_rampa": 67.34,
+      "utilidad_a_100_ordenes_dia": 349.0,
+      "riesgos": [
+        "Caducidad de licuados",
+        "Familiar y comisiones erosionan contribución"
+      ],
+      "condicion": "Vender bebidas sin merma alta y armar familiares sin bloquear el pase.",
+      "origen_precios": "Borrador; 6 piezas a $149 según su costeo. Sueltos de guarnición, licuado y postre estimados."
+    },
+    {
+      "id": "claude_app",
+      "nombre": "Claude +20% app",
+      "resumen": "Control: la misma canasta, con 20% más en apps redondeado al peso.",
+      "sku_cliente": 24,
+      "sku_cedis": 17,
+      "componentes_cedis": [
+        "Rollo de queso",
+        "Rollo de pollo",
+        "Salsa roja de guajillo",
+        "Salsa verde",
+        "Salsa de jitomate",
+        "Arroz rojo",
+        "Frijoles refritos",
+        "Crema",
+        "Queso fresco desmoronado",
+        "Cebolla picada",
+        "Fresa",
+        "Plátano",
+        "Mango",
+        "Choco-plátano",
+        "Avena-manzana",
+        "Papaya-naranja",
+        "Torta de elote"
+      ],
+      "productos": [
+        {
+          "nombre": "Rojas de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 143,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 16.25,
+            "pre_pedido": 18.75,
+            "plataformas": 16.75
+          }
+        },
+        {
+          "nombre": "Rojas de queso",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 179,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.0,
+            "pre_pedido": 5.5,
+            "plataformas": 5.5
+          }
+        },
+        {
+          "nombre": "Verdes de pollo",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 143,
+          "costo_comida": 35,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 16.25,
+            "pre_pedido": 18.75,
+            "plataformas": 16.75
+          }
+        },
+        {
+          "nombre": "Verdes de pollo",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 179,
+          "costo_comida": 54,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 3.0,
+            "pre_pedido": 5.5,
+            "plataformas": 5.5
+          }
+        },
+        {
+          "nombre": "Entomatadas de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 143,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 9.75,
+            "pre_pedido": 11.25,
+            "plataformas": 10.05
+          }
+        },
+        {
+          "nombre": "Entomatadas de queso",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 179,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.8,
+            "pre_pedido": 3.3,
+            "plataformas": 3.3
+          }
+        },
+        {
+          "nombre": "Rojas de pollo",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 143,
+          "costo_comida": 35,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 9.75,
+            "pre_pedido": 11.25,
+            "plataformas": 10.05
+          }
+        },
+        {
+          "nombre": "Rojas de pollo",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 179,
+          "costo_comida": 54,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.8,
+            "pre_pedido": 3.3,
+            "plataformas": 3.3
+          }
+        },
+        {
+          "nombre": "Verdes de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 143,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 6.5,
+            "pre_pedido": 7.5,
+            "plataformas": 6.7
+          }
+        },
+        {
+          "nombre": "Verdes de queso",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 179,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.2,
+            "pre_pedido": 2.2,
+            "plataformas": 2.2
+          }
+        },
+        {
+          "nombre": "Entomatadas de pollo",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 143,
+          "costo_comida": 35,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 6.5,
+            "pre_pedido": 7.5,
+            "plataformas": 6.7
+          }
+        },
+        {
+          "nombre": "Entomatadas de pollo",
+          "formato": "6 piezas sin guarnición",
+          "precio": 149,
+          "precio_plataformas": 179,
+          "costo_comida": 54,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.2,
+            "pre_pedido": 2.2,
+            "plataformas": 2.2
+          }
+        },
+        {
+          "nombre": "Arroz rojo",
+          "formato": "500 ml",
+          "precio": 39,
+          "precio_plataformas": 47,
+          "costo_comida": 9,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.0,
+            "pre_pedido": 7.0,
+            "plataformas": 6.5
+          }
+        },
+        {
+          "nombre": "Frijoles refritos",
+          "formato": "500 ml",
+          "precio": 45,
+          "precio_plataformas": 54,
+          "costo_comida": 11,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.0,
+            "pre_pedido": 7.0,
+            "plataformas": 6.5
+          }
+        },
+        {
+          "nombre": "Licuado de Fresa",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 59,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Licuado de Plátano",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 59,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Licuado de Mango",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 59,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Licuado de Choco-plátano",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 59,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Licuado de Avena-manzana",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 59,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Licuado de Papaya-naranja",
+          "formato": "500 ml",
+          "precio": 49,
+          "precio_plataformas": 59,
+          "costo_comida": 16,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 1.0,
+            "pre_pedido": 2.0,
+            "plataformas": 2.0
+          }
+        },
+        {
+          "nombre": "Torta de elote",
+          "formato": "90 g",
+          "precio": 35,
+          "precio_plataformas": 42,
+          "costo_comida": 10,
+          "costo_empaque": 3.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4,
+            "pre_pedido": 6,
+            "plataformas": 6
+          }
+        },
+        {
+          "nombre": "Naranja",
+          "formato": "Plato + licuado",
+          "precio": 159,
+          "precio_plataformas": 191,
+          "costo_comida": 48.5,
+          "costo_empaque": 9.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 22,
+            "pre_pedido": 22,
+            "plataformas": 26
+          }
+        },
+        {
+          "nombre": "Morado",
+          "formato": "Plato + licuado + torta",
+          "precio": 189,
+          "precio_plataformas": 227,
+          "costo_comida": 58.5,
+          "costo_empaque": 13.0,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 9,
+            "pre_pedido": 12,
+            "plataformas": 14
+          }
+        },
+        {
+          "nombre": "Familiar",
+          "formato": "12 piezas + 1 L de cada guarnición",
+          "precio": 399,
+          "precio_plataformas": 479,
+          "costo_comida": 138,
+          "costo_empaque": 27.0,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 2,
+            "pre_pedido": 9,
+            "plataformas": 7
+          }
+        }
+      ],
+      "mezcla_canales": {
+        "drive_thru": 0.55,
+        "pre_pedido": 0.25,
+        "plataformas": 0.2
+      },
+      "canales": {
+        "drive_thru": {
+          "ticket": 162.9,
+          "ordenes_dia": 61.6,
+          "receta": 47.86,
+          "empaque_externo_por_orden": 8.0,
+          "empaque_total": 16.735,
+          "costo_canal": 3.258,
+          "ticket_menos_costo_canal": 159.642,
+          "contribucion": 68.975668891,
+          "contribucion_mes": 110471.43
+        },
+        "pre_pedido": {
+          "ticket": 229.46,
+          "ordenes_dia": 28.0,
+          "receta": 69.185,
+          "empaque_externo_por_orden": 8.8,
+          "empaque_total": 21.465,
+          "costo_canal": 4.5892,
+          "ticket_menos_costo_canal": 224.8708,
+          "contribucion": 97.363671709,
+          "contribucion_mes": 70880.75
+        },
+        "plataformas": {
+          "ticket": 266.325,
+          "ordenes_dia": 22.4,
+          "receta": 66.835,
+          "empaque_externo_por_orden": 12.8,
+          "empaque_total": 25.085,
+          "costo_canal": 79.8975,
+          "ticket_menos_costo_canal": 186.4275,
+          "contribucion": 52.742425844,
+          "contribucion_mes": 30717.19
+        }
+      },
+      "ticket_promedio": 200.225,
+      "segundos_ventanilla": 35,
+      "segundos_ciclo_carril": 76,
+      "segundos_ciclo_linea": 80,
+      "autos_hora": 19,
+      "capacidad_total_hora": 36,
+      "pico_ordenes_hora": 30.8,
+      "pico_dt_hora": 16.94,
+      "ordenes_dia": 112,
+      "ordenes_mes": 2912,
+      "costo_comida_pct": 33.014883,
+      "receta_por_orden": 56.98625,
+      "empaque_por_orden": 19.5875,
+      "merma_pct": 7,
+      "comision_plataformas_pct": 30,
+      "personal": 6,
+      "nomina_mes": 103950,
+      "otros_fijos_mes": 72000,
+      "fijos_mes": 175950,
+      "venta_mes": 583055.2,
+      "venta_sin_iva_mes": 502633.79,
+      "comida_mes": 165943.96,
+      "merma_mes": 12490.41,
+      "empaque_mes": 57038.8,
+      "comisiones_apps_mes": 46532.3,
+      "cobros_directos_mes": 8558.95,
+      "contribucion_por_orden": 72.826020986,
+      "utilidad_mes": 36119.37,
+      "margen_pct": 7.186021,
+      "punto_equilibrio_mes": 483750.02,
+      "punto_equilibrio_ordenes_dia": 93,
+      "meses_recuperar": 35.99,
+      "utilidad_rampa_mes": [
+        -48708.38,
+        -16897.97,
+        14912.44,
+        36119.37
+      ],
+      "meses_con_rampa": 40.4,
+      "utilidad_a_100_ordenes_dia": 13397.65,
+      "riesgos": [
+        "Caducidad de licuados",
+        "Familiar y comisiones erosionan contribución",
+        "Elasticidad al precio"
+      ],
+      "condicion": "Conservar pedidos a mayor precio y contar con autorización contractual."
+    },
+    {
+      "id": "ultra",
+      "nombre": "Ultra simple",
+      "resumen": "Dos Platos, dos guarniciones y dos aguas.",
+      "sku_cliente": 6,
+      "sku_cedis": 11,
+      "componentes_cedis": [
+        "Rollo de queso",
+        "Rollo de pollo",
+        "Salsa roja de guajillo",
+        "Salsa verde",
+        "Arroz rojo",
+        "Frijoles refritos",
+        "Crema",
+        "Queso fresco desmoronado",
+        "Cebolla picada",
+        "Jamaica",
+        "Limón"
+      ],
+      "productos": [
+        {
+          "nombre": "Rojas de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 145,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 55.0,
+            "pre_pedido": 67.5,
+            "plataformas": 65.0
+          }
+        },
+        {
+          "nombre": "Verdes de pollo",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 145,
+          "costo_comida": 35,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 55.0,
+            "pre_pedido": 67.5,
+            "plataformas": 65.0
+          }
+        },
+        {
+          "nombre": "Arroz rojo",
+          "formato": "450 ml",
+          "precio": 39,
+          "precio_plataformas": 49,
+          "costo_comida": 9,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.0,
+            "pre_pedido": 8.0,
+            "plataformas": 6.0
+          }
+        },
+        {
+          "nombre": "Frijoles refritos",
+          "formato": "450 ml",
+          "precio": 45,
+          "precio_plataformas": 55,
+          "costo_comida": 11,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.0,
+            "pre_pedido": 8.0,
+            "plataformas": 6.0
+          }
+        },
+        {
+          "nombre": "Agua de Jamaica",
+          "formato": "500 ml",
+          "precio": 32,
+          "precio_plataformas": 39,
+          "costo_comida": 5,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 15.0,
+            "pre_pedido": 21.0,
+            "plataformas": 20.0
+          }
+        },
+        {
+          "nombre": "Agua de Limón",
+          "formato": "500 ml",
+          "precio": 32,
+          "precio_plataformas": 39,
+          "costo_comida": 5,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 15.0,
+            "pre_pedido": 21.0,
+            "plataformas": 20.0
+          }
+        }
+      ],
+      "mezcla_canales": {
+        "drive_thru": 0.55,
+        "pre_pedido": 0.25,
+        "plataformas": 0.2
+      },
+      "canales": {
+        "drive_thru": {
+          "ticket": 143.86,
+          "ordenes_dia": 56.1,
+          "receta": 38.05,
+          "empaque_externo_por_orden": 8.0,
+          "empaque_total": 15.57,
+          "costo_canal": 2.8772,
+          "ticket_menos_costo_canal": 140.9828,
+          "contribucion": 66.343237256,
+          "contribucion_mes": 96768.25
+        },
+        "pre_pedido": {
+          "ticket": 180.81,
+          "ordenes_dia": 25.5,
+          "receta": 47.575,
+          "empaque_externo_por_orden": 8.8,
+          "empaque_total": 18.545,
+          "costo_canal": 3.6162,
+          "ticket_menos_costo_canal": 177.1938,
+          "contribucion": 84.663097903,
+          "contribucion_mes": 56131.63
+        },
+        "plataformas": {
+          "ticket": 210.34,
+          "ordenes_dia": 20.4,
+          "receta": 45.45,
+          "empaque_externo_por_orden": 12.8,
+          "empaque_total": 22.03,
+          "costo_canal": 63.102,
+          "ticket_menos_costo_canal": 147.238,
+          "contribucion": 49.339916104,
+          "contribucion_mes": 26169.89
+        }
+      },
+      "ticket_promedio": 166.3935,
+      "segundos_ventanilla": 24,
+      "segundos_ciclo_carril": 55,
+      "segundos_ciclo_linea": 48,
+      "autos_hora": 33,
+      "capacidad_total_hora": 60,
+      "pico_ordenes_hora": 28.05,
+      "pico_dt_hora": 15.4275,
+      "ordenes_dia": 102,
+      "ordenes_mes": 2652,
+      "costo_comida_pct": 29.218119,
+      "receta_por_orden": 41.91125,
+      "empaque_por_orden": 17.60575,
+      "merma_pct": 3,
+      "comision_plataformas_pct": 30,
+      "personal": 5,
+      "nomina_mes": 87750,
+      "otros_fijos_mes": 72000,
+      "fijos_mes": 159750,
+      "venta_mes": 441275.56,
+      "venta_sin_iva_mes": 380409.97,
+      "comida_mes": 111148.64,
+      "merma_mes": 3437.59,
+      "empaque_mes": 46690.45,
+      "comisiones_apps_mes": 33469.3,
+      "cobros_directos_mes": 6594.22,
+      "contribucion_por_orden": 67.522538187,
+      "utilidad_mes": 19319.77,
+      "margen_pct": 5.078671,
+      "punto_equilibrio_mes": 393666.51,
+      "punto_equilibrio_ordenes_dia": 91,
+      "meses_recuperar": 67.29,
+      "utilidad_rampa_mes": [
+        -52308.14,
+        -25447.67,
+        1412.79,
+        19319.77
+      ],
+      "meses_con_rampa": 74.24,
+      "utilidad_a_100_ordenes_dia": 15808.6,
+      "riesgos": [
+        "Poca variedad",
+        "Sin formato para compartir"
+      ],
+      "condicion": "Mantener recurrencia con sólo dos recetas y vender aguas."
+    },
+    {
+      "id": "guiso",
+      "nombre": "Simple + guiso",
+      "resumen": "Casa más un único guiso fijo toda la semana.",
+      "sku_cliente": 14,
+      "sku_cedis": 14,
+      "componentes_cedis": [
+        "Rollo de queso",
+        "Rollo de pollo",
+        "Salsa roja de guajillo",
+        "Salsa verde",
+        "Salsa de jitomate",
+        "Arroz rojo",
+        "Frijoles refritos",
+        "Crema",
+        "Queso fresco desmoronado",
+        "Cebolla picada",
+        "Jamaica",
+        "Limón",
+        "Torta de elote",
+        "Pollo con mole"
+      ],
+      "productos": [
+        {
+          "nombre": "Rojas de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 145,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 17.6,
+            "pre_pedido": 20.8,
+            "plataformas": 16.8
+          }
+        },
+        {
+          "nombre": "Rojas de queso",
+          "formato": "6 piezas sin guarnición",
+          "precio": 169,
+          "precio_plataformas": 205,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.8,
+            "pre_pedido": 9.6,
+            "plataformas": 8.8
+          }
+        },
+        {
+          "nombre": "Verdes de pollo",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 145,
+          "costo_comida": 35,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 17.6,
+            "pre_pedido": 20.8,
+            "plataformas": 16.8
+          }
+        },
+        {
+          "nombre": "Verdes de pollo",
+          "formato": "6 piezas sin guarnición",
+          "precio": 169,
+          "precio_plataformas": 205,
+          "costo_comida": 54,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.8,
+            "pre_pedido": 9.6,
+            "plataformas": 8.8
+          }
+        },
+        {
+          "nombre": "Entomatadas de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 145,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 8.8,
+            "pre_pedido": 10.4,
+            "plataformas": 8.4
+          }
+        },
+        {
+          "nombre": "Entomatadas de queso",
+          "formato": "6 piezas sin guarnición",
+          "precio": 169,
+          "precio_plataformas": 205,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 2.4,
+            "pre_pedido": 4.8,
+            "plataformas": 4.4
+          }
+        },
+        {
+          "nombre": "Arroz rojo",
+          "formato": "450 ml",
+          "precio": 39,
+          "precio_plataformas": 49,
+          "costo_comida": 9,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.0,
+            "pre_pedido": 8.0,
+            "plataformas": 7.0
+          }
+        },
+        {
+          "nombre": "Frijoles refritos",
+          "formato": "450 ml",
+          "precio": 45,
+          "precio_plataformas": 55,
+          "costo_comida": 11,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.0,
+            "pre_pedido": 8.0,
+            "plataformas": 7.0
+          }
+        },
+        {
+          "nombre": "Agua de Jamaica",
+          "formato": "500 ml",
+          "precio": 32,
+          "precio_plataformas": 39,
+          "costo_comida": 5,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 2.5,
+            "pre_pedido": 5.0,
+            "plataformas": 5.0
+          }
+        },
+        {
+          "nombre": "Agua de Limón",
+          "formato": "500 ml",
+          "precio": 32,
+          "precio_plataformas": 39,
+          "costo_comida": 5,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 2.5,
+            "pre_pedido": 5.0,
+            "plataformas": 5.0
+          }
+        },
+        {
+          "nombre": "Torta de elote",
+          "formato": "90 g",
+          "precio": 35,
+          "precio_plataformas": 43,
+          "costo_comida": 10,
+          "costo_empaque": 3.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4,
+            "pre_pedido": 6,
+            "plataformas": 6
+          }
+        },
+        {
+          "nombre": "Naranja",
+          "formato": "Plato a elegir + agua a elegir",
+          "precio": 145,
+          "precio_plataformas": 175,
+          "costo_comida": 37,
+          "costo_empaque": 9.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 25,
+            "pre_pedido": 28,
+            "plataformas": 32
+          }
+        },
+        {
+          "nombre": "Morado",
+          "formato": "Naranja + torta de elote",
+          "precio": 169,
+          "precio_plataformas": 205,
+          "costo_comida": 47,
+          "costo_empaque": 13.0,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 12,
+            "pre_pedido": 14,
+            "plataformas": 18
+          }
+        },
+        {
+          "nombre": "Mole poblano",
+          "formato": "150 g de pollo con mole + 100 g arroz + 100 g frijoles",
+          "precio": 139,
+          "precio_plataformas": 169,
+          "costo_comida": 50,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 16,
+            "pre_pedido": 20,
+            "plataformas": 18
+          }
+        }
+      ],
+      "mezcla_canales": {
+        "drive_thru": 0.55,
+        "pre_pedido": 0.25,
+        "plataformas": 0.2
+      },
+      "canales": {
+        "drive_thru": {
+          "ticket": 157.77,
+          "ordenes_dia": 67.65,
+          "receta": 44.18,
+          "empaque_externo_por_orden": 8.0,
+          "empaque_total": 16.555,
+          "costo_canal": 3.1554,
+          "ticket_menos_costo_canal": 154.6146,
+          "contribucion": 69.29822069,
+          "contribucion_mes": 121888.64
+        },
+        "pre_pedido": {
+          "ticket": 206.52,
+          "ordenes_dia": 30.75,
+          "receta": 57.8,
+          "empaque_externo_por_orden": 8.8,
+          "empaque_total": 19.81,
+          "costo_canal": 4.1304,
+          "ticket_menos_costo_canal": 202.3896,
+          "contribucion": 92.604721056,
+          "contribucion_mes": 74037.47
+        },
+        "plataformas": {
+          "ticket": 243.08,
+          "ordenes_dia": 24.6,
+          "receta": 55.8,
+          "empaque_externo_por_orden": 12.8,
+          "empaque_total": 23.86,
+          "costo_canal": 72.924,
+          "ticket_menos_costo_canal": 170.156,
+          "contribucion": 53.40602201,
+          "contribucion_mes": 34158.49
+        }
+      },
+      "ticket_promedio": 187.0195,
+      "segundos_ventanilla": 35,
+      "segundos_ciclo_carril": 76,
+      "segundos_ciclo_linea": 75,
+      "autos_hora": 21,
+      "capacidad_total_hora": 38,
+      "pico_ordenes_hora": 33.825,
+      "pico_dt_hora": 18.6038,
+      "ordenes_dia": 123,
+      "ordenes_mes": 3198,
+      "costo_comida_pct": 30.956366,
+      "receta_por_orden": 49.909,
+      "empaque_por_orden": 18.82975,
+      "merma_pct": 6,
+      "comision_plataformas_pct": 30,
+      "personal": 5,
+      "nomina_mes": 87750,
+      "otros_fijos_mes": 72000,
+      "fijos_mes": 159750,
+      "venta_mes": 598088.36,
+      "venta_sin_iva_mes": 515593.41,
+      "comida_mes": 159608.98,
+      "merma_mes": 10187.81,
+      "empaque_mes": 60217.54,
+      "comisiones_apps_mes": 46642.19,
+      "cobros_directos_mes": 8852.29,
+      "contribucion_por_orden": 71.946406045,
+      "utilidad_mes": 70334.61,
+      "margen_pct": 13.641487,
+      "punto_equilibrio_mes": 415258.62,
+      "punto_equilibrio_ordenes_dia": 86,
+      "meses_recuperar": 18.48,
+      "utilidad_rampa_mes": [
+        -21699.24,
+        12813.45,
+        47326.15,
+        70334.61
+      ],
+      "meses_con_rampa": 20.94,
+      "utilidad_a_100_ordenes_dia": 27310.66,
+      "riesgos": [
+        "Merma de lote",
+        "Desplaza Platos de mayor contribución"
+      ],
+      "condicion": "Captar suficientes clientes nuevos sin contratar refuerzo."
+    },
+    {
+      "id": "casa",
+      "nombre": "Casa: tres recetas fijas",
+      "resumen": "Tres pares salsa–relleno, dos formatos, dos aguas, dos guarniciones, una torta y dos mejoras.",
+      "sku_cliente": 13,
+      "sku_cedis": 13,
+      "componentes_cedis": [
+        "Rollo de queso",
+        "Rollo de pollo",
+        "Salsa roja de guajillo",
+        "Salsa verde",
+        "Salsa de jitomate",
+        "Arroz rojo",
+        "Frijoles refritos",
+        "Crema",
+        "Queso fresco desmoronado",
+        "Cebolla picada",
+        "Jamaica",
+        "Limón",
+        "Torta de elote"
+      ],
+      "productos": [
+        {
+          "nombre": "Rojas de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 145,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 24.0,
+            "pre_pedido": 28.8,
+            "plataformas": 24.0
+          }
+        },
+        {
+          "nombre": "Rojas de queso",
+          "formato": "6 piezas sin guarnición",
+          "precio": 169,
+          "precio_plataformas": 205,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.8,
+            "pre_pedido": 9.6,
+            "plataformas": 8.8
+          }
+        },
+        {
+          "nombre": "Verdes de pollo",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 145,
+          "costo_comida": 35,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 24.0,
+            "pre_pedido": 28.8,
+            "plataformas": 24.0
+          }
+        },
+        {
+          "nombre": "Verdes de pollo",
+          "formato": "6 piezas sin guarnición",
+          "precio": 169,
+          "precio_plataformas": 205,
+          "costo_comida": 54,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.8,
+            "pre_pedido": 9.6,
+            "plataformas": 8.8
+          }
+        },
+        {
+          "nombre": "Entomatadas de queso",
+          "formato": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+          "precio": 119,
+          "precio_plataformas": 145,
+          "costo_comida": 30,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 12.0,
+            "pre_pedido": 14.4,
+            "plataformas": 12.0
+          }
+        },
+        {
+          "nombre": "Entomatadas de queso",
+          "formato": "6 piezas sin guarnición",
+          "precio": 169,
+          "precio_plataformas": 205,
+          "costo_comida": 44,
+          "costo_empaque": 5.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 2.4,
+            "pre_pedido": 4.8,
+            "plataformas": 4.4
+          }
+        },
+        {
+          "nombre": "Arroz rojo",
+          "formato": "450 ml",
+          "precio": 39,
+          "precio_plataformas": 49,
+          "costo_comida": 9,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.0,
+            "pre_pedido": 8.0,
+            "plataformas": 7.0
+          }
+        },
+        {
+          "nombre": "Frijoles refritos",
+          "formato": "450 ml",
+          "precio": 45,
+          "precio_plataformas": 55,
+          "costo_comida": 11,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4.0,
+            "pre_pedido": 8.0,
+            "plataformas": 7.0
+          }
+        },
+        {
+          "nombre": "Agua de Jamaica",
+          "formato": "500 ml",
+          "precio": 32,
+          "precio_plataformas": 39,
+          "costo_comida": 5,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 2.5,
+            "pre_pedido": 5.0,
+            "plataformas": 5.0
+          }
+        },
+        {
+          "nombre": "Agua de Limón",
+          "formato": "500 ml",
+          "precio": 32,
+          "precio_plataformas": 39,
+          "costo_comida": 5,
+          "costo_empaque": 4,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 2.5,
+            "pre_pedido": 5.0,
+            "plataformas": 5.0
+          }
+        },
+        {
+          "nombre": "Torta de elote",
+          "formato": "90 g",
+          "precio": 35,
+          "precio_plataformas": 43,
+          "costo_comida": 10,
+          "costo_empaque": 3.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 4,
+            "pre_pedido": 6,
+            "plataformas": 6
+          }
+        },
+        {
+          "nombre": "Naranja",
+          "formato": "Plato a elegir + agua a elegir",
+          "precio": 145,
+          "precio_plataformas": 175,
+          "costo_comida": 37,
+          "costo_empaque": 9.5,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 25,
+            "pre_pedido": 28,
+            "plataformas": 32
+          }
+        },
+        {
+          "nombre": "Morado",
+          "formato": "Naranja + torta de elote",
+          "precio": 169,
+          "precio_plataformas": 205,
+          "costo_comida": 47,
+          "costo_empaque": 13.0,
+          "unidades_por_100_ordenes": {
+            "drive_thru": 12,
+            "pre_pedido": 14,
+            "plataformas": 18
+          }
+        }
+      ],
+      "mezcla_canales": {
+        "drive_thru": 0.55,
+        "pre_pedido": 0.25,
+        "plataformas": 0.2
+      },
+      "canales": {
+        "drive_thru": {
+          "ticket": 154.57,
+          "ordenes_dia": 66.0,
+          "receta": 41.3,
+          "empaque_externo_por_orden": 8.0,
+          "empaque_total": 16.555,
+          "costo_canal": 3.0914,
+          "ticket_menos_costo_canal": 151.4786,
+          "contribucion": 70.582766667,
+          "contribucion_mes": 121120.03
+        },
+        "pre_pedido": {
+          "ticket": 202.52,
+          "ordenes_dia": 30.0,
+          "receta": 54.2,
+          "empaque_externo_por_orden": 8.8,
+          "empaque_total": 19.81,
+          "costo_canal": 4.0504,
+          "ticket_menos_costo_canal": 198.4696,
+          "contribucion": 94.267473563,
+          "contribucion_mes": 73528.63
+        },
+        "plataformas": {
+          "ticket": 238.76,
+          "ordenes_dia": 24.0,
+          "receta": 52.56,
+          "empaque_externo_por_orden": 12.8,
+          "empaque_total": 23.86,
+          "costo_canal": 71.628,
+          "ticket_menos_costo_canal": 167.132,
+          "contribucion": 55.589586207,
+          "contribucion_mes": 34687.9
+        }
+      },
+      "ticket_promedio": 183.3955,
+      "segundos_ventanilla": 30,
+      "segundos_ciclo_carril": 66,
+      "segundos_ciclo_linea": 60,
+      "autos_hora": 26,
+      "capacidad_total_hora": 48,
+      "pico_ordenes_hora": 33.0,
+      "pico_dt_hora": 18.15,
+      "ordenes_dia": 120,
+      "ordenes_mes": 3120,
+      "costo_comida_pct": 29.587051,
+      "receta_por_orden": 46.777,
+      "empaque_por_orden": 18.82975,
+      "merma_pct": 4,
+      "comision_plataformas_pct": 30,
+      "personal": 5,
+      "nomina_mes": 87750,
+      "otros_fijos_mes": 72000,
+      "fijos_mes": 159750,
+      "venta_mes": 572193.96,
+      "venta_sin_iva_mes": 493270.66,
+      "comida_mes": 145944.24,
+      "merma_mes": 6081.01,
+      "empaque_mes": 58748.82,
+      "comisiones_apps_mes": 44695.87,
+      "cobros_directos_mes": 8464.15,
+      "contribucion_por_orden": 73.505307299,
+      "utilidad_mes": 69586.56,
+      "margen_pct": 14.107176,
+      "punto_equilibrio_mes": 398575.72,
+      "punto_equilibrio_ordenes_dia": 84,
+      "meses_recuperar": 18.68,
+      "utilidad_rampa_mes": [
+        -22148.06,
+        12252.42,
+        46652.9,
+        69586.56
+      ],
+      "meses_con_rampa": 21.15,
+      "utilidad_a_100_ordenes_dia": 31363.8,
+      "riesgos": [
+        "Precio en apps",
+        "Dependencia de tres recetas",
+        "Demoras o temperatura en ruta"
+      ],
+      "condicion": "Conservar el ticket, validar el transporte y no trasladar ventas de otras sucursales."
+    }
+  ],
+  "recomendado": "casa",
+  "empaques": [
+    {
+      "nombre": "Plato SH-93",
+      "medidas": "22.86 × 22.86 cm; 3 compartimentos",
+      "material": "Bagazo de caña, tapa unida",
+      "costo_pieza": 5.5,
+      "uso": "3 piezas con arroz y frijoles"
+    },
+    {
+      "nombre": "Seis SH-09",
+      "medidas": "22.86 × 22.86 cm; cavidad única",
+      "material": "Bagazo de caña, tapa unida",
+      "costo_pieza": 5.5,
+      "uso": "6 piezas en una capa; validar base útil ≥19 × 14 cm"
+    },
+    {
+      "nombre": "Vaso y tapa",
+      "medidas": "9.5 × 11.5 × 8 cm; 16 oz",
+      "material": "PP para caliente",
+      "costo_pieza": 4,
+      "uso": "450 ml de arroz o frijoles"
+    },
+    {
+      "nombre": "Botella y tapa",
+      "medidas": "500 ml",
+      "material": "PET para frío",
+      "costo_pieza": 4,
+      "uso": "Agua fresca"
+    },
+    {
+      "nombre": "Caja",
+      "medidas": "13 × 13 × 5 cm",
+      "material": "Cartón kraft",
+      "costo_pieza": 3.5,
+      "uso": "Torta de elote"
+    },
+    {
+      "nombre": "Bolsa de fondo plano",
+      "medidas": "27.5 × 24 × 34.5 cm",
+      "material": "Papel kraft",
+      "costo_pieza": 7.5,
+      "uso": "Hasta dos almejas; costo objetivo a cotizar"
+    },
+    {
+      "nombre": "Sello de folio",
+      "medidas": "7 × 3 cm",
+      "material": "Papel autoadherible",
+      "costo_pieza": 0.5,
+      "uso": "Un sello por bolsa"
+    }
+  ],
+  "menu_recomendado": {
+    "porciones": "Cada 3: 3 tortillas de 25 g, 75 g de relleno cocido, 90 g de salsa, 15 g crema, 10 g queso fresco, 5 g cebolla. Seis: doble, sin lados. Sin sustituciones.",
+    "secciones": [
+      {
+        "titulo": "Azul · Plato",
+        "productos": [
+          {
+            "nombre": "Rojas de queso",
+            "descripcion": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+            "precio": 119,
+            "precio_plataformas": 145
+          },
+          {
+            "nombre": "Verdes de pollo",
+            "descripcion": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+            "precio": 119,
+            "precio_plataformas": 145
+          },
+          {
+            "nombre": "Entomatadas de queso",
+            "descripcion": "Azul: 3 piezas + 100 g arroz + 100 g frijoles",
+            "precio": 119,
+            "precio_plataformas": 145
+          }
+        ]
+      },
+      {
+        "titulo": "Con agua o con agua y postre",
+        "productos": [
+          {
+            "nombre": "Naranja",
+            "descripcion": "Plato a elegir + agua a elegir",
+            "precio": 145,
+            "precio_plataformas": 175
+          },
+          {
+            "nombre": "Morado",
+            "descripcion": "Naranja + torta de elote",
+            "precio": 169,
+            "precio_plataformas": 205
+          }
+        ]
+      },
+      {
+        "titulo": "Para compartir · 6",
+        "productos": [
+          {
+            "nombre": "Rojas de queso",
+            "descripcion": "6 piezas sin guarnición",
+            "precio": 169,
+            "precio_plataformas": 205
+          },
+          {
+            "nombre": "Verdes de pollo",
+            "descripcion": "6 piezas sin guarnición",
+            "precio": 169,
+            "precio_plataformas": 205
+          },
+          {
+            "nombre": "Entomatadas de queso",
+            "descripcion": "6 piezas sin guarnición",
+            "precio": 169,
+            "precio_plataformas": 205
+          }
+        ]
+      },
+      {
+        "titulo": "Extras",
+        "productos": [
+          {
+            "nombre": "Arroz rojo",
+            "descripcion": "450 ml",
+            "precio": 39,
+            "precio_plataformas": 49
+          },
+          {
+            "nombre": "Frijoles refritos",
+            "descripcion": "450 ml",
+            "precio": 45,
+            "precio_plataformas": 55
+          },
+          {
+            "nombre": "Agua de Jamaica",
+            "descripcion": "500 ml",
+            "precio": 32,
+            "precio_plataformas": 39
+          },
+          {
+            "nombre": "Agua de Limón",
+            "descripcion": "500 ml",
+            "precio": 32,
+            "precio_plataformas": 39
+          },
+          {
+            "nombre": "Torta de elote",
+            "descripcion": "90 g",
+            "precio": 35,
+            "precio_plataformas": 43
+          }
+        ]
+      }
+    ]
+  },
+  "flujo": [
+    {
+      "canal": "drive_thru",
+      "segundos_totales": 90,
+      "pasos": [
+        {
+          "inicio": 0,
+          "fin": 10,
+          "segundos": 10,
+          "paso": "Leer número y formato"
+        },
+        {
+          "inicio": 10,
+          "fin": 25,
+          "segundos": 15,
+          "paso": "Capturar y confirmar; enviar comanda"
+        },
+        {
+          "inicio": 25,
+          "fin": 40,
+          "segundos": 15,
+          "paso": "Autorizar pago"
+        },
+        {
+          "inicio": 40,
+          "fin": 60,
+          "segundos": 20,
+          "paso": "Avanzar; armado en paralelo"
+        },
+        {
+          "inicio": 60,
+          "fin": 66,
+          "segundos": 6,
+          "paso": "Identificar folio y pago"
+        },
+        {
+          "inicio": 66,
+          "fin": 75,
+          "segundos": 9,
+          "paso": "Cotejar piezas y bebidas"
+        },
+        {
+          "inicio": 75,
+          "fin": 86,
+          "segundos": 11,
+          "paso": "Entregar"
+        },
+        {
+          "inicio": 86,
+          "fin": 90,
+          "segundos": 4,
+          "paso": "Liberar"
+        }
+      ]
+    },
+    {
+      "canal": "pre_pedido",
+      "segundos_totales": 25,
+      "pasos": [
+        {
+          "inicio": 0,
+          "fin": 5,
+          "segundos": 5,
+          "paso": "Avisar bahía y folio pagado"
+        },
+        {
+          "inicio": 5,
+          "fin": 10,
+          "segundos": 5,
+          "paso": "Validar en pantalla"
+        },
+        {
+          "inicio": 10,
+          "fin": 16,
+          "segundos": 6,
+          "paso": "Juntar bolsa y fríos"
+        },
+        {
+          "inicio": 16,
+          "fin": 25,
+          "segundos": 9,
+          "paso": "Llevar, confirmar y entregar"
+        }
+      ]
+    },
+    {
+      "canal": "plataformas",
+      "segundos_totales": 30,
+      "pasos": [
+        {
+          "inicio": 0,
+          "fin": 6,
+          "segundos": 6,
+          "paso": "Comprobar plataforma y folio"
+        },
+        {
+          "inicio": 6,
+          "fin": 15,
+          "segundos": 9,
+          "paso": "Cotejar bultos y sello"
+        },
+        {
+          "inicio": 15,
+          "fin": 22,
+          "segundos": 7,
+          "paso": "Entregar en lateral"
+        },
+        {
+          "inicio": 22,
+          "fin": 30,
+          "segundos": 8,
+          "paso": "Confirmar retiro en app"
+        }
+      ]
+    }
+  ],
+  "cambios_al_edificio": [
+    "Probar 96 m² brutos: 18 despacho, 24 ensamble, 10 frío, 12 recepción y seco, 12 higiene y personal, 20 circulaciones, instalaciones y muros.",
+    "Carril paralelo con conductor junto a ventana, escape, dos bahías y acceso lateral sin cruces para motos.",
+    "Retirar segundo kiosco; tableta y terminal móvil con respaldo.",
+    "Línea de 5 m, cuatro módulos GN fraccionados y zona fría; pase numerado de cuatro posiciones bajo control.",
+    "Abrir ruta limpia desde recepción, separar retornos, lavado, manos y sanitario. Validar suministro caliente diario y segunda ruta."
+  ],
+  "numeros_que_no_cuadran": [
+    {
+      "dice": "$280–330 mil/mes",
+      "deberia": "$2.912–3.432 M/mes",
+      "por_que": "280–330 × $400 × 26"
+    },
+    {
+      "dice": "$400 mil/mes y 300 órdenes/día a $400",
+      "deberia": "38.46 órdenes/día a $400",
+      "por_que": "$400 mil / 26 / $400"
+    },
+    {
+      "dice": "60 autos/h × 5.5 h como demanda",
+      "deberia": "330 sólo a plena utilización",
+      "por_que": "No hay aforo ni curva de llegadas."
+    },
+    {
+      "dice": "4–5 colaboradores frente a 7",
+      "deberia": "Unificar plantilla y cobertura",
+      "por_que": "A-05 suma 46.5 horas presenciales."
+    },
+    {
+      "dice": "PE $224,000 y utilidad $110,000",
+      "deberia": "$220,472 y $114,000",
+      "por_que": "dCalc usa $140,000 fijos y 36.5% variable."
+    },
+    {
+      "dice": "23 meses en carta",
+      "deberia": "11.4 meses en dCalc, no retorno neto",
+      "por_que": "La página usa bases distintas."
+    },
+    {
+      "dice": "3.06 m de ancho mínimo",
+      "deberia": "3.81 m con las dos holguras",
+      "por_que": "2.31 + 2 × 0.75"
+    },
+    {
+      "dice": "Ahorro de merma 18%",
+      "deberia": "70% relativo entre puntos medios",
+      "por_que": "De 10% a 3% son 7 puntos; sin comprobar."
+    },
+    {
+      "dice": "16 oz = medio litro",
+      "deberia": "473 ml nominales",
+      "por_que": "Dos vasos no completan 1 L."
+    }
+  ],
+  "sensibilidad_casa": [
+    {
+      "caso": "Piso",
+      "ordenes_dia": 75,
+      "comision_pct": 30.0,
+      "mezcla_apps": 0.2,
+      "factor_receta": 1,
+      "fijo_adicional": 0,
+      "sobrecosto_bolsa": 0,
+      "utilidad_mes": -16414.65
+    },
+    {
+      "caso": "Prueba",
+      "ordenes_dia": 100,
+      "comision_pct": 30.0,
+      "mezcla_apps": 0.2,
+      "factor_receta": 1,
+      "fijo_adicional": 0,
+      "sobrecosto_bolsa": 0,
+      "utilidad_mes": 31363.8
+    },
+    {
+      "caso": "Base",
+      "ordenes_dia": 120,
+      "comision_pct": 30.0,
+      "mezcla_apps": 0.2,
+      "factor_receta": 1,
+      "fijo_adicional": 0,
+      "sobrecosto_bolsa": 0,
+      "utilidad_mes": 69586.56
+    },
+    {
+      "caso": "Alta",
+      "ordenes_dia": 145,
+      "comision_pct": 30.0,
+      "mezcla_apps": 0.2,
+      "factor_receta": 1,
+      "fijo_adicional": 0,
+      "sobrecosto_bolsa": 0,
+      "utilidad_mes": 117365.01
+    },
+    {
+      "caso": "Comisión 35%",
+      "ordenes_dia": 120,
+      "comision_pct": 35.0,
+      "mezcla_apps": 0.2,
+      "factor_receta": 1,
+      "fijo_adicional": 0,
+      "sobrecosto_bolsa": 0,
+      "utilidad_mes": 62137.25
+    },
+    {
+      "caso": "Apps 40%, sustituyen DT",
+      "ordenes_dia": 120,
+      "comision_pct": 30.0,
+      "mezcla_apps": 0.4,
+      "factor_receta": 1,
+      "fijo_adicional": 0,
+      "sobrecosto_bolsa": 0,
+      "utilidad_mes": 60230.81
+    },
+    {
+      "caso": "Recetas +10%",
+      "ordenes_dia": 120,
+      "comision_pct": 30.0,
+      "mezcla_apps": 0.2,
+      "factor_receta": 1.1,
+      "fijo_adicional": 0,
+      "sobrecosto_bolsa": 0,
+      "utilidad_mes": 54384.03
+    },
+    {
+      "caso": "Renta +15 mil",
+      "ordenes_dia": 120,
+      "comision_pct": 30.0,
+      "mezcla_apps": 0.2,
+      "factor_receta": 1,
+      "fijo_adicional": 15000,
+      "sobrecosto_bolsa": 0,
+      "utilidad_mes": 54586.56
+    },
+    {
+      "caso": "Bolsa a $17",
+      "ordenes_dia": 120,
+      "comision_pct": 30.0,
+      "mezcla_apps": 0.2,
+      "factor_receta": 1,
+      "fijo_adicional": 0,
+      "sobrecosto_bolsa": 9.5,
+      "utilidad_mes": 35648.76
+    },
+    {
+      "caso": "Adverso combinado",
+      "ordenes_dia": 100,
+      "comision_pct": 35.0,
+      "mezcla_apps": 0.4,
+      "factor_receta": 1.1,
+      "fijo_adicional": 15000,
+      "sobrecosto_bolsa": 0,
+      "utilidad_mes": -17126.86
+    }
+  ]
+}
