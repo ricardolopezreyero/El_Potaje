@@ -1,5 +1,7 @@
 # El Potaje · Drive-Thru · Proyecto 2026
 
+> **Que comer bien sea más fácil que comer mal.** El Potaje existe porque todos deberíamos poder comer comida de alta calidad, segura y hecha como en casa, de la forma más conveniente posible. ([manifiesto](docs/marca/manifiesto.md))
+
 **En vivo: https://elpotaje.capitaltorreon.com**
 
 El proyecto completo en una sola página: modelo 3D, planos (A-00 a A-05 y la carta), especificaciones, la decisión con la calculadora y la propuesta de **menú simple** (https://elpotaje.capitaltorreon.com/#menu).
@@ -25,7 +27,7 @@ Tres enchiladas fijas, dos formatos, dos guarniciones, dos aguas y una torta de 
 - [Plan final](docs/menu/04-plan-final.md) · [Auditoría de Astra](docs/menu/03-auditoria-astra.md) · [Borrador](docs/menu/01-borrador-claude.md) · [Encargo](docs/menu/02-encargo-astra.md)
 - Los escenarios viven en `docs/menu/escenarios.json`; después de cambiarlos: `python3 -I herramientas/menu_datos.py`.
 
-- `publico/index.html` — el documento, tal cual (se itera aquí).
+- `publico/index.html` — el proyecto: Inicio (manifiesto y la propuesta en corto), Propuesta, Decisión, Edificio 3D, Planos y Especificaciones. Tema claro en Roboto; ligas directas con `#propuesta`, `#decision`, `#edificio`, `#planos`, `#especificaciones`.
 - `publico/vendor/` — three.js r128 y Chart.js 4.4.1 servidos desde el mismo dominio para que cargue rápido.
 - El botón «Descargar HTML» entrega una copia que funciona sola, apuntando otra vez a las librerías públicas.
 - La página no se indexa en buscadores (`noindex`); se comparte por liga.

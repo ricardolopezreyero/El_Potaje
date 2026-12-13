@@ -5,33 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>El Potaje · Drive-Thru · Proyecto 2026</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="El Potaje · Drive-Thru. Proyecto 2026: modelo 3D, planos, especificaciones y la decisión con números.">
+<meta name="description" content="Que comer bien sea más fácil que comer mal. El Potaje · Drive-Thru, proyecto 2026: la propuesta, la app de pedidos, el edificio y los números.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://elpotaje.capitaltorreon.com/">
 <meta property="og:title" content="El Potaje · Drive-Thru · Proyecto 2026">
-<meta property="og:description" content="Modelo 3D, planos, especificaciones y la decisión con números.">
+<meta property="og:description" content="Que comer bien sea más fácil que comer mal. La propuesta, la app de pedidos, el edificio y los números.">
 <meta property="og:image" content="https://elpotaje.capitaltorreon.com/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0D1B50">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
 <link rel="preload" href="/vendor/three.min.js" as="script">
 <link rel="preload" href="/vendor/chart.umd.js" as="script">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{--blue:#1E3A8A;--dark:#0D1B50;--cream:#F0EDE0;--gold:#FCD34D;--mint:#86EFAC;--cyan:#93C5FD;}
-body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+body{background:#111;font-family:'Roboto',Arial,sans-serif;color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
 /* ── TOP BAR ── */
 #bar{height:52px;background:var(--dark);border-bottom:1px solid #2244AA;display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;}
 #bar .brand{font-size:13px;letter-spacing:3px;font-weight:bold;color:#fff;white-space:nowrap;}
 #bar .brand span{color:var(--gold);}
 #tabs{display:flex;gap:4px;margin:0 8px;}
-#tabs button{background:rgba(255,255,255,.07);color:#aaa;border:none;padding:6px 16px;border-radius:5px;cursor:pointer;font-family:'Courier New',monospace;font-size:11px;letter-spacing:.5px;transition:.2s;}
+#tabs button{background:rgba(255,255,255,.07);color:#aaa;border:none;padding:6px 16px;border-radius:5px;cursor:pointer;font-family:'Roboto',Arial,sans-serif;font-size:11px;letter-spacing:.5px;transition:.2s;}
 #tabs button.active{background:var(--blue);color:#fff;border:none;}
 #tabs button:hover:not(.active){background:rgba(255,255,255,.13);color:#fff;}
 .spacer{flex:1;}
-.act-btn{background:transparent;border:.5px solid #336;color:var(--cyan);padding:6px 14px;border-radius:5px;cursor:pointer;font-family:'Courier New',monospace;font-size:11px;letter-spacing:.5px;margin-left:4px;transition:.2s;}
+.act-btn{background:transparent;border:.5px solid #336;color:var(--cyan);padding:6px 14px;border-radius:5px;cursor:pointer;font-family:'Roboto',Arial,sans-serif;font-size:11px;letter-spacing:.5px;margin-left:4px;transition:.2s;}
 .act-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue);}
 .act-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue);}
 .act-btn.primary:hover{background:#2548B8;}
@@ -46,7 +49,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 .hud-title p{font-size:10px;letter-spacing:2px;color:var(--mint);margin-top:1px;}
 .hud-left{position:absolute;top:62px;left:10px;display:flex;flex-direction:column;gap:4px;}
 .hud-left label{color:rgba(200,215,255,.65);font-size:9px;letter-spacing:1px;margin-bottom:2px;padding-left:1px;}
-.hud-btn{background:rgba(9,16,64,.9);color:#fff;border:.5px solid rgba(147,197,253,.4);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-family:'Courier New',monospace;display:block;width:130px;text-align:left;margin-bottom:3px;transition:.15s;}
+.hud-btn{background:rgba(9,16,64,.9);color:#fff;border:.5px solid rgba(147,197,253,.4);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-family:'Roboto',Arial,sans-serif;display:block;width:130px;text-align:left;margin-bottom:3px;transition:.15s;}
 .hud-btn:hover{background:rgba(20,50,155,.95);}
 .hud-btn.on{background:rgba(30,58,138,.98);border-color:var(--cyan);}
 .hud-specs{position:absolute;top:62px;right:10px;background:rgba(9,16,64,.92);color:#fff;padding:10px 12px;border-radius:8px;font-size:10.5px;width:190px;pointer-events:none;}
@@ -60,12 +63,12 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 #plans-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#2a2a2a;}
 .plan-bar{height:44px;background:#1a1a1a;border-bottom:1px solid #333;display:flex;align-items:center;padding:0 14px;gap:6px;flex-shrink:0;}
 .plan-bar label{color:#888;font-size:10px;letter-spacing:1px;margin-right:4px;}
-.plan-tab{background:#2a2a2a;color:#888;border:.5px solid #444;padding:5px 14px;border-radius:4px;cursor:pointer;font-family:'Courier New',monospace;font-size:11px;}
+.plan-tab{background:#2a2a2a;color:#888;border:.5px solid #444;padding:5px 14px;border-radius:4px;cursor:pointer;font-family:'Roboto',Arial,sans-serif;font-size:11px;}
 .plan-tab.active{background:var(--blue);color:#fff;border-color:var(--blue);}
 .plan-tab:hover:not(.active){background:#333;color:#ccc;}
 .plan-scroll{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:20px;}
 .plan-sheet{background:#f5f2ec;box-shadow:0 4px 30px rgba(0,0,0,.5);width:1122px;min-height:600px;}
-.plan-inner{padding:18px 22px 10px 22px;font-family:'Courier New',monospace;}
+.plan-inner{padding:18px 22px 10px 22px;font-family:'Roboto',Arial,sans-serif;}
 .pl-header{border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;}
 .pl-header .l{font-size:11px;letter-spacing:2px;color:#111;font-weight:bold;}
 .pl-header .r{font-size:10px;color:#555;letter-spacing:1px;}
@@ -103,7 +106,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 }
 
 /* MEMORIA STYLES */
-.memo{max-width:860px;margin:0 auto;color:#111;font-family:'Courier New',monospace;font-size:11px;line-height:1.8;}
+.memo{max-width:860px;margin:0 auto;color:#111;font-family:'Roboto',Arial,sans-serif;font-size:11px;line-height:1.8;}
 .memo-cover{text-align:center;padding:28px 0 24px;border-bottom:2px solid #111;margin-bottom:22px;}
 .memo-cover h1{font-size:22px;letter-spacing:4px;margin-bottom:4px;}
 .memo-cover h2{font-size:14px;letter-spacing:2px;color:#555;font-weight:normal;}
@@ -133,7 +136,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 @media print{.memo{font-size:10px;}.memo-section{page-break-inside:avoid;}}
 
 /* ── STAFF SHEET ── */
-.sp{font-family:'Courier New',monospace;color:#111;font-size:10.5px;}
+.sp{font-family:'Roboto',Arial,sans-serif;color:#111;font-size:10.5px;}
 .sp-title{text-align:center;padding:10px 0 8px;border-bottom:2px solid #1E3A8A;margin-bottom:14px;}
 .sp-title h2{font-size:17px;letter-spacing:3px;color:#1E3A8A;font-weight:bold;}
 .sp-title p{font-size:9.5px;letter-spacing:1.5px;color:#888;margin-top:2px;}
@@ -195,7 +198,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 .tot-item span{color:#93C5FD;}
 
 /* ── CARTA ── */
-.carta-wrap{max-width:820px;margin:0 auto;font-family:'Courier New',monospace;}
+.carta-wrap{max-width:820px;margin:0 auto;font-family:'Roboto',Arial,sans-serif;}
 .carta-header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1.5px solid #1E3A8A;margin-bottom:28px;}
 .carta-brand h1{font-size:22px;letter-spacing:4px;color:#1E3A8A;font-weight:bold;margin:0;}
 .carta-brand p{font-size:9px;letter-spacing:2px;color:#888;margin-top:2px;}
@@ -226,7 +229,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 .dec-title{font-size:16px;letter-spacing:1px;color:#fff;font-weight:bold;margin-bottom:16px;}
 .dec-sec{margin-bottom:28px;}
 .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-.sl-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-family:'Courier New',monospace;}
+.sl-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-family:'Roboto',Arial,sans-serif;}
 .sl-row label{font-size:11px;color:#aaa;min-width:180px;}
 .sl-row input[type=range]{flex:1;accent-color:#1E3A8A;}
 .sl-row span{font-size:12px;font-weight:bold;color:#FCD34D;min-width:90px;text-align:right;}
@@ -287,12 +290,12 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 .ms-st{font-size:18px;font-weight:bold;color:#fff;margin-bottom:6px;}
 .ms-sp{font-size:12.5px;color:#b9c2da;line-height:1.7;margin-bottom:14px;max-width:860px;}
 /* letrero */
-.ms-board{background:#fff;color:#2B2E83;border-radius:14px;padding:22px 22px 18px;font-family:'Avenir Next','Montserrat','Segoe UI',Arial,sans-serif;}
+.ms-board{background:#fff;color:#2B2E83;border-radius:14px;padding:22px 22px 18px;font-family:'Roboto',Arial,sans-serif;}
 .ms-bhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #2B2E83;padding-bottom:12px;margin-bottom:16px;}
 .ms-brand b{display:block;font-size:30px;letter-spacing:4px;font-weight:800;line-height:1;}
 .ms-brand span{font-size:10px;letter-spacing:4px;font-weight:600;}
 .ms-toggle{display:flex;background:#eef0fb;border-radius:20px;padding:3px;}
-.ms-toggle button{border:0;background:transparent;color:#2B2E83;font:600 11px 'Avenir Next',Arial,sans-serif;padding:6px 14px;border-radius:16px;cursor:pointer;}
+.ms-toggle button{border:0;background:transparent;color:#2B2E83;font:500 13px 'Roboto',Arial,sans-serif;padding:6px 14px;border-radius:16px;cursor:pointer;}
 .ms-toggle button.on{background:#2B2E83;color:#fff;}
 .ms-step{font-size:11px;letter-spacing:2.5px;font-weight:800;margin:4px 0 10px;}
 .ms-step i{display:inline-block;width:20px;height:20px;border-radius:50%;background:#2B2E83;color:#fff;font-style:normal;text-align:center;line-height:20px;margin-right:8px;font-size:11px;letter-spacing:0;}
@@ -379,29 +382,270 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 }
 @media print{#t-menu{display:none!important;}}
 </style>
+<style id="tema-claro">
+/* ═══ Tema claro · Roboto (dic-2026): blanco, negro, mucho aire ═══ */
+:root{--blue:#2B2E83;--dark:#111827;--gold:#E67E22;--mint:#15803d;--cyan:#2B2E83;--tx:#111827;--tx2:#4b5563;--tx3:#6b7280;--li:#e5e7eb;--bg2:#f6f7f9;--az:#2B2E83;--na:#E67E22;--ok:#15803d;--mal:#b91c1c;}
+body{background:#fff;color:var(--tx);font-family:'Roboto',Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+button,input,select,textarea{font-family:inherit;}
+#bar{height:68px;background:#fff;border-bottom:1px solid var(--li);padding:0 22px;gap:18px;}
+#bar .brand{font-size:19px;font-weight:900;letter-spacing:-.2px;color:var(--tx);line-height:1.1;}
+#bar .brand span{display:block;color:var(--tx3);font-weight:400;font-size:12px;letter-spacing:0;margin-top:2px;}
+#tabs{gap:2px;margin:0 6px;align-items:center;}
+#tabs button,#tabs a.tab-app{background:transparent;color:var(--tx2);border:0;font-size:14.5px;font-weight:500;letter-spacing:0;padding:9px 15px;border-radius:999px;text-decoration:none;cursor:pointer;white-space:nowrap;}
+#tabs button:hover:not(.active),#tabs a.tab-app:hover{background:var(--bg2);color:var(--tx);}
+#tabs button.active{background:var(--tx);color:#fff;}
+#tabs a.tab-app{color:var(--az);}
+.act-btn,.act-btn.primary{background:#fff;color:var(--tx2);border:1px solid var(--li);border-radius:999px;padding:8px 14px;font-size:13px;letter-spacing:0;}
+.act-btn:hover,.act-btn.primary:hover{background:var(--bg2);color:var(--tx);border-color:var(--li);}
+.manif{max-width:920px;margin:56px auto 8px;padding-top:26px;border-top:1px solid var(--li);font-size:18px;font-weight:500;color:var(--tx);}
+/* portada */
+.in-wrap{flex:1;overflow:auto;background:#fff;}
+.in-max{max-width:940px;margin:0 auto;padding:76px 24px 80px;}
+.in-kick,.in-h{font-size:12.5px;letter-spacing:1.6px;font-weight:700;color:var(--na);}
+.in-hero h1{font-size:60px;line-height:1.04;font-weight:900;letter-spacing:-1.8px;color:var(--tx);margin:16px 0 24px;max-width:820px;}
+.in-man{font-size:21px;line-height:1.6;color:var(--tx2);max-width:740px;}
+.in-cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;}
+.in-b1,.in-b2{font-size:16px;font-weight:500;border-radius:999px;padding:15px 26px;cursor:pointer;text-decoration:none;display:inline-block;}
+.in-b1{background:var(--tx);color:#fff;border:0;}
+.in-b2{background:#fff;color:var(--tx);border:1px solid var(--li);}
+.in-b1:hover,.in-b2:hover{transform:translateY(-2px);}
+.in-sec{margin-top:76px;padding-top:42px;border-top:1px solid var(--li);}
+.in-h{margin-bottom:24px;}
+.in-ideas{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.in-idea{background:var(--bg2);border-radius:20px;padding:28px;}
+.in-idea span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--tx);color:#fff;font-weight:700;font-size:15px;}
+.in-idea h3{font-size:22px;font-weight:700;margin:18px 0 8px;color:var(--tx);letter-spacing:-.2px;}
+.in-idea p{font-size:16.5px;line-height:1.6;color:var(--tx2);}
+.in-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+.in-nums b{display:block;font-size:36px;font-weight:900;letter-spacing:-.8px;color:var(--tx);}
+.in-nums span{display:block;font-size:14.5px;line-height:1.5;color:var(--tx2);margin-top:6px;}
+.in-nota{font-size:13.5px;color:var(--tx3);margin-top:22px;line-height:1.6;}
+.in-pasos{padding-left:24px;}
+.in-pasos li{font-size:17.5px;line-height:1.65;color:var(--tx2);margin-bottom:14px;padding-left:6px;}
+.in-pasos b{color:var(--tx);}
+.in-mapa{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.in-mapa button,.in-mapa a{display:block;text-align:left;background:#fff;border:1px solid var(--li);border-radius:18px;padding:22px;cursor:pointer;text-decoration:none;font:inherit;color:inherit;transition:transform .15s,border-color .15s;}
+.in-mapa button:hover,.in-mapa a:hover{border-color:var(--tx);transform:translateY(-2px);}
+.in-mapa b{display:block;font-size:17.5px;font-weight:700;color:var(--tx);margin-bottom:6px;}
+.in-mapa span{font-size:14.5px;line-height:1.5;color:var(--tx2);}
+.in-foot{margin-top:76px;padding-top:34px;border-top:1px solid var(--li);font-size:22px;font-weight:500;color:var(--tx);letter-spacing:-.2px;}
+/* 3D */
+.hud-title{background:rgba(255,255,255,.96);color:var(--tx);box-shadow:0 2px 14px rgba(0,0,0,.12);padding:9px 22px;}
+.hud-title h1{font-size:15px;letter-spacing:0;font-weight:700;}
+.hud-title p{color:var(--tx3);letter-spacing:0;font-size:12px;margin-top:2px;}
+.hud-left label{color:#111827;font-weight:700;font-size:10.5px;letter-spacing:1px;}
+.hud-btn{background:rgba(255,255,255,.95);color:var(--tx);border:1px solid rgba(0,0,0,.08);font-size:13px;border-radius:10px;padding:8px 12px;width:150px;}
+.hud-btn:hover{background:#fff;}
+.hud-btn.on{background:var(--tx);color:#fff;border-color:var(--tx);}
+.hud-specs{background:rgba(255,255,255,.96);color:var(--tx);box-shadow:0 2px 14px rgba(0,0,0,.12);font-size:13px;width:220px;border-radius:12px;padding:14px;}
+.hud-specs h3{color:var(--tx);font-size:12px;letter-spacing:1px;}
+.hud-specs .row span:first-child{color:var(--tx3);}
+.hud-specs .note{color:var(--tx2);border-top:1px solid var(--li);font-size:12px;}
+.hud-hint{background:rgba(255,255,255,.92);color:var(--tx2);font-size:12px;}
+/* planos */
+#plans-wrap{background:var(--bg2);}
+.plan-bar{background:#fff;border-bottom:1px solid var(--li);height:56px;}
+.plan-tab{background:#fff;color:var(--tx2);border:1px solid var(--li);font-size:13px;border-radius:999px;padding:7px 14px;}
+.plan-tab.active{background:var(--tx);color:#fff;border-color:var(--tx);}
+.plan-tab:hover:not(.active){background:var(--bg2);color:var(--tx);}
+.plan-sheet{background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.08);}
+/* especificaciones */
+#specs-wrap{background:var(--bg2);padding:48px 24px;}
+.spec-card{background:#fff;border:1px solid var(--li);border-radius:16px;padding:24px;}
+.spec-card h3{color:var(--tx);font-size:13px;letter-spacing:1px;border-bottom:1px solid var(--li);padding-bottom:10px;}
+.spec-card table{font-size:14.5px;}
+.spec-card td{border-bottom:1px solid #f0f1f3;padding:9px 4px;}
+.spec-card td:first-child{color:var(--tx2);}
+.spec-card td:last-child{color:var(--tx);font-weight:500;}
+.spec-card p{color:var(--tx2);font-size:14.5px;line-height:1.7;}
+.specs-title h2{color:var(--tx);font-size:30px;letter-spacing:-.4px;font-weight:900;}
+.specs-title p{color:var(--tx3);font-size:15px;letter-spacing:0;}
+/* decisión */
+#decision-wrap{background:#fff;padding:48px 24px;}
+.aviso-v4{max-width:1000px;margin:0 auto 30px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:14px;padding:14px 18px;font-size:15px;line-height:1.55;}
+.aviso-v4 a{color:#7c2d12;font-weight:700;}
+.dec-h{color:var(--na);font-size:12.5px;letter-spacing:1.5px;font-weight:700;}
+.dec-title{color:var(--tx);font-size:24px;letter-spacing:-.2px;margin-bottom:20px;}
+.dec-sec{margin-bottom:44px;}
+.sl-row label{color:var(--tx2);font-size:14.5px;}
+.sl-row span{color:var(--tx);font-size:15px;}
+.sl-row input[type=range]{accent-color:var(--az);}
+.kpi{background:var(--bg2);border:0;border-radius:14px;padding:16px;}
+.kpi-lbl{color:var(--tx3);font-size:11.5px;}
+.kpi-val{color:var(--tx);font-size:26px;font-weight:900;}
+.kpi-val.g{color:var(--ok);}.kpi-val.a{color:var(--na);}
+.be-stripe{background:#eef0fb;border:0;border-radius:14px;}
+.be-big{color:var(--az);}
+.be-tx{color:var(--tx2);font-size:14px;}.be-tx strong{color:var(--tx);}
+.cb-lbl{color:var(--tx2);font-size:13px;}.cb-track{background:#eceef2;}.cb-val{color:var(--tx);font-size:13px;}
+.cp{background:#fff;border:1px solid var(--li);border-radius:14px;padding:13px;}
+.cp.hl{background:#eef0fb;border-color:var(--az);}
+.cp-name{color:var(--tx);font-size:13.5px;}
+.cp-row{font-size:12.5px;}.cp-row .k{color:var(--tx3);}.cp-row .v{color:var(--tx);}
+.bg{background:#fee2e2;color:#991b1b;}.bo{background:#ffedd5;color:#9a3412;}.bb{background:#dcfce7;color:#166534;}
+.tl::before{background:var(--li);}
+.tl-dot{background:#fff;border-color:#c7cbe8;}.tl-dot.d{background:var(--az);border-color:var(--az);}.tl-dot.o{background:var(--na);border-color:var(--na);}
+.tl-ph{color:var(--tx3);font-size:11.5px;}.tl-ti{color:var(--tx);font-size:15.5px;}.tl-su{color:var(--tx2);font-size:13.5px;}
+.opp-box{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;}
+.opp-big{color:var(--na);}.opp-tx{color:var(--tx2);font-size:14px;}.opp-tx strong{color:#9a3412;}
+/* propuesta */
+#ms-wrap{background:#fff;padding:60px 24px 80px;}
+.ms-max{max-width:940px;}
+.ms-kick{color:var(--na);font-size:12.5px;letter-spacing:1.6px;font-weight:700;margin-bottom:12px;}
+.ms-h1{font-size:46px;line-height:1.08;font-weight:900;letter-spacing:-1.2px;color:var(--tx);margin-bottom:18px;}
+.ms-lead{font-size:19px;line-height:1.65;color:var(--tx2);max-width:800px;margin-bottom:28px;}
+.ms-lead b{color:var(--tx);}
+.ms-kpis{gap:14px;}
+.ms-kpi{background:var(--bg2);border:0;border-radius:16px;padding:20px;}
+.ms-kpi .v{color:var(--tx);font-size:30px;font-weight:900;letter-spacing:-.5px;}
+.ms-kpi .v.g{color:var(--ok);}.ms-kpi .v.y{color:var(--na);}
+.ms-kpi .l{color:var(--tx2);font-size:13.5px;line-height:1.45;margin-top:6px;}
+.ms-nota{color:var(--tx3);font-size:13.5px;margin:14px 0 26px;}
+.ms-idx{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;}
+.ms-idx a{border:1px solid var(--li);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--tx);text-decoration:none;}
+.ms-idx a:hover{background:var(--bg2);}
+.ms-idx a b{color:var(--na);font-weight:700;margin-right:6px;}
+.ms-sec{margin:64px 0 0;padding-top:44px;border-top:1px solid var(--li);scroll-margin-top:12px;}
+.ms-sh{color:var(--na);font-size:12.5px;letter-spacing:1.6px;font-weight:700;margin-bottom:8px;}
+.ms-st{color:var(--tx);font-size:28px;font-weight:700;line-height:1.22;letter-spacing:-.4px;margin-bottom:12px;}
+.ms-sp{color:var(--tx2);font-size:16.5px;line-height:1.7;margin-bottom:18px;}
+.ms-sp b{color:var(--tx);}
+details.ms-det>summary{list-style:none;cursor:pointer;position:relative;padding-right:130px;}
+details.ms-det>summary::-webkit-details-marker{display:none;}
+details.ms-det>summary .ms-st{margin-bottom:0;}
+details.ms-det>summary:after{content:'Ver detalle';position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:14px;font-weight:500;color:var(--tx);border:1px solid var(--li);border-radius:999px;padding:8px 16px;}
+details.ms-det>summary:hover:after{background:var(--bg2);}
+details.ms-det[open]>summary{margin-bottom:18px;}
+details.ms-det[open]>summary:after{content:'Ocultar';}
+.ms-board{border:1px solid var(--li);box-shadow:0 4px 24px rgba(0,0,0,.06);border-radius:20px;padding:26px;}
+.ms-step{font-size:12.5px;letter-spacing:1.6px;}
+.ms-casa{background:#fff7ed;border:1.5px solid #f6c38a;border-radius:14px;padding:14px;margin-bottom:18px;}
+.ms-casa .ms-combos{margin-bottom:0;}
+.ms-casa+.ms-step+.ms-combos{grid-template-columns:repeat(3,1fr);}
+.ms-lema{margin-top:16px;padding-top:14px;border-top:1px solid #e3e5f3;font-size:18px;font-weight:900;color:#2B2E83;letter-spacing:-.2px;}
+.ms-app{background:var(--tx);color:#fff;font-size:14px;border-radius:16px;padding:16px 20px;}
+.ms-app b{font-size:15.5px;}.ms-app em{color:#fff;}
+.ms-ctl{background:var(--bg2);border:0;border-radius:14px;color:var(--tx2);font-size:14.5px;padding:14px 16px;}
+.ms-ctl input[type=range]{accent-color:var(--az);}
+.ms-ctl output{color:var(--tx);font-size:19px;}
+.ms-ctl button{border:1px solid var(--li);color:var(--tx);background:#fff;font-size:13px;border-radius:999px;padding:7px 12px;}
+.ms-chart{background:#fff;border:1px solid var(--li);border-radius:14px;}
+.ms-tblw{border:1px solid var(--li);border-radius:14px;}
+.ms-tbl{font-size:14.5px;}
+.ms-tbl th{background:var(--bg2);color:var(--tx3);font-size:12px;font-weight:500;letter-spacing:.2px;padding:11px 10px;}
+.ms-tbl td{color:var(--tx);border-top:1px solid #eef0f2;padding:13px 10px;}
+.ms-tbl td small{color:var(--tx3);font-size:12.5px;line-height:1.45;}
+.ms-tbl tr.ms-rec td{background:#f0fdf4;}.ms-tbl tr.ms-rec td:first-child b{color:var(--ok);}
+.ms-tbl tr.rec td{background:#fff7ed;}.ms-tbl tr.rec td:first-child{border-left:3px solid var(--na);}
+.ms-pos{color:var(--ok);}.ms-neg{color:var(--mal);}
+.ms-tag{background:var(--na);color:#fff;}
+.ms-box,.ms-pack{background:var(--bg2);border:0;border-radius:14px;padding:18px;}
+.ms-box h4{color:var(--tx);font-size:14px;}.ms-box h4 span{color:var(--na);}
+.ms-pack b{color:var(--tx);font-size:15px;}.ms-pack span{color:var(--tx2);font-size:13.5px;}.ms-pack .c{color:var(--tx);}
+.ms-chip{background:#fff;color:var(--tx2);border:1px solid var(--li);font-size:12.5px;padding:5px 9px;}
+.ms-chip.ok{background:#dcfce7;color:#166534;border-color:#bbf7d0;}
+.ms-banner div{background:#fee2e2;border:0;color:#991b1b;font-size:13.5px;}
+.ms-flow h5{color:var(--tx);font-size:14.5px;}.ms-flow h5 span{color:var(--na);}
+.ms-bar{background:var(--bg2);height:52px;}.ms-bar div{border-right-color:#fff;font-size:11px;}
+.ms-list li{color:var(--tx2);font-size:16.5px;border-top:1px solid #eef0f2;line-height:1.65;padding:12px 0 12px 28px;}
+.ms-list li b{color:var(--tx);}
+.ms-list li:before{color:var(--na);}
+.ms-rule div{font-size:14.5px;border-radius:14px;padding:18px;}
+.ms-foot{border-top:1px solid var(--li);color:var(--tx3);font-size:13.5px;}
+.ms-foot a{color:var(--az);}
+@media (max-width:760px){
+  #bar{height:60px;padding:0 14px;}
+  #bar .brand span{display:none;}
+  .in-max{padding:44px 18px 60px;}
+  .in-hero h1{font-size:40px;letter-spacing:-1.2px;}
+  .in-man{font-size:18px;}
+  .in-ideas,.in-mapa{grid-template-columns:1fr;}
+  .in-nums{grid-template-columns:1fr 1fr;}
+  .in-nums b{font-size:28px;}
+  .in-sec{margin-top:52px;padding-top:32px;}
+  #ms-wrap{padding:36px 16px 60px;}
+  .ms-h1{font-size:32px;letter-spacing:-.8px;}
+  .ms-lead{font-size:17px;}
+  .ms-st{font-size:23px;}
+  details.ms-det>summary{padding-right:0;padding-bottom:50px;}
+  details.ms-det>summary:after{top:auto;bottom:0;transform:none;left:0;right:auto;}
+  .specs-grid{grid-template-columns:1fr;}
+}
+</style>
 </head>
 <body>
 
 <!-- ── TOP BAR ── -->
 <div id="bar">
-  <div class="brand">EL POTAJE &nbsp;·&nbsp; <span>DRIVE-THRU</span> &nbsp;·&nbsp; PROYECTO 2026</div>
+  <div class="brand">El Potaje<span>Que comer bien sea más fácil que comer mal.</span></div>
   <div id="tabs">
-    <button class="active" onclick="showTab('model',this)">🏗 Modelo 3D</button>
-    <button onclick="showTab('plans',this)">📐 Planos</button>
-    <button onclick="showTab('specs',this)">📊 Especificaciones</button>
-    <button onclick="showTab('decision',this)" style="color:#FCD34D;background:#1E3A8A">🎯 Decisión</button>
-    <button onclick="showTab('menu',this)" style="color:#0D1B50;background:#FCD34D">🍽 Menú simple</button>
+    <button data-tab="inicio" class="active" onclick="showTab('inicio',this)">Inicio</button>
+    <button data-tab="menu" onclick="showTab('menu',this)">Propuesta</button>
+    <a class="tab-app" href="/pedir/" target="_blank" rel="noopener">App ↗</a>
+    <button data-tab="decision" onclick="showTab('decision',this)">Decisión</button>
+    <button data-tab="model" onclick="showTab('model',this)">Edificio 3D</button>
+    <button data-tab="plans" onclick="showTab('plans',this)">Planos</button>
+    <button data-tab="specs" onclick="showTab('specs',this)">Especificaciones</button>
   </div>
   <div class="spacer"></div>
-  <button class="act-btn" onclick="printPlans()" title="Imprimir o guardar como PDF">🖨 Imprimir Planos</button>
-  <button class="act-btn primary" onclick="downloadSelf()" title="Descargar este archivo HTML">⬇ Descargar HTML</button>
+  <button class="act-btn" onclick="printPlans()" title="Imprimir o guardar como PDF">Imprimir planos</button>
+  <button class="act-btn primary" onclick="downloadSelf()" title="Descargar este archivo HTML">Descargar</button>
 </div>
 
+<!-- ── INICIO ── -->
+<div class="pane active" id="t-inicio"><div class="in-wrap"><div class="in-max">
+  <section class="in-hero">
+    <div class="in-kick">EL POTAJE · POR QUÉ EXISTIMOS</div>
+    <h1>Que comer bien sea más fácil que comer mal.</h1>
+    <p class="in-man">El Potaje existe porque todos deberíamos poder comer comida de alta calidad, segura y hecha como en casa, de la forma más conveniente posible. Si comer bien es lo más fácil, todos comemos mejor.</p>
+    <div class="in-cta"><button class="in-b1" onclick="irTab('menu')">Ver la propuesta</button><a class="in-b2" href="/pedir/" target="_blank" rel="noopener">Probar la app</a></div>
+  </section>
+  <section class="in-sec">
+    <div class="in-h">LA PROPUESTA EN CUATRO IDEAS</div>
+    <div class="in-ideas">
+      <div class="in-idea"><span>1</span><h3>Pocas cosas, muy bien hechas</h3><p>Tres enchiladas fijas (rojas, verdes y entomatadas), arroz, frijoles, dos aguas y una torta de elote. El CEDIS prepara 13 cosas en vez de 41.</p></div>
+      <div class="in-idea"><span>2</span><h3>Para la casa, primero</h3><p>Paquetes de 8 y 16 enchiladas y litros de frijoles, arroz y salsa. Cada auto se lleva más y nada se personaliza. Los Platos y combos se quedan para quien come hoy.</p></div>
+      <div class="in-idea"><span>3</span><h3>Pides y pasas</h3><p>Una app que se abre en el navegador: pides en tres toques, eliges a qué hora pasas y pagas con tu tarjeta guardada. Llegas, te estacionas y te lo llevan al carro.</p></div>
+      <div class="in-idea"><span>4</span><h3>De camino a casa</h3><p>Del lado derecho de una avenida por donde la gente regresa a su casa, de 1 a 9 pm, de lunes a sábado. La comida y la cena, resueltas.</p></div>
+    </div>
+  </section>
+  <section class="in-sec">
+    <div class="in-h">LOS NÚMEROS, EN CORTO</div>
+    <div class="in-nums">
+      <div><b>~$136 mil</b><span>de utilidad al mes en el escenario conservador. Con el menú de hoy, un local nuevo perdería dinero.</span></div>
+      <div><b>$370</b><span>paga en promedio un pedido para la casa, contra $231 del pedido promedio.</span></div>
+      <div><b>41 → 13</b><span>preparaciones en el CEDIS.</span></div>
+      <div><b>4 semanas</b><span>de piloto antes de construir.</span></div>
+    </div>
+    <p class="in-nota">Son estimaciones para un local nuevo, no ventas reales. Utilidad de operación antes de crédito, depreciación e ISR. El detalle está en Propuesta.</p>
+  </section>
+  <section class="in-sec">
+    <div class="in-h">QUÉ SIGUE</div>
+    <ol class="in-pasos">
+      <li><b>Antes del piloto:</b> sacar ocho semanas de tickets de Constitución y Torreón Jardín, cotizar empaques y contar el tráfico de tres avenidas.</li>
+      <li><b>Cuatro semanas de piloto</b> en un punto temporal: menú simple, comida y cena, y «Para la casa» arriba unas semanas y otras no.</li>
+      <li><b>Decidir con números:</b> si se cumple la meta, se diseña el local definitivo; si no, se ajusta antes de invertir.</li>
+    </ol>
+  </section>
+  <section class="in-sec">
+    <div class="in-h">¿DÓNDE ESTÁ CADA COSA?</div>
+    <div class="in-mapa">
+      <button onclick="irTab('menu')"><b>Propuesta</b><span>El menú, «Para la casa», los precios, los escenarios y el piloto.</span></button>
+      <a href="/pedir/" target="_blank" rel="noopener"><b>App de pedidos ↗</b><span>Pruébala en tu celular. Es una demostración: no cobra.</span></a>
+      <button onclick="irTab('decision')"><b>Decisión</b><span>La calculadora del proyecto original V4.</span></button>
+      <button onclick="irTab('model')"><b>Edificio 3D</b><span>El edificio V4 (154 m², dos carriles) para recorrerlo.</span></button>
+      <button onclick="irTab('plans')"><b>Planos</b><span>Planta, fachadas, memoria, organigrama y carta.</span></button>
+      <button onclick="irTab('specs')"><b>Especificaciones</b><span>Medidas, equipos y capacidades del V4.</span></button>
+    </div>
+  </section>
+  <footer class="in-foot">El Potaje existe para que comer bien sea más fácil que comer mal.</footer>
+</div></div></div>
+
 <!-- ── TAB 1: MODELO 3D ── -->
-<div class="pane active" id="t-model">
+<div class="pane" id="t-model">
 <div id="wrap3d">
   <canvas id="cv"></canvas>
-  <div class="hud-title"><h1>EL POTAJE · V4 OPTIMIZADO</h1><p>DISEÑO DE MÁXIMA EFICIENCIA · PROYECTO 2026</p></div>
+  <div class="hud-title"><h1>El Potaje · edificio V4 (proyecto original)</h1><p>Que comer bien sea más fácil que comer mal.</p></div>
   <div class="hud-left">
     <label>VISTAS</label>
     <button class="hud-btn" onclick="sv('iso')">Isométrica</button>
@@ -887,7 +1131,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
 
 <!-- ── TAB: DECISIÓN ── -->
 <div class="pane" id="t-decision">
-<div id="decision-wrap">
+<div id="decision-wrap"><div class="aviso-v4">Esta calculadora es del <b>proyecto original V4</b> (edificio de 154 m², dos carriles, 280–330 órdenes al día). La propuesta actual está en <a href="#propuesta" onclick="irTab('menu');return false;">Propuesta</a>.</div>
 <div class="dec-max">
 
   <!-- CALCULADORA -->
@@ -911,8 +1155,8 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
       </div>
     </div>
     <div class="be-stripe">
-      <div><div style="font-size:9px;color:#93C5FD;letter-spacing:1px;margin-bottom:2px">PUNTO DE EQUILIBRIO</div><div class="be-big" id="dBe1">$224,000</div><div style="font-size:9px;color:#93C5FD">ingresos mínimos / mes</div></div>
-      <div class="be-tx">Con <strong id="dBe2">$400,000</strong> proyectados, están <strong id="dBe3" style="color:#86EFAC">78%</strong> por encima del punto de equilibrio.<br>Incluso si solo capturan el <strong id="dBe4">56%</strong> de su meta, el negocio no pierde dinero.</div>
+      <div><div style="font-size:9px;color:#2B2E83;letter-spacing:1px;margin-bottom:2px">PUNTO DE EQUILIBRIO</div><div class="be-big" id="dBe1">$224,000</div><div style="font-size:9px;color:#2B2E83">ingresos mínimos / mes</div></div>
+      <div class="be-tx">Con <strong id="dBe2">$400,000</strong> proyectados, están <strong id="dBe3" style="color:#15803d">78%</strong> por encima del punto de equilibrio.<br>Incluso si solo capturan el <strong id="dBe4">56%</strong> de su meta, el negocio no pierde dinero.</div>
     </div>
   </div>
 
@@ -925,7 +1169,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
       <div class="cp"><div class="cp-name">Taquerías locales</div><div class="cp-row"><span class="k">Ticket</span><span class="v">$80–120</span></div><div class="cp-row"><span class="k">Espera</span><span class="v">10–20 min</span></div><div class="cp-row"><span class="k">Comida</span><span class="v">Limitada</span></div><div class="cp-row"><span class="k">DT</span><span class="v">No</span></div><div class="cp-badge bo">Bajarse del carro</div></div>
       <div class="cp"><div class="cp-name">Vips / Sanborns</div><div class="cp-row"><span class="k">Ticket</span><span class="v">$200–350</span></div><div class="cp-row"><span class="k">Espera</span><span class="v">30–50 min</span></div><div class="cp-row"><span class="k">Comida</span><span class="v">Completa</span></div><div class="cp-row"><span class="k">DT</span><span class="v">No</span></div><div class="cp-badge bo">Muy lento</div></div>
       <div class="cp"><div class="cp-name">Apps (Rappi / Uber)</div><div class="cp-row"><span class="k">Ticket</span><span class="v">$300–500</span></div><div class="cp-row"><span class="k">Espera</span><span class="v">35–55 min</span></div><div class="cp-row"><span class="k">Comida</span><span class="v">Variable</span></div><div class="cp-row"><span class="k">DT</span><span class="v">N/A</span></div><div class="cp-badge bo">Caro + lento</div></div>
-      <div class="cp hl"><div class="cp-name" style="color:#93C5FD">El Potaje DT V4</div><div class="cp-row"><span class="k">Ticket</span><span class="v" style="color:#86EFAC">$380–420</span></div><div class="cp-row"><span class="k">Espera</span><span class="v" style="color:#86EFAC">&lt;4 min</span></div><div class="cp-row"><span class="k">Comida</span><span class="v" style="color:#86EFAC">Casera real</span></div><div class="cp-row"><span class="k">DT</span><span class="v" style="color:#86EFAC">Doble carril</span></div><div class="cp-badge bb">Único en su clase</div></div>
+      <div class="cp hl"><div class="cp-name" style="color:#2B2E83">El Potaje DT V4</div><div class="cp-row"><span class="k">Ticket</span><span class="v" style="color:#15803d">$380–420</span></div><div class="cp-row"><span class="k">Espera</span><span class="v" style="color:#15803d">&lt;4 min</span></div><div class="cp-row"><span class="k">Comida</span><span class="v" style="color:#15803d">Casera real</span></div><div class="cp-row"><span class="k">DT</span><span class="v" style="color:#15803d">Doble carril</span></div><div class="cp-badge bb">Único en su clase</div></div>
     </div>
   </div>
 
@@ -941,7 +1185,7 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
       <div class="tl-it"><div class="tl-dot d"></div><div class="tl-ph">Semanas 13–28</div><div class="tl-ti">Construcción (16 semanas)</div><div class="tl-su">Cimentación → muros → instalaciones → acabados → canopy</div></div>
       <div class="tl-it"><div class="tl-dot d"></div><div class="tl-ph">Semanas 29–32</div><div class="tl-ti">Instalación de equipos y mobiliario</div><div class="tl-su">Cámara fría · Chaffers · POS · Kiosks · Letrero luminoso</div></div>
       <div class="tl-it"><div class="tl-dot d"></div><div class="tl-ph">Semanas 33–34</div><div class="tl-ti">Contratación y capacitación de los 7 colaboradores</div><div class="tl-su">Perfiles definidos en hoja A-05 · Prueba de flujo DT completo</div></div>
-      <div class="tl-it"><div class="tl-dot o"></div><div class="tl-ph">Semana 35</div><div class="tl-ti" style="color:#FCD34D">APERTURA — primer auto en el carril</div><div class="tl-su">Pre-apertura por invitación · Redes sociales · Comunidad Zona Norte</div></div>
+      <div class="tl-it"><div class="tl-dot o"></div><div class="tl-ph">Semana 35</div><div class="tl-ti" style="color:#c2410c">APERTURA — primer auto en el carril</div><div class="tl-su">Pre-apertura por invitación · Redes sociales · Comunidad Zona Norte</div></div>
     </div>
   </div>
 
@@ -950,12 +1194,13 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
     <div class="dec-h">04 — EL COSTO DE ESPERAR</div>
     <div class="dec-title">Cada mes que no abren, dejan de ganar</div>
     <div class="opp-box">
-      <div><div style="font-size:9px;color:#CA8A04;letter-spacing:1px">POR MES SIN ABRIR</div><div class="opp-big" id="dOpp1">$110,000</div></div>
+      <div><div style="font-size:9px;color:#b45309;letter-spacing:1px">POR MES SIN ABRIR</div><div class="opp-big" id="dOpp1">$110,000</div></div>
       <div class="opp-tx">En 6 meses de indecisión: <strong id="dOpp6">$660,000 MXN</strong> que no entran.<br>En 12 meses: <strong id="dOpp12">$1,320,000 MXN</strong> — casi el costo total del proyecto.<br>El riesgo de actuar es medible y documentado. El de no actuar es silencioso pero igual de real.</div>
     </div>
   </div>
 
 </div>
+<p class="manif">El Potaje existe para que comer bien sea más fácil que comer mal.</p>
 </div>
 </div>
 
@@ -1042,147 +1287,27 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
       8. Acabado exterior: Pintura vinílica azul marino RAL 5003. Friso talavera artesanal 20×20 cm (colocar entre h=1.30 y h=2.40 m). Cornisa y zóclo blanco hueso.</p>
     </div>
   </div>
+<p class="manif">El Potaje existe para que comer bien sea más fácil que comer mal.</p>
 </div>
 </div>
 
 <div class="pane" id="t-menu">
 <div id="ms-wrap"><div class="ms-max">
-  <div class="ms-kick">PROPUESTA · MENÚ SIMPLE · 12 DIC 2026</div>
-  <div class="ms-h1">Menos platillos, más rápido y más utilidad.</div>
-  <p class="ms-lead">Los guisos de El Potaje son buenísimos, pero 21 cosas en el menú que cambian cada día no caben en un drive-thru. La propuesta: <b>tres enchiladas fijas</b>, arroz, frijoles, dos aguas y una torta de elote. El cliente decide en segundos, el CEDIS cocina 13 cosas en vez de 41 y la ventanilla entrega en 30 segundos. Los guisos de siempre se quedan en las sucursales.</p>
+  <div class="ms-kick">PROPUESTA · 12 DIC 2026</div>
+  <div class="ms-h1">Pocas cosas, mucho volumen, cero filas.</div>
+  <p class="ms-lead">Para que comer bien sea más fácil que comer mal, el drive-thru tiene que ser <b>rapidísimo y fácil de entender</b>. Por eso hay <b>tres enchiladas fijas</b>, arroz, frijoles, dos aguas y una torta de elote. Lo primero que se ofrece es <b>para la casa</b>: paquetes de 8 y 16 y litros. Los Platos y combos se quedan para quien come hoy, y los guisos de siempre siguen en las sucursales.</p>
   <div class="ms-kpis">
-    <div class="ms-kpi"><div class="v y" id="msK1">13</div><div class="l">cosas en el menú<br>(hoy son 21)</div></div>
-    <div class="ms-kpi"><div class="v g" id="msK2">$69,587</div><div class="l">utilidad al mes<br>con 120 órdenes al día</div></div>
-    <div class="ms-kpi"><div class="v" id="msK3">84</div><div class="l">órdenes al día para<br>no perder dinero</div></div>
-    <div class="ms-kpi"><div class="v" id="msK4">30 s</div><div class="l">en ventanilla<br>(hoy ~55 s)</div></div>
+    <div class="ms-kpi"><div class="v g">~$136 mil</div><div class="l">de utilidad al mes,<br>escenario conservador</div></div>
+    <div class="ms-kpi"><div class="v y">$370</div><div class="l">por auto en pedidos<br>para la casa</div></div>
+    <div class="ms-kpi"><div class="v">41 → 13</div><div class="l">preparaciones<br>en el CEDIS</div></div>
+    <div class="ms-kpi"><div class="v">4 semanas</div><div class="l">de piloto<br>antes de construir</div></div>
   </div>
-  <a class="ms-app" href="#ms-casa" onclick="document.getElementById('ms-casa').scrollIntoView({behavior:'smooth'});return false;"><span>🏠</span><span><b>Nuevo: Para la casa, volumen primero</b>Paquetes de 8 y 16 enchiladas y litros de frijoles, arroz y salsa, arriba de los combos. Además, la segunda vuelta (Dúo, sección 09).</span><em>Ver 10 →</em></a>
-  <div class="ms-nota">Son estimaciones de una sucursal nueva, no ventas reales: se confirman con un piloto de cuatro semanas (ver 08). Utilidad de operación antes de crédito, depreciación e ISR.</div>
+  <div class="ms-nota">Son estimaciones de un local nuevo, no ventas reales: se confirman con el piloto (sección 10). Utilidad de operación antes de crédito, depreciación e ISR.</div>
+  <nav class="ms-idx" id="msIdx"><a href="#ms-casa" data-sec="ms-casa"><b>01</b>Para la casa</a><a href="#ms-duo" data-sec="ms-duo"><b>02</b>Dúo</a><a href="#ms-s3" data-sec="ms-s3"><b>03</b>Letrero</a><a href="#ms-s4" data-sec="ms-s4"><b>04</b>Escenarios</a><a href="#ms-s5" data-sec="ms-s5"><b>05</b>CEDIS</a><a href="#ms-s6" data-sec="ms-s6"><b>06</b>Empaques</a><a href="#ms-s7" data-sec="ms-s7"><b>07</b>Segundo a segundo</a><a href="#ms-s8" data-sec="ms-s8"><b>08</b>Edificio</a><a href="#ms-s9" data-sec="ms-s9"><b>09</b>Números</a><a href="#ms-s10" data-sec="ms-s10"><b>10</b>Piloto</a></nav>
 
-  <div class="ms-sec">
-    <div class="ms-sh">01 — EL LETRERO</div>
-    <div class="ms-st">Así lo vería el cliente: dos decisiones y listo</div>
-    <p class="ms-sp">Primero el número de su enchilada, luego cómo la quiere. No hay sustituciones ni medios sabores. Los colores Azul, Naranja y Morado se quedan, pero ahora dicen qué incluyen.</p>
-    <div class="ms-board" id="msBoard"></div>
-    <a class="ms-app" href="/pedir/" target="_blank" rel="noopener"><span>📱</span><span><b>Probar la app de pedidos</b>Pides en tres toques, eliges a qué hora pasas y pagas con tu tarjeta guardada (demostración, no cobra).</span><em>Abrir →</em></a>
-  </div>
-
-  <div class="ms-sec">
-    <div class="ms-sh">02 — SEIS ESCENARIOS</div>
-    <div class="ms-st">¿Cuántos productos y cuáles dejan más dinero?</div>
-    <p class="ms-sp">Cada escenario tiene su propio volumen supuesto: con un menú más simple salen más órdenes por hora. Mueve la barra para comparar todos <b>con el mismo número de órdenes</b>: el menú Casa gana igual, porque deja más dinero en cada orden.</p>
-    <div class="ms-ctl">
-      <span>Órdenes al día</span>
-      <input type="range" id="msVol" min="60" max="170" step="1" value="120">
-      <output id="msVolOut">supuesto de cada uno</output>
-      <button id="msVolReset" type="button">Volver al supuesto</button>
-    </div>
-    <div class="ms-chart"><canvas id="msChart" role="img" aria-label="Utilidad mensual por escenario"></canvas></div>
-    <div class="ms-tblw"><table class="ms-tbl" id="msTbl"></table></div>
-  </div>
-
-  <div class="ms-sec">
-    <div class="ms-sh">03 — LO QUE COCINA EL CEDIS</div>
-    <div class="ms-st">De 41 preparaciones a 13</div>
-    <p class="ms-sp">Cada preparación es una olla, una bandeja, un pronóstico y una merma. Con el menú Casa, las mismas 5 bases (2 rellenos y 3 salsas) hacen las tres enchiladas.</p>
-    <div class="ms-two" id="msCedis"></div>
-  </div>
-
-  <div class="ms-sec">
-    <div class="ms-sh">04 — EMPAQUES</div>
-    <div class="ms-st">Siete piezas, todas sin unicel</div>
-    <div class="ms-banner"><div>✕ Unicel</div><div>✕ Bolsa de plástico</div><div>✕ Popote</div></div>
-    <p class="ms-sp">Coahuila restringe dar bolsas de plástico, popotes y poliestireno expandido. El Plato y la Orden de 6 usan la misma medida exterior, así se apilan y caben dos en una bolsa. Costos aproximados por pieza en México; hay que pedir muestras y probarlas en moto antes de comprar.</p>
-    <div class="ms-packs" id="msPacks"></div>
-  </div>
-
-  <div class="ms-sec">
-    <div class="ms-sh">05 — SEGUNDO A SEGUNDO</div>
-    <div class="ms-st">El camino de una orden, por canal</div>
-    <p class="ms-sp">En el carril el armado empieza mientras el auto avanza. Quien pidió en la app o por WhatsApp no hace fila: se estaciona en una bahía y se le lleva. Los repartidores recogen en una entrada lateral, sin pasar por la ventanilla. Pago: tocar la tarjeta o el celular; arriba de cierto monto la terminal pide NIP (depende del banco: $1,000 en Banorte, hasta $1,500 en HSBC).</p>
-    <div id="msFlow"></div>
-  </div>
-
-  <div class="ms-sec">
-    <div class="ms-sh">06 — EL EDIFICIO</div>
-    <div class="ms-st">Con 13 productos el edificio puede ser más chico</div>
-    <p class="ms-sp">El proyecto V4 está pensado para una carta de 14–18 guisos: cámara fría de 42 m², dos carriles, dos kioscos y mostrador de 12 m. La auditoría sugiere probar primero un local de ~96 m² y un solo carril, y no comprar la cámara grande hasta comprobar que hace falta.</p>
-    <ul class="ms-list" id="msEdif"></ul>
-  </div>
-
-  <div class="ms-sec">
-    <div class="ms-sh">07 — NÚMEROS QUE NO CUADRAN EN EL PROYECTO</div>
-    <div class="ms-st">Antes de decidir, corregir esto</div>
-    <div class="ms-tblw"><table class="ms-tbl" id="msNo"></table></div>
-  </div>
-
-  <div class="ms-sec">
-    <div class="ms-sh">08 — EL PILOTO</div>
-    <div class="ms-st">Cuatro semanas antes de construir</div>
-    <ul class="ms-list">
-      <li><b>Antes:</b> un punto temporal en Zona Norte, muestras de empaque y precios por escrito; sacar ocho semanas de tickets de Constitución y Torreón Jardín (por hora, canal y platillo).</li>
-      <li><b>Semanas 1 y 3:</b> menú Casa tal cual, de lunes a sábado, 11:00 a 4:30.</li>
-      <li><b>Semanas 2 y 4:</b> menú Casa + mole en cantidad limitada, para saber si un guiso trae clientes nuevos o solo le quita ventas a las enchiladas.</li>
-      <li><b>Medir todos los días:</b> órdenes por hora, ticket, clientes que regresan, merma, tiempo de entrada a salida (meta: 4 min en 9 de cada 10 autos), temperatura y fugas de empaque.</li>
-    </ul>
-    <div class="ms-rule">
-      <div style="background:#14301f;border:1px solid #1f6b3d;color:#bbf7d0"><b>116 o más</b>órdenes al día → se diseña el local definitivo (compacto) y se recupera la inversión en ~24 meses.</div>
-      <div style="background:#33290f;border:1px solid #7a5d12;color:#fde68a"><b>84 a 115</b>→ seguir con recogida de bajo costo y renegociar renta, empaque o inversión. No construir el V4.</div>
-      <div style="background:#2a1515;border:1px solid #5b2a2a;color:#fecaca"><b>Menos de 84</b>→ con estos gastos no conviene abrir otra sucursal.</div>
-    </div>
-  </div>
-
-  <div class="ms-sec" id="ms-duo">
-    <div class="ms-sh">09 — SEGUNDA VUELTA · DÚO</div>
-    <div class="ms-st">Casa + Mesas, de 1 a 9 pm, en la avenida de regreso a casa</div>
-    <p class="ms-sp">Segunda auditoría con GPT-6.3 Astra (12 dic). Se probaron las ideas de subir el volumen por pedido, poner el local en la avenida por donde la gente regresa a su casa y hacer de El Potaje un hábito. Lo que salió: <b>las Mesas solas bajan la utilidad</b> (la familia que ya compraba dos combos paga menos y no llega más gente). Lo que sí sube la utilidad es <b>la cena</b>: abrir también de 5 a 9 pm en una avenida de regreso, sin descuentos.</p>
-    <div class="ms-kpis">
-      <div class="ms-kpi"><div class="v g">$109,749</div><div class="l">utilidad al mes con 92 comidas<br>y 56 cenas al día (meta a probar)</div></div>
-      <div class="ms-kpi"><div class="v y">$230.58</div><div class="l">ticket promedio<br>(Casa: $183.40)</div></div>
-      <div class="ms-kpi"><div class="v">42</div><div class="l">cenas al día para<br>ganarle a Casa</div></div>
-      <div class="ms-kpi"><div class="v">8</div><div class="l">personas escalonadas,<br>4 tandas del CEDIS</div></div>
-    </div>
-    <div class="ms-tblw"><table class="ms-tbl"><tr><th>Escenario</th><th>Órdenes/día</th><th>Ticket</th><th>Venta/mes</th><th>Utilidad/mes</th><th>Equilibrio</th></tr><tr><td><b>Casa</b><small>El menú de la primera vuelta. Comida, 11:00–4:30.</small></td><td>120</td><td>$183</td><td>$572,194</td><td style="color:#86EFAC">$69,587</td><td>84</td></tr><tr><td><b>Mesas</b><small>Casa + Mesas de 2/4/6 con descuento. Sólo comida.</small></td><td>104</td><td>$205</td><td>$554,392</td><td style="color:#86EFAC">$41,974</td><td>83</td></tr><tr><td><b>Regreso a casa</b><small>Mesas + avenida de regreso, 1:00–9:00 pm.</small></td><td>140</td><td>$225</td><td>$818,630</td><td style="color:#86EFAC">$49,995</td><td>117</td></tr><tr><td><b>Hábito</b><small>Regreso + agenda y monedero $1,000 → $1,100.</small></td><td>148</td><td>$224</td><td>$863,019</td><td style="color:#86EFAC">$61,983</td><td>119</td></tr><tr><td><b>Dúo · sólo comida</b><small>Mesas rediseñadas en el local y horario de Casa.</small></td><td>104</td><td>$208</td><td>$561,664</td><td style="color:#86EFAC">$58,344</td><td>77</td></tr><tr class="ms-rec"><td><b>Dúo ✓</b><small>Casa + Mesa de 2 y de 4, comida y cena, sin bono.</small></td><td>148</td><td>$231</td><td>$887,272</td><td style="color:#86EFAC">$109,749</td><td>102</td></tr><tr><td><b>Hoy</b><small>El menú de las fotos en un local nuevo.</small></td><td>96</td><td>$164</td><td>$410,244</td><td style="color:#FCA5A5">−$64,871</td><td>145</td></tr></table></div>
-
-    <div class="ms-st" style="margin-top:26px">¿Cuántas cenas hacen falta?</div>
-    <p class="ms-sp">Con 92 comidas al día, cada cena deja $105.83 y el turno largo cuesta $242,350 al mes. Mueve la barra.</p>
-    <div class="ms-ctl"><span>Cenas al día</span><input type="range" id="msCena" min="0" max="80" step="1" value="56"><output id="msCenaOut"></output></div>
-    <p class="ms-sp" id="msCenaTx"></p>
-
-    <div class="ms-st" style="margin-top:26px">Precios: la escalera por persona</div>
-    <div class="ms-tblw"><table class="ms-tbl">
-      <tr><th>Producto</th><th>Ventanilla y app</th><th>Por persona</th><th>Apps de reparto</th></tr>
-      <tr><td><b>Plato Azul</b><small>3 enchiladas + arroz + frijoles. Se queda también de noche: quitarlo costaría ~$33 mil al mes.</small></td><td>$119</td><td>$119</td><td>$145</td></tr>
-      <tr><td><b>Naranja</b><small>Plato + agua</small></td><td>$145</td><td>$145</td><td>$175</td></tr>
-      <tr class="ms-rec"><td><b>Mesa de 2</b><small>2 Platos del mismo sabor + 2 aguas. $5 menos que dos Naranja y una bolsa en vez de dos.</small></td><td>$285</td><td>$142.50</td><td>$345</td></tr>
-      <tr class="ms-rec"><td><b>Mesa de 4</b><small>2 órdenes de 6, arroz y frijoles de 450 ml, 4 aguas. Es el ancla.</small></td><td>$525</td><td>$131.25</td><td>$645</td></tr>
-      <tr><td><b>Mesa de 6</b><small>Se retira: con 18 piezas y pastel entero deja menos que la de 4 y tarda más en la línea.</small></td><td style="text-decoration:line-through;color:#8a93ad">$699</td><td>—</td><td>—</td></tr>
-    </table></div>
-
-    <div class="ms-st" style="margin-top:26px">La ubicación: lado derecho, de regreso a casa</div>
-    <ul class="ms-list">
-      <li><b>Regla:</b> entrar y salir sin vuelta izquierda ni retorno, antes de que la gente se meta a su colonia. Que quepan cinco autos dentro del predio y dos bahías sin tapar a motos ni peatones.</li>
-      <li><b>Tres corredores a medir</b> (no son terrenos aprobados): Antigua Torreón–San Pedro antes de Senderos; lateral de Torreón–San Pedro antes de Centenario; Antigua Torreón–San Pedro hacia De los Árboles.</li>
-      <li><b>Tráfico:</b> SICT reporta ~28 mil vehículos diarios por sentido en Torreón–San Pedro km 0. No son clientes: hay que contar dos semanas, cada 15 minutos, de 11 a 21 h, cuántos autos particulares pueden entrar.</li>
-      <li><b>En dinero:</b> capturando 2 % de los autos que pueden entrar, hacen falta ~2,250 a la hora de comida y ~1,150 en la cena.</li>
-    </ul>
-
-    <div class="ms-st" style="margin-top:26px">El hábito, sin regalar dinero</div>
-    <ul class="ms-list">
-      <li><b>Volver a pedir en un toque</b> a tu hora de siempre (ya está en <a href="/pedir/" target="_blank" rel="noopener" style="color:#93C5FD">la app</a>).</li>
-      <li><b>Recordatorio semanal voluntario:</b> «¿te lo recordamos cada martes a las 7:30?». Un aviso 30 minutos antes; ninguno si ya pediste. Sin cobro automático.</li>
-      <li><b>Sin monedero de $1,000 → $1,100:</b> cuesta ~$13 mil al mes y no está probado que traiga gente.</li>
-      <li><b>Complementos de un toque:</b> salsa, crema o queso extra ($12–$18), de lo que el CEDIS ya prepara.</li>
-    </ul>
-    <div class="ms-rule">
-      <div style="background:#14301f;border:1px solid #1f6b3d;color:#bbf7d0"><b>53+ cenas</b>con 92 comidas → ~$100 mil al mes. Se diseña el local en la avenida.</div>
-      <div style="background:#33290f;border:1px solid #7a5d12;color:#fde68a"><b>42 a 52</b>→ Dúo le gana a Casa, pero poco. Negociar renta y bolsa antes de construir.</div>
-      <div style="background:#2a1515;border:1px solid #5b2a2a;color:#fecaca"><b>Menos de 42</b>→ quedarse con Casa en horario corto. No comprar crecimiento con descuentos.</div>
-    </div>
-  </div>
 
   <div class="ms-sec" id="ms-casa">
-    <div class="ms-sh">10 — PARA LA CASA · VOLUMEN PRIMERO</div>
+    <div class="ms-sh">01 — PARA LA CASA · VOLUMEN PRIMERO</div>
     <div class="ms-st">Paquetes de 8 y 16 enchiladas y litros: lo primero que se ve</div>
     <p class="ms-sp">Hay dos públicos y los dos están bien: el que <b>come hoy</b> (Plato, Naranja, Morado, Mesas) y el que <b>compra para la casa</b>. El segundo deja más por auto y no pide nada personalizado: charolas de un sabor armadas en tanda, frijoles, arroz y salsa por litro. Por eso en la app y en el letrero va primero. <b>El CEDIS no cocina nada nuevo:</b> son las mismas 13 preparaciones en envases más grandes.</p>
     <div class="ms-kpis">
@@ -1203,10 +1328,10 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
     <div class="ms-st" style="margin-top:26px">¿Cuánto sube la utilidad?</div>
     <div class="ms-tblw"><table class="ms-tbl">
       <tr><th>Escenario (sobre Dúo)</th><th>Pedidos/día</th><th>Ticket</th><th>Venta/mes</th><th>Utilidad/mes</th></tr>
-      <tr><td><b>Dúo, sin volumen</b><small>Control</small></td><td>148</td><td>$231</td><td>$887,272</td><td style="color:#86EFAC">$109,749</td></tr>
-      <tr><td><b>35 % de volumen que sólo sustituye Mesas y Órdenes de 6</b><small>Conservador: los mismos clientes de siempre cambian de producto</small></td><td>148</td><td>$280</td><td>$1,076,376</td><td style="color:#86EFAC">~$136,000</td></tr>
-      <tr><td><b>35 % de volumen, con 8 % menos visitas</b><small>Compran para dos días y vienen menos</small></td><td>136</td><td>$280</td><td>$989,889</td><td style="color:#86EFAC">$167,334</td></tr>
-      <tr class="ms-rec"><td><b>35 % de volumen, de casas nuevas o de quien compraba un Plato</b><small>Lo que hay que comprobar</small></td><td>148</td><td>$280</td><td>$1,076,376</td><td style="color:#86EFAC">$203,311</td></tr>
+      <tr><td><b>Dúo, sin volumen</b><small>Control</small></td><td>148</td><td>$231</td><td>$887,272</td><td style="color:#15803d">$109,749</td></tr>
+      <tr><td><b>35 % de volumen que sólo sustituye Mesas y Órdenes de 6</b><small>Conservador: los mismos clientes de siempre cambian de producto</small></td><td>148</td><td>$280</td><td>$1,076,376</td><td style="color:#15803d">~$136,000</td></tr>
+      <tr><td><b>35 % de volumen, con 8 % menos visitas</b><small>Compran para dos días y vienen menos</small></td><td>136</td><td>$280</td><td>$989,889</td><td style="color:#15803d">$167,334</td></tr>
+      <tr class="ms-rec"><td><b>35 % de volumen, de casas nuevas o de quien compraba un Plato</b><small>Lo que hay que comprobar</small></td><td>148</td><td>$280</td><td>$1,076,376</td><td style="color:#15803d">$203,311</td></tr>
     </table></div>
     <ul class="ms-list">
       <li><b>Lo que no hay que creer:</b> por pieza se gana un poco menos ($11.90 en el Paquete de 8 contra $13.90 en la Orden de 6). La ganancia sale de que cada auto se lleve más. Si quienes compran paquetes son los mismos que ya compraban la Mesa de 4, la mejora es chica.</li>
@@ -1217,7 +1342,130 @@ body{background:#111;font-family:'Courier New',monospace;color:#fff;height:100vh
     <div class="ms-nota">Números de Claude con los costos de la auditoría 2 de Astra: $8 de comida por pieza; litro de salsa $20, envase de 1 L $7 y charola de 8 $7, estimados. Astra todavía no los audita.</div>
   </div>
 
+  <div class="ms-sec" id="ms-duo">
+    <div class="ms-sh">02 — SEGUNDA VUELTA · DÚO</div>
+    <div class="ms-st">Casa + Mesas, de 1 a 9 pm, en la avenida de regreso a casa</div>
+    <p class="ms-sp">Segunda auditoría con GPT-6.3 Astra (12 dic). Se probaron las ideas de subir el volumen por pedido, poner el local en la avenida por donde la gente regresa a su casa y hacer de El Potaje un hábito. Lo que salió: <b>las Mesas solas bajan la utilidad</b> (la familia que ya compraba dos combos paga menos y no llega más gente). Lo que sí sube la utilidad es <b>la cena</b>: abrir también de 5 a 9 pm en una avenida de regreso, sin descuentos.</p>
+    <div class="ms-kpis">
+      <div class="ms-kpi"><div class="v g">$109,749</div><div class="l">utilidad al mes con 92 comidas<br>y 56 cenas al día (meta a probar)</div></div>
+      <div class="ms-kpi"><div class="v y">$230.58</div><div class="l">ticket promedio<br>(Casa: $183.40)</div></div>
+      <div class="ms-kpi"><div class="v">42</div><div class="l">cenas al día para<br>ganarle a Casa</div></div>
+      <div class="ms-kpi"><div class="v">8</div><div class="l">personas escalonadas,<br>4 tandas del CEDIS</div></div>
+    </div>
+    <div class="ms-tblw"><table class="ms-tbl"><tr><th>Escenario</th><th>Órdenes/día</th><th>Ticket</th><th>Venta/mes</th><th>Utilidad/mes</th><th>Equilibrio</th></tr><tr><td><b>Casa</b><small>El menú de la primera vuelta. Comida, 11:00–4:30.</small></td><td>120</td><td>$183</td><td>$572,194</td><td style="color:#15803d">$69,587</td><td>84</td></tr><tr><td><b>Mesas</b><small>Casa + Mesas de 2/4/6 con descuento. Sólo comida.</small></td><td>104</td><td>$205</td><td>$554,392</td><td style="color:#15803d">$41,974</td><td>83</td></tr><tr><td><b>Regreso a casa</b><small>Mesas + avenida de regreso, 1:00–9:00 pm.</small></td><td>140</td><td>$225</td><td>$818,630</td><td style="color:#15803d">$49,995</td><td>117</td></tr><tr><td><b>Hábito</b><small>Regreso + agenda y monedero $1,000 → $1,100.</small></td><td>148</td><td>$224</td><td>$863,019</td><td style="color:#15803d">$61,983</td><td>119</td></tr><tr><td><b>Dúo · sólo comida</b><small>Mesas rediseñadas en el local y horario de Casa.</small></td><td>104</td><td>$208</td><td>$561,664</td><td style="color:#15803d">$58,344</td><td>77</td></tr><tr class="ms-rec"><td><b>Dúo ✓</b><small>Casa + Mesa de 2 y de 4, comida y cena, sin bono.</small></td><td>148</td><td>$231</td><td>$887,272</td><td style="color:#15803d">$109,749</td><td>102</td></tr><tr><td><b>Hoy</b><small>El menú de las fotos en un local nuevo.</small></td><td>96</td><td>$164</td><td>$410,244</td><td style="color:#b91c1c">−$64,871</td><td>145</td></tr></table></div>
+
+    <div class="ms-st" style="margin-top:26px">¿Cuántas cenas hacen falta?</div>
+    <p class="ms-sp">Con 92 comidas al día, cada cena deja $105.83 y el turno largo cuesta $242,350 al mes. Mueve la barra.</p>
+    <div class="ms-ctl"><span>Cenas al día</span><input type="range" id="msCena" min="0" max="80" step="1" value="56"><output id="msCenaOut"></output></div>
+    <p class="ms-sp" id="msCenaTx"></p>
+
+    <div class="ms-st" style="margin-top:26px">Precios: la escalera por persona</div>
+    <div class="ms-tblw"><table class="ms-tbl">
+      <tr><th>Producto</th><th>Ventanilla y app</th><th>Por persona</th><th>Apps de reparto</th></tr>
+      <tr><td><b>Plato Azul</b><small>3 enchiladas + arroz + frijoles. Se queda también de noche: quitarlo costaría ~$33 mil al mes.</small></td><td>$119</td><td>$119</td><td>$145</td></tr>
+      <tr><td><b>Naranja</b><small>Plato + agua</small></td><td>$145</td><td>$145</td><td>$175</td></tr>
+      <tr class="ms-rec"><td><b>Mesa de 2</b><small>2 Platos del mismo sabor + 2 aguas. $5 menos que dos Naranja y una bolsa en vez de dos.</small></td><td>$285</td><td>$142.50</td><td>$345</td></tr>
+      <tr class="ms-rec"><td><b>Mesa de 4</b><small>2 órdenes de 6, arroz y frijoles de 450 ml, 4 aguas. Es el ancla.</small></td><td>$525</td><td>$131.25</td><td>$645</td></tr>
+      <tr><td><b>Mesa de 6</b><small>Se retira: con 18 piezas y pastel entero deja menos que la de 4 y tarda más en la línea.</small></td><td style="text-decoration:line-through;color:#9ca3af">$699</td><td>—</td><td>—</td></tr>
+    </table></div>
+
+    <div class="ms-st" style="margin-top:26px">La ubicación: lado derecho, de regreso a casa</div>
+    <ul class="ms-list">
+      <li><b>Regla:</b> entrar y salir sin vuelta izquierda ni retorno, antes de que la gente se meta a su colonia. Que quepan cinco autos dentro del predio y dos bahías sin tapar a motos ni peatones.</li>
+      <li><b>Tres corredores a medir</b> (no son terrenos aprobados): Antigua Torreón–San Pedro antes de Senderos; lateral de Torreón–San Pedro antes de Centenario; Antigua Torreón–San Pedro hacia De los Árboles.</li>
+      <li><b>Tráfico:</b> SICT reporta ~28 mil vehículos diarios por sentido en Torreón–San Pedro km 0. No son clientes: hay que contar dos semanas, cada 15 minutos, de 11 a 21 h, cuántos autos particulares pueden entrar.</li>
+      <li><b>En dinero:</b> capturando 2 % de los autos que pueden entrar, hacen falta ~2,250 a la hora de comida y ~1,150 en la cena.</li>
+    </ul>
+
+    <div class="ms-st" style="margin-top:26px">El hábito, sin regalar dinero</div>
+    <ul class="ms-list">
+      <li><b>Volver a pedir en un toque</b> a tu hora de siempre (ya está en <a href="/pedir/" target="_blank" rel="noopener" style="color:#2B2E83">la app</a>).</li>
+      <li><b>Recordatorio semanal voluntario:</b> «¿te lo recordamos cada martes a las 7:30?». Un aviso 30 minutos antes; ninguno si ya pediste. Sin cobro automático.</li>
+      <li><b>Sin monedero de $1,000 → $1,100:</b> cuesta ~$13 mil al mes y no está probado que traiga gente.</li>
+      <li><b>Complementos de un toque:</b> salsa, crema o queso extra ($12–$18), de lo que el CEDIS ya prepara.</li>
+    </ul>
+    <div class="ms-rule">
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d"><b>53+ cenas</b>con 92 comidas → ~$100 mil al mes. Se diseña el local en la avenida.</div>
+      <div style="background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12"><b>42 a 52</b>→ Dúo le gana a Casa, pero poco. Negociar renta y bolsa antes de construir.</div>
+      <div style="background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d"><b>Menos de 42</b>→ quedarse con Casa en horario corto. No comprar crecimiento con descuentos.</div>
+    </div>
+  </div>
+
+  <div class="ms-sec" id="ms-s3">
+    <div class="ms-sh">03 — EL LETRERO</div>
+    <div class="ms-st">Así lo vería el cliente: elige su enchilada y cuánta quiere</div>
+    <p class="ms-sp">Primero el número de su enchilada; luego, si es <b>para la casa</b> (paquetes y litros, lo primero que se ve) o <b>para comer ya</b> (Platos, combos y Mesas). No hay sustituciones ni medios sabores. Los colores Azul, Naranja y Morado se quedan, pero ahora dicen qué incluyen.</p>
+    <div class="ms-board" id="msBoard"></div>
+    <a class="ms-app" href="/pedir/" target="_blank" rel="noopener"><span>📱</span><span><b>Probar la app de pedidos</b>Pides en tres toques, eliges a qué hora pasas y pagas con tu tarjeta guardada (demostración, no cobra).</span><em>Abrir →</em></a>
+  </div>
+
+  <details class="ms-sec ms-det" id="ms-s4">
+    <summary><div class="ms-sh">04 — SEIS ESCENARIOS</div>
+    <div class="ms-st">¿Cuántos productos y cuáles dejan más dinero?</div></summary>
+    <p class="ms-sp">Cada escenario tiene su propio volumen supuesto: con un menú más simple salen más órdenes por hora. Mueve la barra para comparar todos <b>con el mismo número de órdenes</b>: el menú Casa gana igual, porque deja más dinero en cada orden.</p>
+    <div class="ms-ctl">
+      <span>Órdenes al día</span>
+      <input type="range" id="msVol" min="60" max="170" step="1" value="120">
+      <output id="msVolOut">supuesto de cada uno</output>
+      <button id="msVolReset" type="button">Volver al supuesto</button>
+    </div>
+    <div class="ms-chart"><canvas id="msChart" role="img" aria-label="Utilidad mensual por escenario"></canvas></div>
+    <div class="ms-tblw"><table class="ms-tbl" id="msTbl"></table></div>
+  </details>
+
+  <details class="ms-sec ms-det" id="ms-s5">
+    <summary><div class="ms-sh">05 — LO QUE COCINA EL CEDIS</div>
+    <div class="ms-st">De 41 preparaciones a 13</div></summary>
+    <p class="ms-sp">Cada preparación es una olla, una bandeja, un pronóstico y una merma. Con el menú Casa, las mismas 5 bases (2 rellenos y 3 salsas) hacen las tres enchiladas.</p>
+    <div class="ms-two" id="msCedis"></div>
+  </details>
+
+  <details class="ms-sec ms-det" id="ms-s6">
+    <summary><div class="ms-sh">06 — EMPAQUES</div>
+    <div class="ms-st">Siete piezas, todas sin unicel</div></summary>
+    <div class="ms-banner"><div>✕ Unicel</div><div>✕ Bolsa de plástico</div><div>✕ Popote</div></div>
+    <p class="ms-sp">Coahuila restringe dar bolsas de plástico, popotes y poliestireno expandido. El Plato y la Orden de 6 usan la misma medida exterior, así se apilan y caben dos en una bolsa. Costos aproximados por pieza en México; hay que pedir muestras y probarlas en moto antes de comprar.</p>
+    <div class="ms-packs" id="msPacks"></div>
+  </details>
+
+  <details class="ms-sec ms-det" id="ms-s7">
+    <summary><div class="ms-sh">07 — SEGUNDO A SEGUNDO</div>
+    <div class="ms-st">El camino de una orden, por canal</div></summary>
+    <p class="ms-sp">En el carril el armado empieza mientras el auto avanza. Quien pidió en la app o por WhatsApp no hace fila: se estaciona en una bahía y se le lleva. Los repartidores recogen en una entrada lateral, sin pasar por la ventanilla. Pago: tocar la tarjeta o el celular; arriba de cierto monto la terminal pide NIP (depende del banco: $1,000 en Banorte, hasta $1,500 en HSBC).</p>
+    <div id="msFlow"></div>
+  </details>
+
+  <details class="ms-sec ms-det" id="ms-s8">
+    <summary><div class="ms-sh">08 — EL EDIFICIO</div>
+    <div class="ms-st">Con 13 productos el edificio puede ser más chico</div></summary>
+    <p class="ms-sp">El proyecto V4 está pensado para una carta de 14–18 guisos: cámara fría de 42 m², dos carriles, dos kioscos y mostrador de 12 m. La auditoría sugiere probar primero un local de ~96 m² y un solo carril, y no comprar la cámara grande hasta comprobar que hace falta.</p>
+    <ul class="ms-list" id="msEdif"></ul>
+  </details>
+
+  <details class="ms-sec ms-det" id="ms-s9">
+    <summary><div class="ms-sh">09 — NÚMEROS QUE NO CUADRAN EN EL PROYECTO</div>
+    <div class="ms-st">Antes de decidir, corregir esto</div></summary>
+    <div class="ms-tblw"><table class="ms-tbl" id="msNo"></table></div>
+  </details>
+
+  <div class="ms-sec" id="ms-s10">
+    <div class="ms-sh">10 — EL PILOTO</div>
+    <div class="ms-st">Cuatro semanas antes de construir</div>
+    <ul class="ms-list">
+      <li><b>Antes:</b> un punto temporal en Zona Norte, muestras de empaque y precios por escrito; sacar ocho semanas de tickets de Constitución y Torreón Jardín (por hora, canal y platillo).</li>
+      <li><b>Semanas 1 y 3:</b> menú Casa tal cual, de lunes a sábado, 11:00 a 4:30.</li>
+      <li><b>Semanas 2 y 4:</b> menú Casa + mole en cantidad limitada, para saber si un guiso trae clientes nuevos o solo le quita ventas a las enchiladas.</li>
+      <li><b>Medir todos los días:</b> órdenes por hora, ticket, clientes que regresan, merma, tiempo de entrada a salida (meta: 4 min en 9 de cada 10 autos), temperatura y fugas de empaque.</li>
+    </ul>
+    <div class="ms-rule">
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d"><b>116 o más</b>órdenes al día → se diseña el local definitivo (compacto) y se recupera la inversión en ~24 meses.</div>
+      <div style="background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12"><b>84 a 115</b>→ seguir con recogida de bajo costo y renegociar renta, empaque o inversión. No construir el V4.</div>
+      <div style="background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d"><b>Menos de 84</b>→ con estos gastos no conviene abrir otra sucursal.</div>
+    </div>
+  </div>
+
   <div class="ms-foot">
+    <p class="manif" style="margin:0 0 18px;padding:0;border:0">El Potaje existe para que comer bien sea más fácil que comer mal.</p>
     Proceso: borrador de Claude → auditoría de GPT-6.3 Astra → plan final. Documentos completos:
     <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/08-volumen-para-la-casa.md" target="_blank" rel="noopener">para la casa (volumen)</a> ·
     <a href="https://github.com/ricardolopezreyero/El_Potaje/blob/main/docs/menu/07-plan-final-2.md" target="_blank" rel="noopener">plan final 2 (Dúo)</a> ·
@@ -1256,7 +1504,7 @@ function showPlan(idx,btn){
   btn.classList.add('active');
 }
 function printPlans(){
-  showTab('plans',document.querySelector('#tabs button:nth-child(2)'));
+  showTab('plans',document.querySelector('#tabs [data-tab="plans"]'));
   // Show all sheets for print
   document.querySelectorAll('.plan-sheet').forEach(s=>s.style.display='block');
   setTimeout(()=>{window.print();setTimeout(()=>showPlan(0,document.querySelector('.plan-tab')),500);},200);
@@ -1307,7 +1555,7 @@ sheets.forEach((sh,i)=>{
 function mk(tag,at){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v] of Object.entries(at))e.setAttribute(k,v);return e;}
 function ap(s,e){s.appendChild(e);return e;}
 function svg(vb,h){
-  const s=mk('svg',{viewBox:vb,width:'100%',height:h||'580px',style:'display:block;font-family:Courier New,monospace'});
+  const s=mk('svg',{viewBox:vb,width:'100%',height:h||'580px',style:'display:block;font-family:Roboto,Arial,sans-serif'});
   s.innerHTML=`<defs>
     <pattern id="pConc" width="2.5" height="2.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <line x1="0" y1="0" x2="0" y2="2.5" stroke="#444" stroke-width=".22"/></pattern>
@@ -1334,7 +1582,7 @@ function zf(s,x,y,w,h,col,op){const r=mk('rect',{x,y,width:w,height:h,fill:col,o
 function ln(s,x1,y1,x2,y2,col,sw,dash){const l=mk('line',{x1,y1,x2,y2,stroke:col||'#333','stroke-width':sw||'.14'});if(dash)l.setAttribute('stroke-dasharray',dash);return ap(s,l);}
 /* text */
 function tx(s,x,y,txt,fs,col,anchor,fw,rot){
-  const t=mk('text',{x,y,'font-size':fs||'.72','fill':col||'#111','text-anchor':anchor||'start','font-family':'Courier New,monospace'});
+  const t=mk('text',{x,y,'font-size':fs||'.72','fill':col||'#111','text-anchor':anchor||'start','font-family':'Roboto,Arial,sans-serif'});
   if(fw)t.setAttribute('font-weight',fw);
   if(rot)t.setAttribute('transform',`rotate(${rot},${x},${y})`);
   t.textContent=txt;return ap(s,t);
@@ -1390,7 +1638,7 @@ function northArr(s,x,y,r){
   ap(g,mk('circle',{cx:'0',cy:'0',r:`${r}`,fill:'none',stroke:'#333','stroke-width':'.18'}));
   ap(g,mk('polygon',{points:`0,-${r*.85} -${r*.35},${r*.55} 0,${r*.22} ${r*.35},${r*.55}`,fill:'#1a1a1a'}));
   ap(g,mk('polygon',{points:`0,-${r*.85} ${r*.35},${r*.55} 0,${r*.22} -${r*.35},${r*.55}`,fill:'white',stroke:'#333','stroke-width':'.1'}));
-  const nt=mk('text',{x:'0',y:`-${r*1.35}`,'font-size':`${r*.9}`,'fill':'#1a1a1a','text-anchor':'middle','font-weight':'bold','font-family':'Courier New'});nt.textContent='N';ap(g,nt);
+  const nt=mk('text',{x:'0',y:`-${r*1.35}`,'font-size':`${r*.9}`,'fill':'#1a1a1a','text-anchor':'middle','font-weight':'bold','font-family':'Roboto,Arial,sans-serif'});nt.textContent='N';ap(g,nt);
   ap(s,g);
 }
 /* scale bar */
@@ -1919,7 +2167,7 @@ function planCorte(){
   console.error("buildPlans error:",e);
   const scr=document.querySelector('.plan-scroll');
   if(scr&&scr.children.length===0){
-    scr.innerHTML='<div style="padding:40px;color:#555;font-family:Courier New;text-align:center"><h3>Planos en preparación...</h3><p>Si ves este mensaje, recarga la página con internet activo.</p></div>';
+    scr.innerHTML='<div style="padding:40px;color:#555;font-family:Roboto,Arial,sans-serif;text-align:center"><h3>Planos en preparación...</h3><p>Si ves este mensaje, recarga la página con internet activo.</p></div>';
   }
 }
 
@@ -2154,7 +2402,7 @@ function dCalc(){
   for(let m=0;m<24;m++){cum+=profit*ramps[m];months.push('M'+(m+1));culs.push(Math.round(cum));}
   if(dChart){try{dChart.destroy();}catch(e){}dChart=null;}
   const cv=document.getElementById('dChart');if(!cv)return;
-  try{dChart=new Chart(cv,{type:'line',data:{labels:months,datasets:[{label:'Acumulado',data:culs,borderColor:'#93C5FD',borderWidth:2,pointRadius:0,tension:.4,fill:true,backgroundColor:'rgba(147,197,253,.08)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Acum: '+fmt_d(c.raw)}}},scales:{x:{ticks:{font:{size:9},color:'#888',maxTicksLimit:12,autoSkip:true},grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:{font:{size:9},color:'#888',callback:v=>(v>=0?'':'')+fmt_d(v/1000)+'k'},grid:{color:'rgba(255,255,255,.05)'}}}}});}catch(e){}
+  try{dChart=new Chart(cv,{type:'line',data:{labels:months,datasets:[{label:'Acumulado',data:culs,borderColor:'#2B2E83',borderWidth:2,pointRadius:0,tension:.4,fill:true,backgroundColor:'rgba(43,46,131,.07)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Acum: '+fmt_d(c.raw)}}},scales:{x:{ticks:{font:{size:9},color:'#888',maxTicksLimit:12,autoSkip:true},grid:{color:'rgba(0,0,0,.06)'}},y:{ticks:{font:{size:9},color:'#888',callback:v=>(v>=0?'':'')+fmt_d(v/1000)+'k'},grid:{color:'rgba(0,0,0,.06)'}}}}});}catch(e){}
 }
 window.addEventListener('load',function(){setTimeout(dCalc,400);});
 
@@ -2178,15 +2426,24 @@ function board(){
     <div class="ms-toggle"><button data-c="ventanilla" class="${canal==='ventanilla'?'on':''}">Ventanilla y recoger</button><button data-c="app" class="${canal==='app'?'on':''}">En apps de reparto</button></div></div>
   <div class="ms-step"><i>1</i>ELIGE TU ENCHILADA</div>
   <div class="ms-enchs">${ench.map((p,i)=>{const k=p.nombre.split(' ')[0];return `<div class="ms-ench"><div class="n">${i+1}</div><div><div class="t">${p.nombre}</div><div class="s"><span class="ms-dot" style="background:${SALSA[k]||'#999'}"></span>con crema, queso y cebolla</div></div></div>`}).join('')}</div>
-  <div class="ms-step"><i>2</i>¿CÓMO LA QUIERES?</div>
+  <div class="ms-step"><i>2</i>PARA LA CASA</div>
+  <div class="ms-casa"><div class="ms-combos">
+    <div class="ms-combo" style="--c:#E67E22"><div class="top"><b>PAQUETE DE 8</b><span>8 enchiladas de un sabor · $26 la pieza</span></div><div class="pr">$${canal==='app'?255:209}</div></div>
+    <div class="ms-combo" style="--c:#E67E22"><div class="top"><b>PAQUETE DE 16</b><span>2 charolas de 8, uno o dos sabores</span></div><div class="pr">$${canal==='app'?489:399}</div></div>
+    <div class="ms-combo" style="--c:#C0392B"><div class="top"><b>PARA LA CASA</b><span>16 enchiladas + 1 L de arroz + 1 L de frijoles</span></div><div class="pr">$${canal==='app'?649:529}</div></div>
+    <div class="ms-combo" style="--c:#7C5B38"><div class="top"><b>POR LITRO</b><span>Frijoles $${canal==='app'?95:79} · Arroz $${canal==='app'?85:69} · Salsa $${canal==='app'?95:79}</span></div><div class="pr">1 L</div></div>
+  </div></div>
+  <div class="ms-step"><i>3</i>PARA COMER YA</div>
   <div class="ms-combos">
     <div class="ms-combo" style="--c:#2B2E83"><div class="top"><b>AZUL</b><span>3 enchiladas + arroz + frijoles</span></div><div class="pr">$${azul}</div></div>
     <div class="ms-combo" style="--c:#F28C1B"><div class="top"><b>NARANJA</b><span>Azul + agua fresca</span></div><div class="pr">$${P(combos[0])}</div></div>
     <div class="ms-combo" style="--c:#6B3FA0"><div class="top"><b>MORADO</b><span>Azul + agua + torta de elote</span></div><div class="pr">$${P(combos[1])}</div></div>
     <div class="ms-combo" style="--c:#0D1B50"><div class="top"><b>ORDEN DE 6</b><span>6 del mismo sabor, sin guarnición</span></div><div class="pr">$${P(seis)}</div></div>
+    <div class="ms-combo" style="--c:#2B2E83"><div class="top"><b>MESA DE 2</b><span>2 Platos del mismo sabor + 2 aguas</span></div><div class="pr">$${canal==='app'?345:285}</div></div>
+    <div class="ms-combo" style="--c:#2B2E83"><div class="top"><b>MESA DE 4</b><span>2 órdenes de 6 + arroz y frijoles + 4 aguas</span></div><div class="pr">$${canal==='app'?645:525}</div></div>
   </div>
   <div class="ms-extras">${ext.map(p=>`<div class="ms-extra">${p.nombre} <span style="font-weight:400;opacity:.7">${p.descripcion}</span><b>$${P(p)}</b></div>`).join('')}</div>
-  <div class="ms-bfoot">${canal==='app'?'En apps el precio sube para absorber la comisión (~30 %), si el contrato con cada plataforma lo permite. En la app, Naranja y Morado van primero.':'Pide en la app o por WhatsApp y recoge sin fila. Paga tocando tu tarjeta o celular.'} Porción por cada 3: tortillas de maíz, 75 g de relleno, 90 g de salsa, crema, queso fresco y cebolla.</div>`;
+  <div class="ms-bfoot">${canal==='app'?'En apps el precio sube para absorber la comisión (~30 %), si el contrato con cada plataforma lo permite. En la app, Naranja y Morado van primero.':'Pide en la app o por WhatsApp y recoge sin fila. Paga tocando tu tarjeta o celular.'} Porción por cada 3: tortillas de maíz, 75 g de relleno, 90 g de salsa, crema, queso fresco y cebolla.</div><div class="ms-lema">Que comer bien sea más fácil que comer mal.</div>`;
   $('msBoard').querySelectorAll('.ms-toggle button').forEach(b=>b.onclick=()=>{canal=b.dataset.c;board();});
 }
 function tabla(){
@@ -2196,27 +2453,28 @@ function tabla(){
 }
 function grafica(){
   const n=e=>vol??e.ordenes_dia, vals=esc.map(e=>Math.round(util(e,n(e))));
-  const cols=esc.map((e,i)=>e.id===MS.recomendado?'#FCD34D':(vals[i]>=0?'#86EFAC':'#F87171'));
+  const cols=esc.map((e,i)=>e.id===MS.recomendado?'#E67E22':(vals[i]>=0?'#16a34a':'#dc2626'));
   if(typeof Chart==='undefined')return;
   if(!chart){chart=new Chart($('msChart'),{type:'bar',data:{labels:esc.map(e=>e.nombre),datasets:[{data:vals,backgroundColor:cols,borderRadius:4}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:300},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Utilidad al mes: '+pesos(c.raw)}}},
-    scales:{x:{ticks:{color:'#888',font:{size:10},callback:v=>pesos(v/1000)+'k'},grid:{color:'rgba(255,255,255,.06)'}},y:{ticks:{color:'#ddd',font:{size:11}},grid:{display:false}}}}});}
+    scales:{x:{ticks:{color:'#6b7280',font:{size:11},callback:v=>pesos(v/1000)+'k'},grid:{color:'rgba(0,0,0,.06)'}},y:{ticks:{color:'#374151',font:{size:12}},grid:{display:false}}}}});}
   else{chart.data.datasets[0].data=vals;chart.data.datasets[0].backgroundColor=cols;chart.update();}
 }
 function refrescar(){tabla();grafica();$('msVolOut').textContent=vol===null?'supuesto de cada uno':vol+' para todos';}
 function estatico(){
   const hoy=esc.find(e=>e.id==='hoy');
-  $('msK1').textContent=rec.sku_cliente;$('msK2').textContent=pesos(rec.utilidad_mes);$('msK3').textContent=rec.punto_equilibrio_ordenes_dia;$('msK4').textContent=rec.segundos_ventanilla+' s';
   const chips=(arr,ok)=>arr.map(c=>`<span class="ms-chip ${ok?'ok':''}">${c}</span>`).join('');
   $('msCedis').innerHTML=`<div class="ms-box"><h4><span>${hoy.sku_cedis}</span>HOY</h4><div class="ms-chips">${chips(hoy.componentes,false)}</div></div><div class="ms-box"><h4><span>${rec.sku_cedis}</span>MENÚ CASA</h4><div class="ms-chips">${chips(rec.componentes,true)}</div></div>`;
   $('msPacks').innerHTML=MS.empaques.map(p=>`<div class="ms-pack"><b>${p.nombre}</b><span>${p.uso}</span><span>${p.medidas} · ${p.material}</span><span class="c">~$${p.costo_pieza.toFixed(2)} por pieza</span></div>`).join('');
   const NOM={drive_thru:'Auto en el carril, sin fila',pre_pedido:'Pre-pedido pagado (app o WhatsApp), en bahía',plataformas:'Repartidor de Rappi, Uber Eats o DiDi'};
-  const COL=['#1E3A8A','#2548B8','#3B5BDB','#4C6EF5','#5C7CFA','#748FFC','#91A7FF','#A5B4FC'];
+  const COL=['#2B2E83','#3b3f9e','#4b50b5','#5d62c8','#7277d4','#8a8fde','#a2a6e8','#b9bcf0'];
   const max=Math.max(...MS.flujo.map(f=>f.segundos_totales));
   $('msFlow').innerHTML=MS.flujo.map(f=>`<div class="ms-flow"><h5>${NOM[f.canal]||f.canal}<span>${f.segundos_totales} s</span></h5><div class="ms-bar" style="width:${Math.max(38,f.segundos_totales/max*100)}%">${f.pasos.map((p,i)=>`<div style="flex:${p.segundos};background:${COL[i%COL.length]}" title="${p.paso} · ${p.segundos} s">${p.paso}<em>${p.segundos} s</em></div>`).join('')}</div></div>`).join('');
   $('msEdif').innerHTML=MS.edificio.map(x=>`<li>${x}</li>`).join('');
-  $('msNo').innerHTML='<tr><th>El proyecto dice</th><th style="text-align:left">Debería decir</th><th style="text-align:left">Por qué</th></tr>'+MS.nocuadran.map(x=>`<tr><td>${x.dice}</td><td style="text-align:left;white-space:normal">${x.deberia}</td><td style="text-align:left;white-space:normal;color:#9aa3bd">${x.por_que}</td></tr>`).join('');
+  $('msNo').innerHTML='<tr><th>El proyecto dice</th><th style="text-align:left">Debería decir</th><th style="text-align:left">Por qué</th></tr>'+MS.nocuadran.map(x=>`<tr><td>${x.dice}</td><td style="text-align:left;white-space:normal">${x.deberia}</td><td style="text-align:left;white-space:normal;color:#6b7280">${x.por_que}</td></tr>`).join('');
 }
+document.addEventListener('click',e=>{const a=e.target.closest('#msIdx [data-sec]');if(!a)return;e.preventDefault();const s=document.getElementById(a.dataset.sec);if(s.tagName==='DETAILS')s.open=true;s.scrollIntoView({behavior:'smooth'});});
+document.querySelectorAll('details.ms-det').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&chart)setTimeout(()=>chart.resize(),30);}));
 window.msInit=function(){
   if(listo){if(chart)chart.resize();return;}
   listo=true;estatico();board();refrescar();
@@ -2224,15 +2482,17 @@ window.msInit=function(){
   $('msVolReset').onclick=()=>{vol=null;$('msVol').value=120;refrescar();};
 };
 const _showTab=window.showTab;
-window.showTab=function(id,btn){_showTab(id,btn);if(id==='menu')setTimeout(msInit,30);};
-if(location.hash==='#menu'){const b=[...document.querySelectorAll('#tabs button')].find(x=>x.getAttribute('onclick').includes("'menu'"));if(b)showTab('menu',b);}
+const SLUG={inicio:'',menu:'propuesta',decision:'decision',model:'edificio',plans:'planos',specs:'especificaciones'};
+window.showTab=function(id,btn){_showTab(id,btn);if(id==='menu')setTimeout(msInit,30);history.replaceState(null,'',SLUG[id]?'#'+SLUG[id]:location.pathname);const w=document.querySelector('#t-'+id+' .in-wrap,#t-'+id+' #ms-wrap');if(w)w.scrollTop=0;};
+window.irTab=function(id){showTab(id,document.querySelector('#tabs [data-tab="'+id+'"]'));};
+(function(){const hs=location.hash.slice(1),al={menu:'menu',propuesta:'menu',decision:'decision',edificio:'model',modelo:'model',planos:'plans',especificaciones:'specs'};if(al[hs])irTab(al[hs]);})();
 })();
 </script>
 <script>
 /* 09 · cenas: 26 × (92 × $82.78 + cenas × $105.83) − $242,350 (auditoría 2, sección B) */
 (function(){var r=document.getElementById('msCena');if(!r)return;var o=document.getElementById('msCenaOut'),t=document.getElementById('msCenaTx');
 function f(v){return (v<0?'−$':'$')+Math.abs(Math.round(v)).toLocaleString('es-MX');}
-function p(){var c=+r.value,u=26*(92*82.7796677+c*105.8307)-242350;o.textContent=f(u)+' al mes';o.style.color=u>=69587?'#86EFAC':u>0?'#FCD34D':'#FCA5A5';
+function p(){var c=+r.value,u=26*(92*82.7796677+c*105.8307)-242350;o.textContent=f(u)+' al mes';o.style.color=u>=69587?'#15803d':u>0?'#c2410c':'#b91c1c';
 t.innerHTML=c+' cenas: '+(u<0?'<b>pierde dinero</b> (hacen falta 17 para cubrir gastos).':u<69587?'gana, pero <b>menos que Casa</b> ($69,587). Hacen falta 42.':u<100000?'<b>le gana a Casa</b> por '+f(u-69587)+' al mes.':'<b>más de $100 mil al mes.</b>');}
 r.addEventListener('input',p);p();})();
 </script>

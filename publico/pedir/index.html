@@ -6,16 +6,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>El Potaje · Pide y pasa</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Pide tus enchiladas de El Potaje en tres toques y pasa por ellas a la hora que quieras.">
+<meta name="description" content="Que comer bien sea más fácil que comer mal. Pide tus enchiladas de El Potaje en tres toques y pasa por ellas a la hora que quieras.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://elpotaje.capitaltorreon.com/pedir/">
 <meta property="og:title" content="El Potaje · Pide y pasa">
-<meta property="og:description" content="Tres toques: eliges, pones a qué hora pasas y listo. Comida casera para llevar.">
+<meta property="og:description" content="Que comer bien sea más fácil que comer mal. Tres toques: eliges, pones a qué hora pasas y listo. Comida casera para llevar.">
 <meta property="og:image" content="https://elpotaje.capitaltorreon.com/pedir/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2B2E83">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
 <link rel="manifest" href="/pedir/manifest.webmanifest">
 <link rel="icon" href="/pedir/icono-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/pedir/apple-touch-icon.png">
@@ -27,7 +30,7 @@
 :root{--az:#2B2E83;--na:#F28C1B;--mo:#6B3FA0;--tx:#1d1f4f;--su:#5a5e93;--bg:#f6f6fb;--li:#e6e7f3;--ok:#1f9d55;--z:1;}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html{font-size:calc(17px * var(--z));}
-body{font-family:'Avenir Next',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overscroll-behavior-y:none;}
+body{font-family:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--tx);min-height:100vh;overscroll-behavior-y:none;}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
 input{font:inherit;color:inherit;}
 .demo{background:#fff4e5;color:#8a4b00;font-size:.68rem;text-align:center;padding:5px 10px calc(5px);padding-top:calc(5px + env(safe-area-inset-top));letter-spacing:.02em;}
@@ -231,6 +234,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .tit{scroll-margin-top:72px;}
 .card.vol{border-color:#f5c48d;}
 .card.vol .pp{color:#b85c00;}
+.lema{text-align:center;font-size:.86rem;line-height:1.5;color:var(--su);margin:28px 10px 8px;}
+.lema b{display:block;color:var(--tx);font-size:1.02rem;font-weight:900;letter-spacing:-.01em;margin-bottom:2px;}
+.entrar .lema{margin-top:4px;margin-bottom:22px;}
 [hidden]{display:none!important;}
 </style>
 </head>
@@ -244,6 +250,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 <!-- ENTRAR -->
 <section id="vEntrar" class="wrap entrar" hidden>
   <div class="logo"><svg><use href="#sopera"/></svg><b>EL POTAJE</b><small>COMIDA CASERA PARA LLEVAR</small></div>
+  <p class="lema"><b>Que comer bien sea más fácil que comer mal.</b></p>
   <div id="paso1">
     <label class="campo"><span>¿Cómo te llamas?</span><input id="inNombre" autocomplete="given-name" placeholder="Tu nombre" enterkeyhint="next"></label>
     <label class="campo"><span>Tu celular</span><input id="inCel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="871 123 4567" maxlength="12" enterkeyhint="go"></label>
@@ -283,6 +290,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
     <div id="lEnch"></div>
     <div class="tit">PARA ACOMPAÑAR</div>
     <div class="card mini" id="lExtra"></div>
+    <p class="lema"><b>Que comer bien sea más fácil que comer mal.</b>Comida de la casa, segura y lista cuando pasas.</p>
   </main>
   <div class="barra" id="barra"><button id="bVer"><span class="cnt" id="bCnt">0</span>Ver pedido<span class="tot" id="bTot">$0</span></button></div>
 </section>
@@ -300,6 +308,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   <div class="recu" id="lRecu" hidden></div>
   <div class="inst" id="inst"><span id="instTx"></span><button id="bInst">Instalar</button><button class="x" id="bInstX" aria-label="Cerrar">✕</button></div>
   <button class="btn cl" id="bOtra">Hacer otro pedido</button>
+  <p class="lema"><b>Que comer bien sea más fácil que comer mal.</b>Gracias por comer bien con nosotros.</p>
 </section>
 
 <div class="velo" id="velo"></div>

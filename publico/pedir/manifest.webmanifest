@@ -1,7 +1,7 @@
 {
   "name": "El Potaje · Pide y pasa",
   "short_name": "El Potaje",
-  "description": "Pide tus enchiladas en tres toques y pasa por ellas a la hora que quieras.",
+  "description": "Que comer bien sea más fácil que comer mal. Pide tus enchiladas en tres toques y pasa por ellas a la hora que quieras.",
   "lang": "es-MX",
   "start_url": "/pedir/",
   "scope": "/pedir/",
