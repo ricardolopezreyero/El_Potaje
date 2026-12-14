@@ -27,9 +27,13 @@
 //   GET/PUT /api/tablero/agotado  {ids}      → lo que se acabó HOY (PUT: permiso disponible); al día siguiente vuelve solo
 //   GET  /api/tablero/referidos              → top referidores (personas, pedidos, venta que metieron, saldo ganado) y el saldo de la casa
 //   PUT  /api/tablero/saldo  {ref, tarjeta}  → los dos porcentajes (permiso precios)
+//   GET/PUT /api/tablero/grupal {grupal}    → descuentos grupales (PUT: permiso precios)
+//   GET  /api/tablero/bot · /bot/conv?id= · POST /bot/probar {texto|reiniciar} → canales, conversaciones y el simulador del bot
 // Menú: GET /pedir/catalogo.js sale con self.AJUSTES_POTAJE = {precios, agotado, saldo} antepuesto.
 import { verificarPase } from "./verificar.js";
 import { avisarListo } from "./avisos.js";
+import { vivo, cotizar, enTorreon } from "./menu.js";
+import { conversar, FORMATO } from "./bot.js";
 
 const HOST = "elpotaje.capitaltorreon.com";
 const SUCS = ["jardin", "constitucion", "norte"];
@@ -76,11 +80,11 @@ function revisar(p) {
   const items = {};
   if (!p.items || typeof p.items !== "object") return null;
   const ks = Object.keys(p.items).slice(0, 60);
-  for (const k of ks) { const n = Math.floor(Number(p.items[k])); if (/^[a-z0-9_@]{1,48}$/.test(k) && n > 0 && n <= 50) items[k] = n; }
+  for (const k of ks) { const n = Math.floor(Number(p.items[k])); if (/^[a-z0-9_@]{1,60}$/.test(k) && n > 0 && n <= 200) items[k] = n; }
   if (!Object.keys(items).length) return null;
   const ahora = Date.now(), recoge = Number(p.recoge), total = Number(p.total);
   if (!(recoge > ahora - 864e5 && recoge < ahora + 17 * 864e5)) return null;
-  if (!(total >= 0 && total < 50000)) return null;
+  if (!(total >= 0 && total < 200000)) return null;
   if (!SUCS.includes(p.suc)) return null;
   let origen = null; if (p.origen && typeof p.origen === "object") origen = JSON.stringify({ fuente: limpio(p.origen.fuente, 40), campana: limpio(p.origen.campana, 80), anuncio: limpio(p.origen.anuncio, 80) });
   return { folio: limpio(p.folio, 8).replace(/\D/g, "") || "0", recoge, suc: p.suc, items: JSON.stringify(items), total: Math.round(total * 100) / 100, pagado: p.pagado ? 1 : 0, cubiertos: p.cubiertos ? 1 : 0, recoge_por: limpio(p.recogePor, 40), factura: p.factura ? 1 : 0, origen };
@@ -104,7 +108,7 @@ function llevaAgotado(id, ag) {
 export async function catalogo(req, env) {
   const a = await env.ASSETS.fetch(new Request(new URL("/pedir/catalogo.js", req.url)));
   let aj = { precios: {}, agotado: { fecha: "", ids: [] } };
-  if (env.DB) { try { aj = { precios: await leer(env, "precios", {}), agotado: await leer(env, "agotado", { fecha: "", ids: [] }), saldo: await leer(env, "saldo", SALDO_DEF) }; } catch {} }
+  if (env.DB) { try { aj = { precios: await leer(env, "precios", {}), agotado: await leer(env, "agotado", { fecha: "", ids: [] }), saldo: await leer(env, "saldo", SALDO_DEF), grupal: await leer(env, "grupal", null) }; } catch {} }
   const js = "self.AJUSTES_POTAJE=" + JSON.stringify(aj).replace(/</g, "\\u003c") + ";\n" + (await a.text());
   return new Response(js, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" } });
 }
@@ -164,6 +168,12 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     const d = await req.json().catch(() => ({}));
     const q = await quien(d.pase, env, u); if (!q || !q.sub) return json({ error: "sin sesión" }, 401);
     const x = revisar(d.pedido); if (!x) return json({ error: "pedido" }, 400);
+    // el total lo calcula el servidor con el mismo catálogo y los precios vivos (combos, sin cebolla y descuento grupal)
+    await vivo(env);
+    const cq = cotizar(JSON.parse(x.items));
+    if (cq.k.excede) return json({ error: "grupal", detalle: cq.errores.join(" ") }, 400);
+    if (cq.k.grupal) { const G = globalThis.MENU_POTAJE.grupal(), dd = Math.round((Date.parse(enTorreon(x.recoge).dia) - Date.parse(enTorreon(Date.now()).dia)) / 864e5); if (dd < G.dias) return json({ error: "grupal", detalle: "Los pedidos grupales se piden con " + G.dias + " días de anticipación." }, 400); }
+    x.items = JSON.stringify(cq.items); x.total = cq.total; x.descuento = cq.grupal ? cq.grupal.descuento : 0; x.nivel = cq.grupal ? cq.grupal.nombre : "";
     const ag = await leer(env, "agotado", { fecha: "", ids: [] });
     if (ag.fecha === diaTorreon(x.recoge)) { const s_ = new Set(ag.ids), malos = Object.keys(JSON.parse(x.items)).filter((k) => llevaAgotado(k, s_)); if (malos.length) return json({ error: "agotado", ids: malos }, 409); }
     const hoy = await env.DB.prepare("SELECT COUNT(*) n FROM pedidos WHERE sub = ? AND creado > ?").bind(q.sub, Date.now() - 864e5).first();
@@ -186,11 +196,11 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     // el saldo se descuenta solo si todavía alcanza en ese instante (el lote es una transacción):
     // dos pedidos al mismo tiempo no gastan el mismo saldo; al segundo le toca sin saldo
     if (usar > 0) st.unshift(env.DB.prepare("INSERT INTO saldo (sub, tipo, monto, pedido, de, creado) SELECT ?1, 'uso', ?2, ?3, '', ?4 WHERE (SELECT COALESCE(SUM(monto), 0) FROM saldo WHERE sub = ?1) >= ?5").bind(q.sub, -usar, id, ahora, usar - 0.001));
-    st.splice(usar > 0 ? 1 : 0, 0, env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, saldo_usado, ref) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'nuevo', ?, COALESCE((SELECT -monto FROM saldo WHERE pedido = ? AND tipo = 'uso'), 0), ?)")
-      .bind(id, x.folio, ahora, x.recoge, x.suc, x.items, x.total, x.pagado, x.cubiertos, x.recoge_por, x.factura, x.origen, limpio(q.name, 80), limpio(q.email, 120), q.sub, ahora, id, ref));
+    st.splice(usar > 0 ? 1 : 0, 0, env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, saldo_usado, ref, descuento, nivel) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'nuevo', ?, COALESCE((SELECT -monto FROM saldo WHERE pedido = ? AND tipo = 'uso'), 0), ?, ?, ?)")
+      .bind(id, x.folio, ahora, x.recoge, x.suc, x.items, x.total, x.pagado, x.cubiertos, x.recoge_por, x.factura, x.origen, limpio(q.name, 80), limpio(q.email, 120), q.sub, ahora, id, ref, x.descuento, x.nivel));
     await env.DB.batch(st);
     const hecho = await env.DB.prepare("SELECT saldo_usado FROM pedidos WHERE id = ?").bind(id).first();
-    return json({ id, saldo_usado: hecho ? hecho.saldo_usado : 0, referido: !!ref, saldo: await saldoDe(env, q.sub) });
+    return json({ id, total: x.total, saldo_usado: hecho ? hecho.saldo_usado : 0, referido: !!ref, saldo: await saldoDe(env, q.sub) });
   }
 
   if (p === "/api/saldo" && m === "POST") {
@@ -352,7 +362,7 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     return json({ pedido: await actual(env, id) });
   }
 
-  if (!puede(a, "tablero") && !(p === "/api/tablero/agotado" && puede(a, "disponible", "preparar", "ventanilla")) && !(p === "/api/tablero/precios" && puede(a, "precios")) && !(p === "/api/tablero/saldo" && puede(a, "precios"))) return prohibido(a);
+  if (!puede(a, "tablero") && !(p === "/api/tablero/agotado" && puede(a, "disponible", "preparar", "ventanilla")) && !(p === "/api/tablero/precios" && puede(a, "precios")) && !(p === "/api/tablero/saldo" && puede(a, "precios")) && !(p === "/api/tablero/grupal" && puede(a, "precios"))) return prohibido(a);
 
   if (p === "/api/tablero/pedidos" && m === "GET") {
     const desde = Number(u.searchParams.get("desde")), hasta = Number(u.searchParams.get("hasta"));
@@ -389,6 +399,38 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
       for (const [k, v] of Object.entries(d.precios || {}).slice(0, 120)) { const n = Math.round(Number(v) * 100) / 100; if (/^(form|pack|litro|extra|comp|res|combo)\.[a-z0-9_]{1,30}$/.test(k) && n > 0 && n <= 5000) out[k] = n; }
       await escribir(env, "precios", out); return json({ precios: out });
     }
+  }
+
+  // descuentos grupales: niveles (desde cuántas enchiladas y qué %), máximo por pedido y días de anticipación
+  if (p === "/api/tablero/grupal") {
+    if (m === "GET") return json({ grupal: await leer(env, "grupal", null) });
+    if (m === "PUT") {
+      if (!puede(a, "precios")) return prohibido(a);
+      const d = await req.json().catch(() => ({})), g = d.grupal || {}, n = (x, lo, hi) => Math.round(Math.min(hi, Math.max(lo, Number(x) || 0)) * 10) / 10;
+      const niveles = (Array.isArray(g.niveles) ? g.niveles : []).slice(0, 3).map((x) => ({ desde: Math.round(n(x.desde, 1, 5000)), pc: n(x.pc, 0, 50) }));
+      if (niveles.length !== 3 || !(niveles[0].desde < niveles[1].desde && niveles[1].desde < niveles[2].desde)) return json({ error: "Los niveles van de menos a más enchiladas." }, 400);
+      const out = { niveles, max: Math.round(n(g.max, niveles[2].desde, 5000)), dias: Math.round(n(g.dias, 0, 15)) };
+      await escribir(env, "grupal", out); return json({ grupal: out });
+    }
+  }
+
+  // el bot: cómo están los canales, las conversaciones y probarlo desde el tablero
+  if (p === "/api/tablero/bot" && m === "GET") {
+    const conv = (await env.DB.prepare("SELECT c.id, c.canal, c.contacto, c.correo, c.actualizado, (SELECT texto FROM mensajes_bot WHERE conv = c.id AND de = 'cliente' ORDER BY creado DESC LIMIT 1) ultimo, (SELECT COUNT(*) FROM mensajes_bot WHERE conv = c.id AND de = 'cliente') n FROM conversaciones c WHERE c.canal <> 'prueba' ORDER BY c.actualizado DESC LIMIT 40").all()).results || [];
+    const vias = (await env.DB.prepare("SELECT via, COUNT(*) n, COALESCE(SUM(total), 0) venta FROM pedidos WHERE creado > ? AND estado <> 'cancelado' GROUP BY via").bind(Date.now() - 30 * 864e5).all()).results || [];
+    const g = await env.DB.prepare("SELECT COUNT(*) n, COALESCE(SUM(descuento), 0) d FROM pedidos WHERE descuento > 0 AND creado > ? AND estado <> 'cancelado'").bind(Date.now() - 30 * 864e5).first();
+    const cl = await env.DB.prepare("SELECT COUNT(*) n FROM clientes").first();
+    return json({ canales: { correo_saliente: !!env.RESEND_API_KEY, whatsapp: !!(env.WA_TOKEN && env.WA_NUMERO_ID && env.WA_SECRETO) }, conversaciones: conv.map((c) => ({ ...c, contacto: c.canal === "whatsapp" ? c.contacto.slice(0, -4).replace(/\d/g, "•") + c.contacto.slice(-4) : c.canal === "web" || c.canal === "app" ? "" : c.contacto })), vias, grupales: g, clientes_correo: cl.n, formato: FORMATO });
+  }
+  if (p === "/api/tablero/bot/conv" && m === "GET") {
+    const id = String(u.searchParams.get("id") || "").slice(0, 200);
+    return json({ mensajes: (await env.DB.prepare("SELECT de, texto, creado FROM mensajes_bot WHERE conv = ? ORDER BY creado DESC LIMIT 60").bind(id).all()).results.reverse() });
+  }
+  if (p === "/api/tablero/bot/probar" && m === "POST") {
+    const d = await req.json().catch(() => ({}));
+    if (d.reiniciar) { await env.DB.prepare("DELETE FROM conversaciones WHERE id = ?").bind("prueba:" + a.email).run(); return json({ ok: true }); }
+    const r = await conversar(env, { canal: "prueba", contacto: a.email, texto: limpio(d.texto, 3000), u });
+    return json({ respuesta: r.respuesta });
   }
 
   if (p === "/api/tablero/referidos" && m === "GET") {

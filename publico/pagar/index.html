@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- RLR · El Potaje · checkout de un pedido (la liga que manda el bot o la API para agentes) — Ricardo López Reyero -->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tu pedido · El Potaje</title><meta name="robots" content="noindex"><meta name="theme-color" content="#2B2E83">
+<meta property="og:title" content="Tu pedido de El Potaje"><meta property="og:description" content="Revisa tu pedido, la hora y cómo pagas."><meta property="og:image" content="https://elpotaje.capitaltorreon.com/pedir/og.jpg">
+<link rel="icon" href="/pedir/icono-192.png">
+<style>
+:root{--az:#2B2E83;--na:#E67E22;--ok:#1e8449;--su:#6b6e9a;--fo:#f6f6fb}
+*{box-sizing:border-box}body{margin:0;background:var(--fo);font-family:Roboto,system-ui,-apple-system,Arial,sans-serif;color:#1d1f4f;font-size:17px}
+.w{max-width:520px;margin:0 auto;padding:22px 16px 40px}
+.marca{font-weight:900;letter-spacing:.16em;color:var(--az);font-size:13px;text-align:center;margin:6px 0 14px}
+.card{background:#fff;border-radius:18px;padding:20px 18px;box-shadow:0 2px 12px rgba(43,46,131,.07);margin-bottom:14px}
+h1{font-size:1.5rem;margin:0 0 4px}.sub{color:var(--su);margin:0 0 4px}
+.est{display:inline-block;border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:800;background:#eef0fb;color:var(--az);margin-top:8px}
+.est.listo{background:#e7f6ec;color:var(--ok)}.est.cancelado{background:#fdecea;color:#922}
+.l{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #e3e4f2;font-size:.95rem}.l:last-child{border:0}
+.l small{display:block;color:var(--su);font-size:.8rem}.desc{color:var(--ok);font-weight:700}
+.tot{display:flex;justify-content:space-between;font-size:1.35rem;font-weight:900;margin-top:12px;color:var(--az)}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:16px;font-weight:800;font-size:1rem;text-decoration:none;cursor:pointer;margin-top:10px}
+.btn.az{background:var(--az);color:#fff}.btn.sec{background:#eef0fb;color:var(--az)}.btn[disabled]{opacity:.45;cursor:default}
+.nota{font-size:.85rem;color:var(--su);text-align:center;margin:10px 0 0}
+.a11y{position:fixed;top:10px;right:10px;display:flex;gap:6px}.a11y button{border:0;background:#fff;border-radius:10px;padding:6px 10px;font-weight:800;color:var(--az);box-shadow:0 1px 6px rgba(0,0,0,.08)}
+body.grande{font-size:20px}body.contraste{--su:#2c2f5a;background:#fff}
+</style></head><body>
+<div class="a11y"><button id="aMenos" aria-label="Letra más chica">A−</button><button id="aMas" aria-label="Letra más grande">A+</button><button id="aCon" aria-label="Más contraste">◐</button></div>
+<div class="w"><div class="marca">EL POTAJE</div><div id="c"><div class="card"><p class="sub">Cargando tu pedido…</p></div></div></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),pesos=n=>'$'+Math.round(n).toLocaleString('en-US');
+const pref=JSON.parse(localStorage.getItem('potaje_a11y')||'{}');const ap=()=>{document.body.classList.toggle('grande',!!pref.g);document.body.classList.toggle('contraste',!!pref.c);localStorage.setItem('potaje_a11y',JSON.stringify(pref));};ap();
+$('aMas').onclick=()=>{pref.g=1;ap();};$('aMenos').onclick=()=>{pref.g=0;ap();};$('aCon').onclick=()=>{pref.c=!pref.c;ap();};
+const id=location.pathname.split('/')[2]||'';
+fetch('/api/agente/pago/'+encodeURIComponent(id)).then(r=>r.json()).then(d=>{
+  if(d.error){$('c').innerHTML=`<div class="card"><h1>No encontramos ese pedido</h1><p class="sub">Revisa la liga o escríbenos por el chat.</p><a class="btn az" href="/pedir/">Hacer un pedido</a></div>`;return;}
+  const cl=d.estado==='listo'||d.estado==='entregado'?'listo':d.estado==='cancelado'?'cancelado':'';
+  $('c').innerHTML=`<div class="card"><h1>Pedido #${esc(d.folio)}</h1><p class="sub">${d.nombre?esc(d.nombre)+', recoges':'Recoges'} en <b>${esc(d.sucursal)}</b> ${esc(d.cuando)}.</p><span class="est ${cl}">${esc(d.estado_tx||d.estado)}</span></div>
+  <div class="card">${d.lineas.map(l=>`<div class="l"><span>${l.cantidad} × ${esc(l.nombre)}</span><span>${l.precio?pesos(l.importe):''}</span></div>`).join('')}
+  ${d.combos.map(c=>`<div class="l desc"><span>${esc(c.nombre)}</span><span>−${pesos(c.ahorro)}</span></div>`).join('')}
+  ${d.descuento>0?`<div class="l desc"><span>${esc(d.nivel)}</span><span>−${pesos(d.descuento)}</span></div>`:''}
+  <div class="tot"><span>Total</span><span>${pesos(d.total)}</span></div></div>
+  <div class="card">${d.pagado?'<h1 style="font-size:1.2rem">Ya está pagado ✓</h1><p class="sub">Llegas, dices tu nombre y te lo damos.</p>':`<h1 style="font-size:1.2rem">Cómo pagas</h1><p class="sub">Se paga al recoger: tarjeta, celular o efectivo.</p><button class="btn az" disabled>Pagar en línea · muy pronto</button><p class="nota">El pago en línea se conecta después. Tu pedido ya está apartado.</p>`}
+  ${d.estado==='nuevo'?'<p class="nota">¿Quieres cambiar algo? En el mismo chat escribe «cancelar pedido» y luego el pedido nuevo.</p>':''}</div>
+  <a class="btn sec" href="/pedir/">Abrir la app de El Potaje</a>`;
+}).catch(()=>{$('c').innerHTML='<div class="card"><p class="sub">No se pudo cargar. Revisa tu internet y recarga.</p></div>';});
+</script></body></html>

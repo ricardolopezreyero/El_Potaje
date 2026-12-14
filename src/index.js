@@ -6,9 +6,14 @@
 //   (la app, preparación, ventanilla, usuarios y el tablero de las dueñas). El aviso de «listo» sale de src/avisos.js.
 // GET /r/<código>/<producto> → liga de referido: tarjeta para WhatsApp con el nombre de quien la manda y el producto, y de ahí a la app
 // GET /pedir/catalogo.js → el menú con los precios del tablero y lo agotado del día antepuestos (src/pedidos.js).
+// /api/agente/* → API para agentes de IA (src/agente.js) · /verificar/<token> → la liga del código por correo
+// /api/bot/web · /api/bot/whatsapp · correo entrante (email) → el bot de pedidos (src/canales.js, src/bot.js)
+// /pagar/<id> → checkout del pedido (publico/pagar/) · /agentes/ y /llms.txt → la guía para agentes de IA
 import { verificarPase } from "./verificar.js";
 import { bienvenida } from "./correo.js";
 import { pedidos, catalogo } from "./pedidos.js";
+import { agente, verificarLiga } from "./agente.js";
+import { canalWeb, canalWhatsApp, correoEntrante } from "./canales.js";
 
 const HOST = "elpotaje.capitaltorreon.com";
 const REMITENTE = "El Potaje <elpotaje@capitaltorreon.com>";
@@ -49,6 +54,11 @@ export default {
     const u = new URL(req.url);
     if (u.pathname === "/pedir/catalogo.js") return catalogo(req, env);
     if (u.pathname.startsWith("/r/")) return liga(u, env);
+    if (u.pathname.startsWith("/api/agente/")) return agente(req, env, u);
+    if (u.pathname.startsWith("/verificar/")) return verificarLiga(env, u.pathname.split("/")[2]);
+    if (u.pathname === "/api/bot/web" && req.method === "POST") return canalWeb(req, env, u);
+    if (u.pathname === "/api/bot/whatsapp") return canalWhatsApp(req, env, u, ctx);
+    if (u.pathname.startsWith("/pagar/")) return env.ASSETS.fetch(new Request(new URL("/pagar/", req.url)));
     if (/^\/api\/(pedidos|saldo$|tablero\/|equipo\/|cocina\/|ventanilla\/|avisos\/)/.test(u.pathname)) { const r = await pedidos(req, env, u, ctx); if (r) return r; }
 
     // sin llave de Resend todavía: la app sigue igual y el correo espera (no se marca como enviado)
@@ -81,4 +91,6 @@ export default {
 
     return env.ASSETS.fetch(req);
   },
+  // pedidos@elpotaje.capitaltorreon.com (Cloudflare Email Routing → este Worker): lo contesta el bot
+  async email(message, env, ctx) { await correoEntrante(message, env, ctx); },
 };

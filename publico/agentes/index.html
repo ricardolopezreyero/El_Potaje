@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- RLR · El Potaje · guía para agentes de IA y para quien conecta un bot — Ricardo López Reyero -->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedir en El Potaje con un agente de IA</title><meta name="robots" content="noindex">
+<meta name="description" content="Cómo un agente de IA compra en El Potaje de cero a pedido: menú vivo, cotizar, verificar el correo, pedir y checkout. Sin captcha.">
+<meta property="og:title" content="Pedir en El Potaje con un agente de IA"><meta property="og:description" content="Menú vivo, cotizar, verificar el correo, pedir y checkout. Sin captcha."><meta property="og:image" content="https://elpotaje.capitaltorreon.com/pedir/og.jpg">
+<link rel="icon" href="/pedir/icono-192.png"><link rel="alternate" type="text/markdown" href="/llms.txt" title="Guía en texto para agentes">
+<style>
+:root{--az:#2B2E83;--na:#E67E22;--su:#5d6090;--fo:#f6f6fb}
+*{box-sizing:border-box}body{margin:0;background:var(--fo);font-family:Roboto,system-ui,Arial,sans-serif;color:#1d1f4f;font-size:17px;line-height:1.6}
+.w{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+.marca{font-weight:900;letter-spacing:.16em;color:var(--az);font-size:13px}
+h1{font-size:2rem;line-height:1.2;margin:8px 0 6px}h2{font-size:1.3rem;margin:34px 0 8px;color:var(--az)}
+.lead{color:var(--su);font-size:1.05rem}
+.card{background:#fff;border-radius:16px;padding:18px 20px;margin:14px 0;box-shadow:0 2px 10px rgba(43,46,131,.06)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em}
+pre{background:#1d1f4f;color:#f3f3ff;border-radius:12px;padding:14px 16px;overflow:auto;line-height:1.5}
+code{background:#eef0fb;border-radius:6px;padding:1px 6px}pre code{background:none;padding:0}
+ol li{margin-bottom:10px}.paso{display:inline-block;background:var(--na);color:#fff;border-radius:8px;padding:0 8px;font-weight:800;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid #eceefa;vertical-align:top}
+a{color:var(--na);font-weight:700}
+.vivo{font-size:.92rem;color:var(--su)}
+</style></head><body><div class="w">
+<div class="marca">EL POTAJE</div>
+<h1>Pedir en El Potaje con un agente de IA</h1>
+<p class="lead">El Potaje vende comida casera para llevar en Torreón: enchiladas, arroz, frijoles y aguas. Cualquier agente de IA puede comprar a nombre de una persona, de cero a pedido. No hay captcha y no hace falta abrir pantallas: es JSON con precios en tiempo real. También está el <a href="/llms.txt">resumen en texto (llms.txt)</a> y la <a href="/agentes/openapi.json">especificación OpenAPI</a>.</p>
+
+<div class="card vivo" id="vivo">Cargando el menú vivo…</div>
+
+<h2>De cero a pedido</h2>
+<ol>
+<li><span class="paso">1</span><b>Menú vivo</b>: <code>GET /api/agente/menu</code>. Trae productos con su <code>id</code> y su precio de hoy, el horario, las sucursales, lo agotado hoy y los descuentos grupales.</li>
+<li><span class="paso">2</span><b>Cotizar</b>: <code>POST /api/agente/cotizar</code>. Devuelve el total con combos y descuento grupal, los errores en palabras (hora, agotado, máximo) y una <code>liga_armada</code>: abre la app con el pedido puesto, para que la persona lo revise si quiere.</li>
+<li><span class="paso">3</span><b>Verificar el correo de la persona</b>: <code>POST /api/agente/correo</code> le manda un código de 6 números. Pídele el código y mándalo a <code>POST /api/agente/verificar</code>. Con eso se crea su cuenta y recibes un <code>token</code> de 30 días.</li>
+<li><span class="paso">4</span><b>Pedir</b>: <code>POST /api/agente/pedido</code> con <code>authorization: Bearer &lt;token&gt;</code>. Devuelve el folio, el total y el <code>checkout</code>: la página del pedido para la persona.</li>
+<li><span class="paso">5</span><b>Seguirlo</b>: <code>GET /api/agente/pedido/&lt;id&gt;</code> (nuevo · preparando · listo · entregado). Mientras siga en «nuevo» se cancela con <code>POST /api/agente/cancelar</code>.</li>
+</ol>
+
+<h2>Ejemplo completo</h2>
+<pre><code>curl https://elpotaje.capitaltorreon.com/api/agente/menu
+
+curl -X POST https://elpotaje.capitaltorreon.com/api/agente/cotizar -H 'content-type: application/json' -d '{
+  "items": {"p16_rojas_verdes": 6, "sin_cebolla@p16_rojas_verdes": 2, "jamaica": 10},
+  "suc": "jardin", "recoge": "2026-12-18T14:30:00-06:00"}'
+
+curl -X POST https://elpotaje.capitaltorreon.com/api/agente/correo -H 'content-type: application/json' \
+  -d '{"correo": "ana@ejemplo.com", "nombre": "Ana"}'
+
+curl -X POST https://elpotaje.capitaltorreon.com/api/agente/verificar -H 'content-type: application/json' \
+  -d '{"correo": "ana@ejemplo.com", "codigo": "482913"}'        # → {"token": "…"}
+
+curl -X POST https://elpotaje.capitaltorreon.com/api/agente/pedido -H 'content-type: application/json' \
+  -H 'authorization: Bearer …' -d '{
+  "items": {"p16_rojas_verdes": 6, "sin_cebolla@p16_rojas_verdes": 2, "jamaica": 10},
+  "suc": "jardin", "recoge": "2026-12-18T14:30:00-06:00", "recoge_por": "Ana"}'</code></pre>
+
+<h2>Reglas que importan</h2>
+<div class="card"><table>
+<tr><th>Horario</th><td>Lunes a sábado, de 1:00 a 9:00 pm, hora de Torreón (UTC−6). Mínimo 30 minutos de anticipación y hasta 15 días.</td></tr>
+<tr><th>Sucursales</th><td><code>jardin</code> (Torreón Jardín) y <code>constitucion</code> (Constitución).</td></tr>
+<tr><th>Sin cebolla</th><td>Las enchiladas llevan crema, queso y cebolla. <code>sin_cebolla@&lt;id de la línea&gt;</code> con cuántas de esa línea van sin cebolla. No cuesta.</td></tr>
+<tr><th>Complementos</th><td><code>&lt;complemento&gt;@&lt;id de la línea&gt;</code>, por ejemplo <code>crema@p8_rojas</code>.</td></tr>
+<tr><th>Descuento grupal</th><td id="grTx">Automático según las enchiladas de todo el pedido. Hasta 500 por pedido y con 3 días de anticipación.</td></tr>
+<tr><th>Combos</th><td>Se aplican solos (plato + agua, plato + agua + torta, pares de platos).</td></tr>
+<tr><th>Pago</th><td>Por ahora al recoger: tarjeta, celular o efectivo.</td></tr>
+<tr><th>Correo</th><td>No se compra sin el correo verificado de la persona: el código le llega a ella. Así nadie pide a nombre de otro.</td></tr>
+</table></div>
+
+<h2>Liga armada (sin API)</h2>
+<p>Si el agente solo puede mandar una liga, que la arme así y la persona confirma en la app:</p>
+<pre><code>https://elpotaje.capitaltorreon.com/pedir/?lleva=p16_rojas_verdes:2,sin_cebolla@p16_rojas_verdes:1,jamaica:3&amp;en=jardin&amp;dia=2026-12-18&amp;hora=14:30</code></pre>
+
+<h2>Personas: chat, correo y WhatsApp</h2>
+<p>Las personas pueden escribir su pedido como lo dirían, en el chat de la <a href="/pedir/#chat">app</a>, por correo o (pronto) por WhatsApp. El bot usa estas mismas reglas.</p>
+</div>
+<script>
+fetch('/api/agente/menu').then(r=>r.json()).then(m=>{
+  const g=m.descuentos_grupales,pes=n=>'$'+Math.round(n).toLocaleString('en-US');
+  document.getElementById('grTx').textContent='Automático según las enchiladas de todo el pedido: '+g.niveles.map(x=>x.nombre.toLowerCase()+' desde '+x.desde_enchiladas+' ('+x.porcentaje+' %)').join(', ')+'. Hasta '+g.maximo_por_pedido+' por pedido y con '+g.anticipacion_dias+' días de anticipación.';
+  const top=m.productos.filter(p=>['para_la_casa','plato','orden_de_6'].includes(p.tipo)&&(p.sabores.length===1||p.id.split('_')[1]===p.id.split('_')[2])).slice(0,8);
+  document.getElementById('vivo').innerHTML='<b>Menú vivo ahora</b> · '+m.productos.length+' productos · '+m.sucursales.map(s=>s.nombre).join(' y ')+' · '+m.horario.dias+' de '+m.horario.abre+' a '+m.horario.cierra+(m.agotado_hoy.ids.length?' · agotado hoy: '+m.agotado_hoy.ids.join(', '):'')+'<br>Ejemplos: '+top.map(p=>'<code>'+p.id+'</code> '+pes(p.precio)).join(' · ');
+}).catch(()=>{document.getElementById('vivo').textContent='El menú vivo está en /api/agente/menu.';});
+</script></body></html>

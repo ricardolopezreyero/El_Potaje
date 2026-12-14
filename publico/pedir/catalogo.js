@@ -51,20 +51,34 @@ const SUC=[
   {id:'norte',nombre:'Drive-thru Zona Norte',desc:'Próximamente',off:1}];
 const COMBO={naranja:{nombre:'Combo Naranja',precio:145},morado:{nombre:'Combo Morado',precio:169}};
 
-// ── precios del tablero y agotados del día ──
+// ── precios del tablero, agotados del día y descuentos grupales ──
+// aplicar(ajustes) pone los precios vivos y vuelve a armar el catálogo: la app lo corre al cargar y el Worker
+// (src/menu.js) antes de cotizar un pedido del bot o de un agente de IA, para que el total salga igual en todos lados.
 const PRECIO_BASE={};            // el precio de este archivo, para que el tablero muestre qué cambió
 const AJ=(typeof self!=='undefined'&&self.AJUSTES_POTAJE)||{};
-(function(){const P=AJ.precios||{},usa=(k,o,c)=>{PRECIO_BASE[k]=o[c];if(+P[k]>0)o[c]=+P[k];};
-  for(const f in FORM)usa('form.'+f,FORM[f],'precio');for(const k in PACK)usa('pack.'+k,PACK[k],'precio');
-  LITRO.forEach(x=>usa('litro.'+x.id,x,'precio'));EXTRA.forEach(x=>usa('extra.'+x.id,x,'precio'));COMP.forEach(x=>usa('comp.'+x.id,x,'precio'));
-  for(const k in RES)usa('res.'+k,RES,k);for(const k in COMBO)usa('combo.'+k,COMBO[k],'precio');})();
 const precioDe=id=>(EXTRA.find(x=>x.id===id)||LITRO.find(x=>x.id===id)||{}).precio||0;
-PACK.casa.etiqueta='Comida para 5 · $'+(PACK.p16.precio+precioDe('l_arroz')+precioDe('l_frijoles')-PACK.casa.precio)+' menos que por separado';
 // agotado: solo cuenta el día que se marcó (fecha de Torreón)
 const hoyTorreon=()=>new Date(Date.now()-6*36e5).toISOString().slice(0,10);
-const AGOTADO=new Set(AJ.agotado&&AJ.agotado.fecha===hoyTorreon()?AJ.agotado.ids||[]:[]);
+const AGOTADO=new Set();
 // ¿este producto lleva algo que hoy se acabó? (sabores de enchilada o el producto mismo)
 function agotadoEn(id){const b=String(id).split('@')[0],c=CAT[b];return AGOTADO.has(b)||!!(c&&c.sabores&&c.sabores.some(s=>AGOTADO.has(s)));}
+// Descuentos grupales: se cuentan las ENCHILADAS de todo el pedido (paquetes, platos y órdenes). Desde 80 baja el precio
+// solo; entre más enchiladas, más descuento. Máximo 500 por pedido y con 3 días de anticipación. Se cambian en el tablero → Precios.
+const GRUPAL_BASE={max:500,dias:3,niveles:[
+  {desde:80,pc:5,nombre:'Descuento grupal',icono:'👥',color:'#2B2E83'},
+  {desde:160,pc:8,nombre:'Descuento grupal grande',icono:'🎉',color:'#E67E22'},
+  {desde:300,pc:12,nombre:'Descuento grupal preferencial',icono:'⭐',color:'#7D3C98'}]};
+let GRUPAL=GRUPAL_BASE;
+function grupalDe(g){g=g&&typeof g==='object'?g:{};const nb=GRUPAL_BASE.niveles,ng=Array.isArray(g.niveles)?g.niveles:[];
+  const niveles=nb.map((b,i)=>{const x=ng[i]||{};return {...b,desde:Math.max(1,Math.round(+x.desde||b.desde)),pc:Math.min(50,Math.max(0,+x.pc>=0&&x.pc!==''&&x.pc!=null?+x.pc:b.pc))};}).sort((a,b)=>a.desde-b.desde);
+  return {max:Math.max(niveles[niveles.length-1].desde,Math.round(+g.max||GRUPAL_BASE.max)),dias:Math.min(15,Math.max(0,Math.round(g.dias!=null&&g.dias!==''?+g.dias:GRUPAL_BASE.dias))),niveles};}
+function aplicar(aj){aj=aj||{};const P=aj.precios||{},usa=(k,o,c)=>{if(!(k in PRECIO_BASE))PRECIO_BASE[k]=o[c];o[c]=+P[k]>0?+P[k]:PRECIO_BASE[k];};
+  for(const f in FORM)usa('form.'+f,FORM[f],'precio');for(const k in PACK)usa('pack.'+k,PACK[k],'precio');
+  LITRO.forEach(x=>usa('litro.'+x.id,x,'precio'));EXTRA.forEach(x=>usa('extra.'+x.id,x,'precio'));COMP.forEach(x=>usa('comp.'+x.id,x,'precio'));
+  for(const k in RES)usa('res.'+k,RES,k);for(const k in COMBO)usa('combo.'+k,COMBO[k],'precio');
+  PACK.casa.etiqueta='Comida para 5 · $'+(PACK.p16.precio+precioDe('l_arroz')+precioDe('l_frijoles')-PACK.casa.precio)+' menos que por separado';
+  AGOTADO.clear();if(aj.agotado&&aj.agotado.fecha===hoyTorreon())(aj.agotado.ids||[]).forEach(x=>AGOTADO.add(x));
+  GRUPAL=grupalDe(aj.grupal);armarCAT();}
 
 // catálogo plano
 const CAT={};
@@ -73,6 +87,7 @@ const CAT={};
 const suma=(...us)=>{const r={};us.forEach(u=>{for(const k in u)r[k]=(r[k]||0)+u[k];});return r;};
 const PZ={p8:8,p16:8,casa:8,m2:6,m4:6};   // piezas por charola
 const UPACK={casa:{arroz:1000,frijoles:1000,cont_1l:2},m2:{arroz:250,frijoles:190,jamaica:500,limon:500,cont_plato:2,vaso:2},m4:{arroz:450,frijoles:450,jamaica:1000,limon:1000,cont_450:2,vaso:4}};
+function armarCAT(){for(const k in CAT)delete CAT[k];
 ENCH.forEach((e,i)=>{for(const f in FORM){const n=f==='plato'?3:6;CAT[e.id+'_'+f]={nombre:FORM[f].nombre+' · '+e.nombre,corto:(f==='plato'?'Plato ':'Orden de 6 ')+e.nombre,pl:(f==='plato'?'Platos ':'Órdenes de 6 ')+e.nombre,precio:FORM[f].precio+(e.carne?RES[f]:0),plato:f==='plato'?1:0,color:e.color,n:i+1,sabores:[e.id],
   u:f==='plato'?{['enc_'+e.id]:3,arroz:125,frijoles:95,cont_plato:1}:{['enc_'+e.id]:6,charola:1}};}});
 for(const k in PACK){const m=PACK[k],alta=(id,t,ch)=>CAT[id]={nombre:m.nombre+' · '+t,corto:m.nombre+' · '+t,pl:m.pl+' · '+t,precio:m.precio+ch.filter(s=>s==='res').length*RES[k],mesa:1,vol:m.sec==='lCasa'?1:0,sabores:[...new Set(ch)],
@@ -82,6 +97,9 @@ for(const k in PACK){const m=PACK[k],alta=(id,t,ch)=>CAT[id]={nombre:m.nombre+' 
 LITRO.forEach(x=>CAT[x.id]={nombre:x.nombre+' · 1 litro',corto:x.corto,pl:x.pl,precio:x.precio,litro:1,u:{[x.id.slice(2)]:1000,cont_1l:1}});
 EXTRA.forEach(x=>CAT[x.id]={nombre:x.nombre,corto:x.nombre,pl:x.pl||x.nombre,precio:x.precio,agua:x.agua||0,torta:x.torta||0,u:x.agua?{[x.id]:500,vaso:1}:x.torta?{torta:1,cont_torta:1}:{[x.id]:450,cont_450:1}});
 COMP.forEach(x=>CAT[x.id]={nombre:x.nombre,corto:x.corto,pl:x.pl,precio:x.precio,comp:1,u:x.id==='queso'?{queso:40,cont_60:1}:{[x.id]:60,cont_60:1}});
+// sin cebolla: va colgado de una línea de enchiladas («sin_cebolla@p8_rojas»: 2 = dos de esos paquetes sin cebolla). No cuesta.
+CAT.sin_cebolla={nombre:'Sin cebolla',corto:'Sin cebolla',pl:'Sin cebolla',precio:0,comp:1,mod:1,u:{}};}
+aplicar(AJ);
 // complemento de una línea: «crema@p8_rojas» es la crema del Paquete de 8 de rojas; se da de alta al usarse
 const padreDe=id=>id.includes('@')?id.split('@')[1]:null;
 function reg(id){if(CAT[id]||!id.includes('@'))return CAT[id];const [c,pa]=id.split('@');if(!CAT[c]||!CAT[pa])return null;return CAT[id]={...CAT[c],de:pa};}
@@ -95,5 +113,12 @@ function cuentaDe(c){
   const v=Object.values(pf), nones=v.reduce((a,x)=>a+x%2,0), pares=v.reduce((a,x)=>a+Math.floor(x/2),0);
   const m2=Math.max(0,Math.min(Math.floor(nar/2),pares-Math.ceil(Math.max(0,mor-nones)/2)));
   const ag=precioDe('jamaica'),to=precioDe('torta'),ahM=mor*(FORM.plato.precio+ag+to-COMBO.morado.precio), ahN=(nar-2*m2)*(FORM.plato.precio+ag-COMBO.naranja.precio), ahD=m2*(2*(FORM.plato.precio+ag)-MESA.m2.precio);
-  return {sub,total:sub-ahM-ahN-ahD,mor,nar:nar-2*m2,m2,ahM,ahN,ahD,platos,aguas,tortas,piezas};
+  const t0=sub-ahM-ahN-ahD,enc=enchiladasDe(c),g=grupalPara(enc),dg=g.nivel?Math.round(t0*g.nivel.pc/100):0;
+  return {sub,total:t0-dg,mor,nar:nar-2*m2,m2,ahM,ahN,ahD,platos,aguas,tortas,piezas,enc,grupal:g.nivel,dg,sig:g.sig,falta:g.falta,excede:enc>GRUPAL.max};
 }
+// cuántas enchiladas lleva el pedido (lo que cuenta para el descuento grupal)
+function enchiladasDe(c){let n=0;for(const id in c){if(id.includes('@'))continue;const p=CAT[id];if(!p||!p.u)continue;for(const k in p.u)if(k.slice(0,4)==='enc_')n+=p.u[k]*c[id];}return n;}
+function grupalPara(enc){const N=GRUPAL.niveles;let nivel=null,sig=N[0];for(const x of N){if(enc>=x.desde){nivel=x;sig=null;}else{sig=x;break;}}
+  if(nivel)sig=N[N.indexOf(nivel)+1]||null;return {nivel,sig,falta:sig?sig.desde-enc:0};}
+// todo lo del menú para el Worker (src/menu.js); en el teléfono no estorba
+if(typeof self!=='undefined')self.MENU_POTAJE={HORARIO,ENCH,RES,PACK,LITRO,FORM,EXTRA,COMP,SUC,COMBO,CAT,PRECIO_BASE,AGOTADO,aplicar,cuentaDe,reg,padreDe,agotadoEn,enchiladasDe,grupal:()=>GRUPAL,baseDe,salsaDe};

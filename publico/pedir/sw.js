@@ -1,6 +1,6 @@
 // RLR · El Potaje · service worker de la app de pedidos — Ricardo López Reyero
 // Sube VERSION cada vez que cambie la app.
-const VERSION = 'potaje-pedir-v14';
+const VERSION = 'potaje-pedir-v15';
 const BASE = ['/pedir/', '/pedir/catalogo.js', '/pedir/manifest.webmanifest', '/pedir/icono-192.png', '/pedir/icono-512.png', '/pedir/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

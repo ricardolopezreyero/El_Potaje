@@ -64,7 +64,9 @@ async function entrar(nombre, permisos, alEntrar) {
 
 // ── cómo se ve un pedido ──
 const folioDe = (p) => (p.canal === 'drive' ? 'V-' : '#') + p.folio;
-const canalHTML = (p) => p.canal === 'drive' ? '<span class="canal drive">🚗 DRIVE-THRU</span>' : '<span class="canal app">📱 APP</span>';
+// via: por dónde llegó (app · web y app = chat del bot · whatsapp · correo · agente de IA)
+const VIA_TX = { web: '💬 CHAT', whatsapp: '🟢 WHATSAPP', correo: '✉️ CORREO', agente: '🤖 AGENTE IA' };
+const canalHTML = (p) => p.canal === 'drive' ? '<span class="canal drive">🚗 DRIVE-THRU</span>' : `<span class="canal app">${VIA_TX[p.via] || '📱 APP'}</span>`;
 const nombreDe = (p) => p.canal === 'drive' ? (p.auto || 'En la ventanilla') : (p.recoge_por ? p.recoge_por + ' (por ' + (p.cliente || '').split(' ')[0] + ')' : p.cliente || 'Cliente');
 const colorSab = (id) => { const c = CAT[id]; const s = c && c.sabores && c.sabores[0]; const e = ENCH.find((x) => x.id === s); return e ? e.color : null; };
 // líneas: el producto y, debajo, lo que se le agregó («crema@p8_rojas»)

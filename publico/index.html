@@ -2793,5 +2793,6 @@ document.getElementById('adMax').addEventListener('click',ev=>{const b=ev.target
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{});else{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();ok();}});
 })();
 </script>
+<script src="/chat.js" defer></script>
 </body>
 </html>

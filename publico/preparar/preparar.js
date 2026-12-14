@@ -39,6 +39,8 @@ function notasHTML(p) {
   const n = [], ex = confirmables(p).filter((x) => x.extra && x.k !== 'cubiertos');
   if (ex.length) n.push(`<span class="co">Extras: ${ex.map((x) => (x.n > 1 ? x.n + '× ' : '') + esc(x.t.replace(' extra', ''))).join(', ')}</span>`);
   if (p.cubiertos) n.push('<span class="co">Con cubiertos</span>');
+  if (p.nivel) n.push('<span>' + esc(p.nivel) + '</span>');
+  if (p.notas) n.push('<span class="co">Nota: ' + esc(p.notas) + '</span>');
   if (p.factura) n.push('<span>Factura</span>');
   if (porCobrar(p)) n.push('<span class="cobrar">Por cobrar ' + pesos(p.total) + '</span>');
   return n.length ? `<div class="notas">${n.join('')}</div>` : '';

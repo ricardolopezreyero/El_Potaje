@@ -3,13 +3,14 @@
 // Secretos del Worker: RESEND_API_KEY (solo envío, dominio capitaltorreon.com), PRUEBA (para /api/bienvenida/prueba)
 // DUENAS (correos de Google con todos los permisos, separados por coma; desde el tablero se agregan más personas)
 // y VAPID_PRIVADA (JWK de la llave privada de los avisos; la copia está en ~/.elpotaje-vapid.json, fuera del repo).
+// WhatsApp (cuando se conecte): WA_TOKEN, WA_NUMERO_ID, WA_VERIFICA y WA_SECRETO (ver src/canales.js).
 // Desplegar: env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler deploy
 {
   "name": "elpotaje",
   "account_id": "93695b987a7460c681c06ca4df901ef4",
   "main": "src/index.js",
   "compatibility_date": "2026-09-01",
-  "assets": { "directory": "./publico", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/correo/*", "/pedir/catalogo.js", "/r/*"] },
+  "assets": { "directory": "./publico", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/correo/*", "/pedir/catalogo.js", "/r/*", "/pagar/*", "/verificar/*"] },
   "kv_namespaces": [{ "binding": "BIENVENIDAS", "id": "1b4849cc0726495d804d76c3cea2bbac" }],
   // pedidos de la app y ajustes del tablero (recetas, inventario, proveedores, dueñas): migraciones/
   // llave pública de los avisos al teléfono (Web Push); la privada es el secreto VAPID_PRIVADA

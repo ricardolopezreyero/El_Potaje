@@ -95,7 +95,7 @@ $('bMenu').onclick = () => $('vApp').classList.add('menu'); $('velo').onclick = 
 $('fSuc').onchange = (e) => { T.suc = e.target.value; localStorage.ep_suc = T.suc; pintar(); };
 function pintar() {
   avisoEjemplo();
-  ({ hoy: pintarHoy, pedidos: pintarPedidos, producir: pintarProducir, compras: pintarCompras, precios: pintarPrecios, menu: pintarAgotado, clientes: pintarClientes, referidos: pintarReferidos, corte: pintarCorte, historial: pintarHistorial, recetas: pintarRecetas, ubicaciones: pintarUbicaciones, empaques: () => {}, equipo: pintarEquipo })[T.vista]();
+  ({ hoy: pintarHoy, pedidos: pintarPedidos, producir: pintarProducir, compras: pintarCompras, precios: pintarPrecios, menu: pintarAgotado, clientes: pintarClientes, referidos: pintarReferidos, bot: () => window.pintarBot && pintarBot(), corte: pintarCorte, historial: pintarHistorial, recetas: pintarRecetas, ubicaciones: pintarUbicaciones, empaques: () => {}, equipo: pintarEquipo })[T.vista]();
 }
 
 // ═══ PEDIDOS ═══
@@ -111,7 +111,7 @@ function tarjeta(p) {
   return `<div class="ped ${p.llego && p.estado !== 'entregado' ? 'llego' : ''} ${al ? alertaClase(al) : ''}" data-id="${p.id}">${al ? alertaHTML(al) : ''}
     ${p.llego && p.estado !== 'entregado' ? `<div class="bah">🚗 ${p.canal === 'drive' ? 'EN LA VENTANILLA' : 'LLEGÓ · ' + (p.bahia ? 'BAHÍA ' + p.bahia : 'VENTANILLA')} · ${hm(p.llego)}</div>` : ''}
     <div class="t"><b>${hm(p.recoge)}</b><span>${p.canal === 'drive' ? 'V-' : '#'}${esc(p.folio)}</span><em>${pesos(p.total)}</em></div>
-    <div class="q">${p.canal === 'drive' ? '<span class="tag dr">🚗 Drive-thru</span> ' + esc(p.auto || 'Ventanilla') : '<span class="tag ap">📱 App</span> ' + esc(p.cliente || 'Cliente')} · ${esc(suc)}</div>
+    <div class="q">${p.canal === 'drive' ? '<span class="tag dr">🚗 Drive-thru</span> ' + esc(p.auto || 'Ventanilla') : '<span class="tag ap">' + ({ web: '💬 Chat', whatsapp: '🟢 WhatsApp', correo: '✉️ Correo', agente: '🤖 Agente IA' }[p.via] || '📱 App') + '</span> ' + esc(p.cliente || 'Cliente') + (p.nivel ? ' <span class="tag ok">' + esc(p.nivel) + '</span>' : '')} · ${esc(suc)}</div>
     ${p.prepara_nombre ? `<div class="q" style="font-size:12.5px">${p.estado === 'preparando' ? 'Lo prepara' : 'Lo preparó'} <b>${esc(p.prepara_nombre)}</b>${p.listo_en && p.tomado ? ' · ' + Math.max(1, Math.round((p.listo_en - p.tomado) / 60000)) + ' min' : ''}</div>` : ''}
     <ul>${lineas(p.items)}</ul><div class="tags">${tags}</div>
     ${sig ? `<div class="acc"><button data-e="${sig[0]}">${sig[1]}</button>${p.estado === 'nuevo' ? '<button class="x" data-e="cancelado">Cancelar</button>' : ''}</div>` : ''}

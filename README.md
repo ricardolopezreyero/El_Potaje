@@ -45,6 +45,7 @@ Todo el menú está en una **barra a la izquierda** (en el celular se abre con �
 - **Usuarios y permisos:** las dueñas agregan y quitan personas y les dan permisos: Cocina, Ventanilla, Encargada o Dueña, o casilla por casilla, con sucursal.
 - **Historial, Recetas e insumos.** Las recetas y los precios de los insumos son una base estimada que se edita y se guarda en D1.
 - Hasta tener 14 días de pedidos reales usa una historia de ejemplo calibrada al plan (hasta 148 pedidos al día, ≈ $230 por pedido). Lo avisa arriba.
+- **Bot, descuentos grupales y agentes de IA:** las enchiladas pueden ir sin cebolla; arriba de 80 enchiladas el descuento grupal se pone solo (👥 5 %, 🎉 8 %, ⭐ 12 %, editables en Precios; hasta 500 con 3 días de anticipación). Un solo bot levanta pedidos en el chat de la app y de la página, por correo y (pronto) WhatsApp: verifica el correo con un código, crea la cuenta y manda el checkout. Los agentes de IA compran por API sin captcha ([/agentes/](https://elpotaje.capitaltorreon.com/agentes/) · [/llms.txt](https://elpotaje.capitaltorreon.com/llms.txt)). Detalle en [docs/operacion/07-bot-y-agentes.md](docs/operacion/07-bot-y-agentes.md).
 - Código: `src/pedidos.js` (API), `migraciones/`, `publico/tablero/`. El menú vive en un solo lugar, `publico/pedir/catalogo.js`, que comparten la app y el tablero. Detalle en [docs/operacion/02-tablero-de-las-duenas.md](docs/operacion/02-tablero-de-las-duenas.md).
 
 ## Verdes de res (13-dic-2026)

@@ -1,0 +1,31 @@
+# El Potaje
+
+> Comida casera para llevar (enchiladas) en Torreón, Coahuila, México. Se pide por la app, por chat, por correo o por API y se recoge en sucursal o en el drive-thru. Esta guía es para agentes de IA que compran a nombre de una persona.
+
+Todo se puede hacer de cero a pedido sin pantallas, sin captcha y con precios en tiempo real.
+
+## Cómo comprar (API, JSON, sin captcha)
+
+1. `GET https://elpotaje.capitaltorreon.com/api/agente/menu` → productos con `id`, precios vivos, horario, sucursales, lo agotado hoy y los descuentos grupales.
+2. `POST /api/agente/cotizar` `{"items": {"p16_rojas_verdes": 2, "sin_cebolla@p16_rojas_verdes": 1}, "suc": "jardin", "recoge": "2026-12-18T14:30:00-06:00"}` → total con combos y descuento grupal, errores en palabras y `liga_armada` (abre la app con el pedido puesto, para que la persona lo revise).
+3. `POST /api/agente/correo` `{"correo": "persona@ejemplo.com", "nombre": "Ana"}` → le llega un código de 6 números.
+4. `POST /api/agente/verificar` `{"correo": "...", "codigo": "123456"}` → crea su cuenta y devuelve `token` (30 días).
+5. `POST /api/agente/pedido` con `authorization: Bearer <token>` y `{"items": {...}, "suc": "jardin", "recoge": "...", "recoge_por": "Ana", "notas": ""}` → `folio`, `total` y `checkout` (la página del pedido).
+6. `GET /api/agente/pedido/<id>` (con token) → estado: nuevo · preparando · listo · entregado. `POST /api/agente/cancelar {"id"}` mientras sea «nuevo».
+
+## Reglas
+
+- Horario: lunes a sábado, 1:00 a 9:00 pm (UTC−6). Mínimo 30 minutos de anticipación; hasta 15 días.
+- Sucursales: `jardin` (Torreón Jardín) y `constitucion` (Constitución).
+- Las enchiladas llevan crema, queso y cebolla. Sin cebolla: `sin_cebolla@<id de la línea>` con cuántas de esa línea van sin cebolla (gratis).
+- Complementos: `<complemento>@<id de la línea>`, por ejemplo `crema@p8_rojas`.
+- Descuento grupal automático por enchiladas del pedido: desde 80 (5 %), 160 (8 %) y 300 (12 %); hasta 500 por pedido y con 3 días de anticipación. Los números vivos están en `/api/agente/menu`.
+- Pago: por ahora al recoger (tarjeta, celular o efectivo).
+- No se compra sin el correo verificado de la persona: el código le llega a ella.
+
+## Ligas
+
+- [Guía completa](https://elpotaje.capitaltorreon.com/agentes/)
+- [Especificación OpenAPI](https://elpotaje.capitaltorreon.com/agentes/openapi.json)
+- [Menú vivo en JSON](https://elpotaje.capitaltorreon.com/api/agente/menu)
+- [App para personas](https://elpotaje.capitaltorreon.com/pedir/)

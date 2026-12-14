@@ -1,2 +1,5 @@
 User-agent: *
+Allow: /agentes/
+Allow: /llms.txt
+Allow: /api/agente/menu
 Disallow: /

@@ -71,6 +71,7 @@ async function pintarPrecios() {
   $('tPrecios').innerHTML = '<tr><th>Producto</th><th>Precio base</th><th>Precio que cobra</th><th>Costo estimado</th><th>Costo / precio sin IVA</th><th>Queda por unidad</th><th>Por pieza</th></tr>' +
     filasPrecio().map((r) => r.g ? `<tr class="grupo"><td colspan="7">${r.g}</td></tr>` : `<tr data-fila="${r.k}"><td>${esc(r.nombre)}</td><td>${pesos(r.base)}</td><td><input type="number" min="1" step="1" data-pr="${r.k}" value="${PRE[r.k] ?? r.base}"></td><td class="cos"></td><td class="pct"></td><td class="que"></td><td class="pza"></td></tr>`).join('');
   recalcPrecios();
+  if (window.pintarGrupal) pintarGrupal();
 }
 function recalcPrecios() {
   let cambios = 0;

@@ -1,0 +1,22 @@
+{
+ "openapi": "3.1.0",
+ "info": { "title": "El Potaje · pedidos para agentes de IA", "version": "1.0.0", "description": "Comprar en El Potaje (Torreón, MX) de cero a pedido: menú vivo, cotizar, verificar el correo de la persona, pedir y seguir el pedido. Sin captcha. Precios en MXN con IVA. Guía: https://elpotaje.capitaltorreon.com/agentes/" },
+ "servers": [{ "url": "https://elpotaje.capitaltorreon.com" }],
+ "components": {
+  "securitySchemes": { "token": { "type": "http", "scheme": "bearer", "description": "Token de /api/agente/verificar (30 días)." } },
+  "schemas": {
+   "Items": { "description": "{id del menú: cantidad}. Complementos y sin cebolla van colgados de una línea: «sin_cebolla@p16_rojas_verdes».", "type": "object", "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 200 }, "example": { "p16_rojas_verdes": 2, "sin_cebolla@p16_rojas_verdes": 1, "jamaica": 3 } },
+   "Recoge": { "description": "Cuándo pasan: ISO 8601 con zona (UTC−6) o milisegundos.", "type": "string", "example": "2026-12-18T14:30:00-06:00" },
+   "Suc": { "type": "string", "enum": ["jardin", "constitucion"] }
+  }
+ },
+ "paths": {
+  "/api/agente/menu": { "get": { "operationId": "menu", "summary": "Menú vivo: productos con id y precio, horario, sucursales, agotado hoy y descuentos grupales", "responses": { "200": { "description": "Menú" } } } },
+  "/api/agente/cotizar": { "post": { "operationId": "cotizar", "summary": "Total con combos y descuento grupal, errores en palabras y liga armada", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["items"], "properties": { "items": { "$ref": "#/components/schemas/Items" }, "suc": { "$ref": "#/components/schemas/Suc" }, "recoge": { "$ref": "#/components/schemas/Recoge" } } } } } }, "responses": { "200": { "description": "Cotización (ok, total, lineas, grupal, errores, liga_armada)" } } } },
+  "/api/agente/correo": { "post": { "operationId": "mandarCodigo", "summary": "Manda un código de 6 números al correo de la persona", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["correo"], "properties": { "correo": { "type": "string", "format": "email" }, "nombre": { "type": "string" } } } } } }, "responses": { "200": { "description": "Enviado" }, "429": { "description": "Límite de envíos" } } } },
+  "/api/agente/verificar": { "post": { "operationId": "verificar", "summary": "Revisa el código, crea la cuenta y da el token", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["correo", "codigo"], "properties": { "correo": { "type": "string", "format": "email" }, "codigo": { "type": "string", "pattern": "^[0-9]{6}$" }, "nombre": { "type": "string" } } } } } }, "responses": { "200": { "description": "{token, correo, vence_en_dias}" }, "400": { "description": "Código no válido o vencido" } } } },
+  "/api/agente/pedido": { "post": { "operationId": "pedir", "summary": "Hace el pedido; devuelve folio, total y checkout", "security": [{ "token": [] }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["items", "suc", "recoge"], "properties": { "items": { "$ref": "#/components/schemas/Items" }, "suc": { "$ref": "#/components/schemas/Suc" }, "recoge": { "$ref": "#/components/schemas/Recoge" }, "recoge_por": { "type": "string", "description": "Quién recoge" }, "notas": { "type": "string" }, "telefono": { "type": "string" }, "cubiertos": { "type": "boolean" } } } } } }, "responses": { "200": { "description": "{id, folio, total, cuando, checkout}" }, "400": { "description": "{errores}" }, "401": { "description": "Falta el token" } } } },
+  "/api/agente/pedido/{id}": { "get": { "operationId": "estado", "summary": "Cómo va el pedido", "security": [{ "token": [] }], "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "{estado, estado_tx, total, recoge}" } } } },
+  "/api/agente/cancelar": { "post": { "operationId": "cancelar", "summary": "Cancela mientras siga en «nuevo»", "security": [{ "token": [] }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" } } } } } }, "responses": { "200": { "description": "Cancelado" }, "409": { "description": "Ya se empezó" } } } }
+ }
+}
