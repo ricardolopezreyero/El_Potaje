@@ -12,9 +12,12 @@ const r2 = (n) => Math.round(n * 100) / 100;
 async function leer(env, k, def) { try { const r = await env.DB.prepare("SELECT v FROM ajustes WHERE k = ?").bind(k).first(); return r ? JSON.parse(r.v) : def; } catch { return def; } }
 
 // pone los precios, lo agotado de hoy y los descuentos grupales que están en el tablero ahora mismo
-export async function vivo(env) {
-  const [precios, agotado, grupal] = await Promise.all([leer(env, "precios", {}), leer(env, "agotado", { fecha: "", ids: [] }), leer(env, "grupal", null)]);
-  M.aplicar({ precios, agotado, grupal });
+// (los precios pueden cambiar por sucursal: cotizar(items, recoge, suc) los vuelve a poner para esa sucursal)
+let AJ_VIVO = {};
+export async function vivo(env, suc = "") {
+  const [precios, precios_suc, agotado, grupal] = await Promise.all([leer(env, "precios", {}), leer(env, "precios_suc", {}), leer(env, "agotado", { fecha: "", ids: [] }), leer(env, "grupal", null)]);
+  AJ_VIVO = { precios, precios_suc, agotado, grupal };
+  M.aplicar(AJ_VIVO, suc);
   return { M, agotado };
 }
 
@@ -50,7 +53,9 @@ export function primerDiaGrupal() {
 }
 
 // items: {id: cantidad} o [{id, cantidad}]. Devuelve el pedido limpio y su cuenta, con los errores en palabras.
-export function cotizar(items, recoge) {
+export const ponSucursal = (suc) => M.aplicar(AJ_VIVO, suc || "");
+export function cotizar(items, recoge, suc = "") {
+  M.aplicar(AJ_VIVO, suc || "");
   const lista = Array.isArray(items) ? items.map((x) => [x && x.id, x && (x.cantidad ?? x.n)]) : Object.entries(items || {});
   const c = {}, errores = [];
   for (const [id0, n0] of lista.slice(0, 80)) {
@@ -93,7 +98,8 @@ export function ligaArmada(items, suc, recoge) {
 }
 
 // el menú completo para un agente de IA o para el bot: todo con ids, precios vivos y reglas
-export function menuJSON() {
+export function menuJSON(suc = "") {
+  M.aplicar(AJ_VIVO, suc || "");
   const G = M.grupal(), hoy = enTorreon(Date.now()).dia;
   const prod = [];
   for (const id in M.CAT) {
@@ -114,7 +120,9 @@ export function menuJSON() {
       sin_cebolla: "Las enchiladas llevan crema, queso y cebolla. Para que vayan sin cebolla: «sin_cebolla@<id de la línea>» con cuántas de esa línea van sin cebolla (no cuesta). Ej.: {\"p16_rojas_verdes\": 2, \"sin_cebolla@p16_rojas_verdes\": 1}.",
     },
     combos: "Se aplican solos: Combo Naranja (plato + agua), Combo Morado (plato + agua + torta) y precio de Comida para 2 en pares de platos del mismo sabor.",
-    descuentos_grupales: { se_cuentan: "enchiladas de todo el pedido", maximo_por_pedido: G.max, anticipacion_dias: G.dias, niveles: G.niveles.map((x) => ({ nombre: x.nombre, desde_enchiladas: x.desde, porcentaje: x.pc })) },
+    precios: (suc ? "Precios de " + (M.SUC.find((s) => s.id === suc) || {}).nombre + ". " : "Precios generales. ") + "Cada sucursal puede tener precios distintos: pidan /api/agente/menu?suc=<id> o manden suc al cotizar. Los descuentos grupales son iguales en todas.",
+    precios_por_sucursal: Object.fromEntries(Object.entries(AJ_VIVO.precios_suc || {}).filter(([, v]) => v && Object.keys(v).length).map(([k, v]) => [k, Object.keys(v).length + " precios distintos"])),
+    descuentos_grupales: { iguales_en_todas_las_sucursales: true, se_cuentan: "enchiladas de todo el pedido", maximo_por_pedido: G.max, anticipacion_dias: G.dias, niveles: G.niveles.map((x) => ({ nombre: x.nombre, desde_enchiladas: x.desde, porcentaje: x.pc })) },
     agotado_hoy: { fecha: hoy, ids: [...M.AGOTADO] },
     pago: "Por ahora se paga al recoger (tarjeta, celular o efectivo). El pago en línea se conecta después.",
   };

@@ -29,7 +29,8 @@
 //   PUT  /api/tablero/saldo  {ref, tarjeta}  → los dos porcentajes (permiso precios)
 //   GET/PUT /api/tablero/grupal {grupal}    → descuentos grupales (PUT: permiso precios)
 //   GET  /api/tablero/bot · /bot/conv?id= · POST /bot/probar {texto|reiniciar} → canales, conversaciones y el simulador del bot
-// Menú: GET /pedir/catalogo.js sale con self.AJUSTES_POTAJE = {precios, agotado, saldo} antepuesto.
+// Menú: GET /pedir/catalogo.js sale con self.AJUSTES_POTAJE = {precios, precios_suc, agotado, saldo, grupal} antepuesto.
+//   GET/PUT /api/tablero/precios_suc {precios_suc: {jardin: {...}}} → precios distintos por sucursal (PUT: permiso precios)
 import { verificarPase } from "./verificar.js";
 import { avisarListo } from "./avisos.js";
 import { vivo, cotizar, enTorreon } from "./menu.js";
@@ -108,7 +109,7 @@ function llevaAgotado(id, ag) {
 export async function catalogo(req, env) {
   const a = await env.ASSETS.fetch(new Request(new URL("/pedir/catalogo.js", req.url)));
   let aj = { precios: {}, agotado: { fecha: "", ids: [] } };
-  if (env.DB) { try { aj = { precios: await leer(env, "precios", {}), agotado: await leer(env, "agotado", { fecha: "", ids: [] }), saldo: await leer(env, "saldo", SALDO_DEF), grupal: await leer(env, "grupal", null) }; } catch {} }
+  if (env.DB) { try { aj = { precios: await leer(env, "precios", {}), precios_suc: await leer(env, "precios_suc", {}), agotado: await leer(env, "agotado", { fecha: "", ids: [] }), saldo: await leer(env, "saldo", SALDO_DEF), grupal: await leer(env, "grupal", null) }; } catch {} }
   const js = "self.AJUSTES_POTAJE=" + JSON.stringify(aj).replace(/</g, "\\u003c") + ";\n" + (await a.text());
   return new Response(js, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" } });
 }
@@ -170,7 +171,7 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     const x = revisar(d.pedido); if (!x) return json({ error: "pedido" }, 400);
     // el total lo calcula el servidor con el mismo catálogo y los precios vivos (combos, sin cebolla y descuento grupal)
     await vivo(env);
-    const cq = cotizar(JSON.parse(x.items));
+    const cq = cotizar(JSON.parse(x.items), undefined, x.suc);
     if (cq.k.excede) return json({ error: "grupal", detalle: cq.errores.join(" ") }, 400);
     if (cq.k.grupal) { const G = globalThis.MENU_POTAJE.grupal(), dd = Math.round((Date.parse(enTorreon(x.recoge).dia) - Date.parse(enTorreon(Date.now()).dia)) / 864e5); if (dd < G.dias) return json({ error: "grupal", detalle: "Los pedidos grupales se piden con " + G.dias + " días de anticipación." }, 400); }
     x.items = JSON.stringify(cq.items); x.total = cq.total; x.descuento = cq.grupal ? cq.grupal.descuento : 0; x.nivel = cq.grupal ? cq.grupal.nombre : "";
@@ -362,7 +363,7 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     return json({ pedido: await actual(env, id) });
   }
 
-  if (!puede(a, "tablero") && !(p === "/api/tablero/agotado" && puede(a, "disponible", "preparar", "ventanilla")) && !(p === "/api/tablero/precios" && puede(a, "precios")) && !(p === "/api/tablero/saldo" && puede(a, "precios")) && !(p === "/api/tablero/grupal" && puede(a, "precios"))) return prohibido(a);
+  if (!puede(a, "tablero") && !(p === "/api/tablero/agotado" && puede(a, "disponible", "preparar", "ventanilla")) && !((p === "/api/tablero/precios" || p === "/api/tablero/precios_suc") && puede(a, "precios")) && !(p === "/api/tablero/saldo" && puede(a, "precios")) && !(p === "/api/tablero/grupal" && puede(a, "precios"))) return prohibido(a);
 
   if (p === "/api/tablero/pedidos" && m === "GET") {
     const desde = Number(u.searchParams.get("desde")), hasta = Number(u.searchParams.get("hasta"));
@@ -391,6 +392,21 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     }
   }
 
+  // precios por sucursal: encima de los generales; vacío = el general. Los descuentos grupales no cambian por sucursal.
+  if (p === "/api/tablero/precios_suc") {
+    if (m === "GET") return json({ precios_suc: await leer(env, "precios_suc", {}) });
+    if (m === "PUT") {
+      if (!puede(a, "precios")) return prohibido(a);
+      const d = await req.json().catch(() => ({})), out = {};
+      for (const [s, lista] of Object.entries(d.precios_suc || {}).slice(0, 10)) {
+        if (!/^[a-z0-9_]{2,30}$/.test(s) || !lista || typeof lista !== "object") continue;
+        const o = {};
+        for (const [k, v] of Object.entries(lista).slice(0, 120)) { const n = Math.round(Number(v) * 100) / 100; if (/^(form|pack|litro|extra|comp|res|combo)\.[a-z0-9_]{1,30}$/.test(k) && n > 0 && n <= 5000) o[k] = n; }
+        if (Object.keys(o).length) out[s] = o;
+      }
+      await escribir(env, "precios_suc", out); return json({ precios_suc: out });
+    }
+  }
   if (p === "/api/tablero/precios") {
     if (m === "GET") return json({ precios: await leer(env, "precios", {}) });
     if (m === "PUT") {

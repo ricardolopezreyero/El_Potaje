@@ -20,6 +20,18 @@ Se cuentan las **enchiladas de todo el pedido** (paquetes, platos y órdenes). A
 - Los porcentajes son una propuesta inicial [E]: las dueñas los cambian en Precios → Descuentos grupales sin tocar código.
 - El servidor recalcula el total siempre; nadie puede mandar un precio inventado.
 
+## Precios por sucursal
+
+En **Precios** hay botones arriba: **General (toda la casa)** y uno por sucursal. En una sucursal se cambian solo los precios que quieran; los demás siguen el general. La app, la ventanilla, el chat, el correo y la API cobran el precio de la sucursal elegida. **Los descuentos grupales no cambian por sucursal.** Se guardan en ajustes `precios_suc`.
+
+## Páginas para clientes (indexables en Google)
+
+- [/pedidos-grupales/](https://elpotaje.capitaltorreon.com/pedidos-grupales/): niveles vivos, calculadora por personas (4 enchiladas por persona, cajitas de 4), cómo llega, para quién, cómo pedir.
+- [/referidos/](https://elpotaje.capitaltorreon.com/referidos/): liga con tu nombre, saldo del 3 % de cada pedido del invitado y 2 % por pagar con tarjeta en la app, reglas.
+- [/preguntas-frecuentes/](https://elpotaje.capitaltorreon.com/preguntas-frecuentes/): 60 preguntas con buscador y datos estructurados FAQPage. Se editan en `herramientas/preguntas/preguntas.py` y se arman con `python3 herramientas/preguntas/armar.py`.
+
+Los precios y porcentajes de esas páginas salen en vivo del tablero (`/pedir/catalogo.js` + `publico/sitio.js`). robots.txt solo deja indexar esas páginas y la guía de agentes; `sitemap.xml` las lista.
+
 ## El bot (un solo bot en todos lados)
 
 Levanta pedidos en: el **chat de la app** (/pedir/), el **chat de la página**, **correo** (pedidos@elpotaje.capitaltorreon.com) y **WhatsApp** (cuando se conecte). Sabe los precios, el horario, lo agotado y los descuentos de este tablero en tiempo real.

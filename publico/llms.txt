@@ -16,7 +16,7 @@ Todo se puede hacer de cero a pedido sin pantallas, sin captcha y con precios en
 ## Reglas
 
 - Horario: lunes a sábado, 1:00 a 9:00 pm (UTC−6). Mínimo 30 minutos de anticipación; hasta 15 días.
-- Sucursales: `jardin` (Torreón Jardín) y `constitucion` (Constitución).
+- Sucursales: `jardin` (Torreón Jardín) y `constitucion` (Constitución). Los precios pueden variar por sucursal: `GET /api/agente/menu?suc=jardin` y manden `suc` al cotizar. Los descuentos grupales son iguales en todas.
 - Las enchiladas llevan crema, queso y cebolla. Sin cebolla: `sin_cebolla@<id de la línea>` con cuántas de esa línea van sin cebolla (gratis).
 - Complementos: `<complemento>@<id de la línea>`, por ejemplo `crema@p8_rojas`.
 - Descuento grupal automático por enchiladas del pedido: desde 80 (5 %), 160 (8 %) y 300 (12 %); hasta 500 por pedido y con 3 días de anticipación. Los números vivos están en `/api/agente/menu`.
@@ -29,3 +29,6 @@ Todo se puede hacer de cero a pedido sin pantallas, sin captcha y con precios en
 - [Especificación OpenAPI](https://elpotaje.capitaltorreon.com/agentes/openapi.json)
 - [Menú vivo en JSON](https://elpotaje.capitaltorreon.com/api/agente/menu)
 - [App para personas](https://elpotaje.capitaltorreon.com/pedir/)
+- [Pedidos grupales](https://elpotaje.capitaltorreon.com/pedidos-grupales/)
+- [Saldo y referidos](https://elpotaje.capitaltorreon.com/referidos/)
+- [60 preguntas frecuentes](https://elpotaje.capitaltorreon.com/preguntas-frecuentes/)

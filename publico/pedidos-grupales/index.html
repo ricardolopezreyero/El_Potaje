@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- RLR · El Potaje · pedidos grupales: para quién, para qué eventos, cómo llega y los descuentos (iguales en todas las sucursales) — Ricardo López Reyero -->
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedidos grupales de enchiladas en Torreón · El Potaje</title>
+<meta name="description" content="Enchiladas caseras para tu evento en Torreón: cajitas individuales cerradas y etiquetadas, con sus salsas. Descuento grupal automático desde 80 enchiladas, hasta 500 por pedido con 3 días de anticipación.">
+<link rel="canonical" href="https://elpotaje.capitaltorreon.com/pedidos-grupales/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://elpotaje.capitaltorreon.com/pedidos-grupales/">
+<meta property="og:title" content="Pedidos grupales · El Potaje"><meta property="og:description" content="Cajitas de enchiladas caseras para tu evento, cerradas y etiquetadas. Descuento grupal automático desde 80 enchiladas.">
+<meta property="og:image" content="https://elpotaje.capitaltorreon.com/pedir/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2B2E83"><link rel="icon" href="/pedir/icono-192.png"><link rel="apple-touch-icon" href="/pedir/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="/sitio.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Pedidos grupales de enchiladas","serviceType":"Comida para eventos (para llevar)","areaServed":{"@type":"City","name":"Torreón, Coahuila"},"provider":{"@type":"Restaurant","name":"El Potaje","servesCuisine":"Mexicana casera","url":"https://elpotaje.capitaltorreon.com/"},"url":"https://elpotaje.capitaltorreon.com/pedidos-grupales/"}</script>
+</head><body>
+<header class="top"><div class="w">
+  <a class="marca" href="/pedir/"><img src="/pedir/icono-192.png" alt="">EL POTAJE</a>
+  <nav aria-label="Páginas"><a href="/pedidos-grupales/" class="on">Pedidos grupales</a><a href="/referidos/">Invita y gana</a><a href="/preguntas-frecuentes/">Preguntas</a><a href="/pedir/" class="pedir">Pedir</a></nav>
+  <div class="acc"><button data-acc="-" aria-label="Letra más chica">A−</button><button data-acc="+" aria-label="Letra más grande">A+</button><button data-acc="c" aria-label="Más contraste">◐</button></div>
+</div></header>
+
+<section class="hero"><div class="w">
+  <div class="ceja">PEDIDOS GRUPALES</div>
+  <h1>Comida casera para tu evento, en cajitas listas para repartir</h1>
+  <p>Enchiladas como las de casa para 20, 50 o 120 personas. Cada quien recibe su cajita cerrada y etiquetada, con sus salsas. Se reparte en minutos y no hay que servir nada. Desde <b><span data-grupal="desde0">80</span> enchiladas</b> el descuento grupal se pone solo.</p>
+  <div class="btns"><a class="btn" href="#calcula">Calcula tu pedido</a><a class="btn sec" href="/pedir/#chat">Pide por chat: «somos 40 personas»</a></div>
+</div></section>
+
+<main><div class="w">
+
+<h2>Los descuentos grupales</h2>
+<p class="lead">Se cuentan las <b>enchiladas de todo el pedido</b>: paquetes, platos y órdenes juntos. Al llegar a cada nivel, la app, el chat y el correo ponen el descuento solos; no hay que pedirlo ni usar un código. <b>Son los mismos en todas las sucursales</b>: el grupo sabe lo que le toca, recoja donde recoja.</p>
+<div class="niveles" id="niveles">
+  <div class="nivel" style="background:#2B2E83"><div class="pc"><span data-grupal="pc0">5</span> %</div><b>👥 Descuento grupal</b><span>Desde <span data-grupal="desde0">80</span> enchiladas · unas 20 personas</span></div>
+  <div class="nivel" style="background:#E67E22"><div class="pc"><span data-grupal="pc1">8</span> %</div><b>🎉 Descuento grupal grande</b><span>Desde <span data-grupal="desde1">160</span> enchiladas · unas 40 personas</span></div>
+  <div class="nivel" style="background:#7D3C98"><div class="pc"><span data-grupal="pc2">12</span> %</div><b>⭐ Descuento grupal preferencial</b><span>Desde <span data-grupal="desde2">300</span> enchiladas · unas 75 personas</span></div>
+</div>
+<p class="nota">Hasta <span data-grupal="max">500</span> enchiladas por pedido y con <span data-grupal="dias">3</span> días de anticipación, para cocinarlo todo fresco ese día. Los precios de cada producto pueden variar un poco entre sucursales; el porcentaje de descuento no. Si tu evento es más grande, hagan dos pedidos o escríbenos.</p>
+
+<h2 id="calcula">Calcula tu pedido</h2>
+<div class="card calc">
+  <div>
+    <label for="cPer">¿Cuántas personas?</label>
+    <input type="number" id="cPer" min="5" max="125" value="40"> <span class="nota">personas</span>
+    <input type="range" id="cRan" min="5" max="125" value="40" aria-label="Personas">
+    <label for="cPor" style="margin-top:14px">Enchiladas por persona</label>
+    <select id="cPor" class="busca" style="margin:0"><option value="3">3 (comida ligera, con algo más)</option><option value="4" selected>4 (lo normal)</option><option value="5">5 (buen diente)</option></select>
+    <label for="cSab" style="margin-top:14px">Sabores</label>
+    <select id="cSab" class="busca" style="margin:0">
+      <option value="rojas_verdes">Mitad rojas, mitad verdes</option><option value="rojas_rojas">Todas rojas de queso</option><option value="verdes_verdes">Todas verdes de pollo</option><option value="ento_ento">Todas entomatadas</option><option value="rojas_ento">Rojas y entomatadas</option><option value="res_res">Todas verdes de res</option>
+    </select>
+  </div>
+  <div class="res" id="cRes" aria-live="polite">Calculando…</div>
+</div>
+
+<h2>Cómo llega tu pedido</h2>
+<div class="rejilla">
+  <div class="card"><span class="ic">📦</span><h3>Una cajita por persona</h3>Las enchiladas van en cajitas de 4, justo lo de una persona. Cada quien toma la suya: nadie sirve, nadie mete la mano en un platón y no se ensucia la mesa.</div>
+  <div class="card"><span class="ic">🌶️</span><h3>Con todas sus salsas</h3>La salsa va sobre las enchiladas, y la crema y la cebolla aparte en vasitos, para que lleguen como recién hechas. Si quieren más, se agrega salsa extra.</div>
+  <div class="card"><span class="ic">🏷️</span><h3>Todo etiquetado</h3>Cada cajita lleva su etiqueta con el sabor y si va sin cebolla. La etiqueta del folio sella la cajita: llega cerrada desde la cocina.</div>
+  <div class="card"><span class="ic">🧼</span><h3>Limpio y en orden</h3>Las cajitas van acomodadas por sabor en bolsas de fondo plano. Se entregan contadas y sin tener que pasar a otros recipientes.</div>
+  <div class="card"><span class="ic">♻️</span><h3>Pides lo justo</h3>Calculamos con 4 enchiladas por persona, para que no sobre ni falte. Lo que no se abre se puede guardar en su cajita para después.</div>
+  <div class="card"><span class="ic">🏠</span><h3>Sabor de casa</h3>Las mismas enchiladas de todos los días: rojas de queso, verdes de pollo, entomatadas y verdes de res, con arroz y frijoles por litro si los quieren.</div>
+</div>
+
+<h2>¿Para quién es?</h2>
+<p class="lead">Para cualquiera que tenga que dar de comer a muchas personas sin complicarse:</p>
+<div class="rejilla">
+  <div class="card"><span class="ic">🏢</span><h3>Oficinas y empresas</h3>Comida del equipo, juntas largas, capacitaciones, cierre de mes, visitas de clientes.</div>
+  <div class="card"><span class="ic">🎓</span><h3>Colegios y universidades</h3>Juntas de maestros, festivales, convivios de fin de curso, eventos de padres de familia.</div>
+  <div class="card"><span class="ic">🎄</span><h3>Posadas y fiestas</h3>Posadas, cumpleaños, bautizos, primeras comuniones, reuniones de la familia.</div>
+  <div class="card"><span class="ic">⛪</span><h3>Grupos y comunidades</h3>Iglesias, asociaciones, voluntariados y reuniones de vecinos.</div>
+  <div class="card"><span class="ic">⚽</span><h3>Equipos y torneos</h3>Equipos deportivos después del partido, torneos y entrenamientos.</div>
+  <div class="card"><span class="ic">🦺</span><h3>Obras y cuadrillas</h3>Comida para la cuadrilla en obra, turnos de planta y jornadas largas.</div>
+</div>
+
+<h2>Cómo pedir</h2>
+<ol class="pasos">
+  <li><b>Calcula y elige</b>: con la calculadora de arriba o directo en la app. El descuento aparece solo al llegar a <span data-grupal="desde0">80</span> enchiladas y cambia de color en cada nivel.</li>
+  <li><b>Elige el día</b>: con <span data-grupal="dias">3</span> días de anticipación o más. La app te muestra solo los días que ya se pueden.</li>
+  <li><b>Confirma con tu correo</b>: te llega un código para confirmar que eres tú, o entras con Google en la app.</li>
+  <li><b>Pasa a recoger</b>: en la sucursal que elegiste, a la hora que elegiste. Te avisamos cuando está empacado; si vienes en carro, te lo subimos.</li>
+</ol>
+<p>También lo puedes pedir escribiendo como hablarías, por ejemplo <i>«somos 40 personas para el viernes a las 2 en Jardín»</i>, en el <a href="/pedir/#chat">chat de la app</a> o por correo a <a href="mailto:pedidos@elpotaje.capitaltorreon.com">pedidos@elpotaje.capitaltorreon.com</a>. Te contestamos con el total y la liga para confirmarlo.</p>
+
+<h2>Lo que conviene saber</h2>
+<div class="card"><table>
+  <tr><th>Anticipación</th><td><span data-grupal="dias">3</span> días para pedidos grupales. Los pedidos chicos se piden hasta con 30 minutos.</td></tr>
+  <tr><th>Máximo</th><td><span data-grupal="max">500</span> enchiladas por pedido.</td></tr>
+  <tr><th>Horario</th><td>Lunes a sábado, de 1:00 a 9:00 pm.</td></tr>
+  <tr><th>Sin cebolla</th><td>Elige cuántas van sin cebolla; no cuesta. Su cajita va marcada.</td></tr>
+  <tr><th>Pago</th><td>Por ahora se paga al recoger: tarjeta, celular o efectivo. Puedes pedir factura con tus datos fiscales en la app.</td></tr>
+  <tr><th>Entrega</th><td>Solo para llevar: recoges en sucursal o en tu carro. No hacemos envíos a domicilio.</td></tr>
+  <tr><th>Cambios</th><td>Mientras tu pedido no se empiece a preparar, se cancela desde el mismo chat o la app.</td></tr>
+</table></div>
+
+<p style="margin-top:28px"><a class="btn" href="/pedir/">Abrir la app y pedir</a> &nbsp; <a href="/preguntas-frecuentes/#grupos">Más preguntas sobre pedidos grupales</a></p>
+</div></main>
+
+<footer><div class="w"><span>El Potaje · comida casera para llevar · Torreón, Coahuila</span><span><a href="/pedir/">Pedir</a> · <a href="/referidos/">Invita y gana</a> · <a href="/preguntas-frecuentes/">Preguntas frecuentes</a> · <a href="/agentes/">Agentes de IA</a></span></div></footer>
+
+<script src="/pedir/catalogo.js"></script>
+<script src="/sitio.js"></script>
+<script>
+(function(){
+  const S=window.SitioPotaje;if(!S)return;const {M,G,pesos}=S,$=id=>document.getElementById(id);
+  const calc=()=>{
+    const per=Math.max(5,Math.min(125,+$('cPer').value||0)),por=+$('cPor').value,[a,b]=$('cSab').value.split('_');
+    const enc=Math.min(G.max,per*por),n16=Math.floor(enc/16),n8=enc%16?1:0,c={};
+    if(n16)c['p16_'+a+'_'+b]=n16; if(n8)c['p8_'+a]=n8;
+    Object.keys(c).forEach(k=>M.reg(k));
+    const k=M.cuentaDe(c),g=k.grupal,real=n16*16+n8*8;
+    const sig=k.sig?`<p class="nota">Con ${k.falta} enchiladas más pasarían a ${k.sig.icono} ${k.sig.nombre.toLowerCase()} (${k.sig.pc} %).</p>`:'';
+    const lleva=Object.entries(c).map(([i,q])=>i+':'+q).join(',');
+    $('cRes').innerHTML=`<div>${per} personas × ${por} = <b>${real} enchiladas</b></div><div class="nota">${n16?n16+' paquete'+(n16>1?'s':'')+' de 16':''}${n16&&n8?' + ':''}${n8?'1 paquete de 8':''} · ${Math.ceil(real/4)} cajitas de 4</div>`
+      +(g?`<p style="margin:10px 0 4px"><span class="tag" style="background:${g.color}">${g.icono} ${g.nombre} · ${g.pc} %</span> <b>−${pesos(k.dg)}</b></p>`:`<p class="nota" style="margin:10px 0 4px">Desde ${G.niveles[0].desde} enchiladas se pone el descuento grupal.</p>`)
+      +`<div class="tot">${pesos(k.total)}</div><div class="nota">≈ ${pesos(k.total/per)} por persona · precios generales; tu sucursal puede variar un poco.</div>${sig}`
+      +`<p style="margin:12px 0 0"><a class="btn" href="/pedir/?lleva=${lleva}">Armarlo en la app</a></p>`;
+  };
+  $('cRan').oninput=()=>{$('cPer').value=$('cRan').value;calc();};
+  $('cPer').oninput=()=>{$('cRan').value=$('cPer').value;calc();};
+  $('cPor').onchange=calc;$('cSab').onchange=calc;calc();
+})();
+</script>
+<script src="/chat.js" defer></script>
+</body></html>

@@ -72,7 +72,9 @@ let GRUPAL=GRUPAL_BASE;
 function grupalDe(g){g=g&&typeof g==='object'?g:{};const nb=GRUPAL_BASE.niveles,ng=Array.isArray(g.niveles)?g.niveles:[];
   const niveles=nb.map((b,i)=>{const x=ng[i]||{};return {...b,desde:Math.max(1,Math.round(+x.desde||b.desde)),pc:Math.min(50,Math.max(0,+x.pc>=0&&x.pc!==''&&x.pc!=null?+x.pc:b.pc))};}).sort((a,b)=>a.desde-b.desde);
   return {max:Math.max(niveles[niveles.length-1].desde,Math.round(+g.max||GRUPAL_BASE.max)),dias:Math.min(15,Math.max(0,Math.round(g.dias!=null&&g.dias!==''?+g.dias:GRUPAL_BASE.dias))),niveles};}
-function aplicar(aj){aj=aj||{};const P=aj.precios||{},usa=(k,o,c)=>{if(!(k in PRECIO_BASE))PRECIO_BASE[k]=o[c];o[c]=+P[k]>0?+P[k]:PRECIO_BASE[k];};
+// precios_suc: cada sucursal puede cambiar precios encima de los generales; los descuentos grupales son iguales en todas
+let SUC_PRECIOS='';
+function aplicar(aj,suc){aj=aj||{};SUC_PRECIOS=suc||'';const P=Object.assign({},aj.precios||{},(aj.precios_suc||{})[SUC_PRECIOS]||{}),usa=(k,o,c)=>{if(!(k in PRECIO_BASE))PRECIO_BASE[k]=o[c];o[c]=+P[k]>0?+P[k]:PRECIO_BASE[k];};
   for(const f in FORM)usa('form.'+f,FORM[f],'precio');for(const k in PACK)usa('pack.'+k,PACK[k],'precio');
   LITRO.forEach(x=>usa('litro.'+x.id,x,'precio'));EXTRA.forEach(x=>usa('extra.'+x.id,x,'precio'));COMP.forEach(x=>usa('comp.'+x.id,x,'precio'));
   for(const k in RES)usa('res.'+k,RES,k);for(const k in COMBO)usa('combo.'+k,COMBO[k],'precio');
@@ -121,4 +123,4 @@ function enchiladasDe(c){let n=0;for(const id in c){if(id.includes('@'))continue
 function grupalPara(enc){const N=GRUPAL.niveles;let nivel=null,sig=N[0];for(const x of N){if(enc>=x.desde){nivel=x;sig=null;}else{sig=x;break;}}
   if(nivel)sig=N[N.indexOf(nivel)+1]||null;return {nivel,sig,falta:sig?sig.desde-enc:0};}
 // todo lo del menú para el Worker (src/menu.js); en el teléfono no estorba
-if(typeof self!=='undefined')self.MENU_POTAJE={HORARIO,ENCH,RES,PACK,LITRO,FORM,EXTRA,COMP,SUC,COMBO,CAT,PRECIO_BASE,AGOTADO,aplicar,cuentaDe,reg,padreDe,agotadoEn,enchiladasDe,grupal:()=>GRUPAL,baseDe,salsaDe};
+if(typeof self!=='undefined')self.MENU_POTAJE={HORARIO,ENCH,RES,PACK,LITRO,FORM,EXTRA,COMP,SUC,COMBO,CAT,PRECIO_BASE,AGOTADO,aplicar,sucPrecios:()=>SUC_PRECIOS,cuentaDe,reg,padreDe,agotadoEn,enchiladasDe,grupal:()=>GRUPAL,baseDe,salsaDe};

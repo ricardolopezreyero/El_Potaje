@@ -291,9 +291,11 @@ td input:focus{outline:2px solid var(--az);border-color:transparent}
   <section data-vista="precios" hidden>
     <h1>Precios</h1>
     <p class="lead">Lo que cobra la app. Cambien un precio, toquen <b>Guardar</b> y la app lo cobra desde el siguiente pedido. Al lado está cuánto cuesta hacerlo (con las recetas e insumos de este tablero) y cuánto queda. Los paquetes van por volumen: entre más piezas, menos cuesta cada una.</p>
+    <div class="fila" id="prSucs" role="tablist" aria-label="Qué precios editas"></div>
+    <p class="nota" id="prSucNota"></p>
     <div class="fila"><button class="btn" id="bGuardarPrecios">Guardar precios</button><button class="btn sec" id="bPreciosBase">Volver a los precios base</button><span class="nota" style="margin:0" id="prEst"></span></div>
     <div class="card"><div class="scroll"><table id="tPrecios"></table></div></div>
-    <div class="card" id="grCard"><h2>Descuentos grupales</h2><div class="sub">Se cuentan las <b>enchiladas</b> de todo el pedido (paquetes, platos y órdenes). Al llegar a cada nivel, la app, el bot y la API ponen el descuento solos y cambian el color y el ícono. Cambien los números y toquen Guardar.</div><div id="grBox" style="padding:0 18px 18px"></div></div>
+    <div class="card" id="grCard"><h2>Descuentos grupales</h2><div class="sub">Se cuentan las <b>enchiladas</b> de todo el pedido (paquetes, platos y órdenes). Al llegar a cada nivel, la app, el bot y la API ponen el descuento solos y cambian el color y el ícono. Cambien los números y toquen Guardar. <b>Son iguales en todas las sucursales</b>: el grupo sabe lo que le toca sin importar dónde recoja.</div><div id="grBox" style="padding:0 18px 18px"></div></div>
     <p class="nota">Ojo: la página del proyecto y los anuncios tienen precios escritos en sus textos. Si cambian mucho, hay que actualizarlos también.</p>
   </section>
 

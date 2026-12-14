@@ -1,0 +1,65 @@
+/* RLR · El Potaje · estilo de las páginas para clientes (pedidos grupales, referidos, preguntas) — Ricardo López Reyero */
+:root{--az:#2B2E83;--az2:#1d1f4f;--na:#E67E22;--na2:#F28C1B;--su:#5d6090;--fo:#f6f6fb;--li:#e4e6f5;--ok:#1f8a4c;--t:17px}
+*{box-sizing:border-box}html{font-size:var(--t)}
+body{margin:0;background:var(--fo);font-family:Roboto,system-ui,Arial,sans-serif;color:var(--az2);line-height:1.6}
+body.contraste{--su:#1d1f4f;--li:#9a9cc4;background:#fff}
+a{color:var(--na);font-weight:700}
+.top{position:sticky;top:0;z-index:20;background:var(--az);color:#fff}
+.top .w{display:flex;align-items:center;gap:14px;padding:12px 18px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900;letter-spacing:.16em;font-size:.82rem}
+.marca img{width:34px;height:34px;border-radius:9px}
+.top nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.top nav a{color:#dfe1ff;text-decoration:none;font-weight:700;font-size:.82rem;padding:7px 11px;border-radius:999px}
+.top nav a.on,.top nav a:hover{background:rgba(255,255,255,.14);color:#fff}
+.top nav a.pedir{background:var(--na);color:#fff}
+.acc{display:flex;gap:4px}.acc button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:9px;padding:6px 9px;font-weight:800;cursor:pointer;font-size:.78rem}
+.w{max-width:980px;margin:0 auto;padding:0 18px}
+.hero{background:linear-gradient(160deg,var(--az) 0%,#3a3e9e 100%);color:#fff;padding:46px 0 52px}
+.hero .ceja{font-weight:900;letter-spacing:.16em;font-size:.75rem;color:#ffd1a6}
+.hero h1{font-size:2.3rem;line-height:1.15;margin:10px 0 12px;max-width:760px}
+.hero p{font-size:1.08rem;max-width:720px;color:#e7e8ff;margin:0 0 20px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:13px 20px;font-weight:800;text-decoration:none;background:var(--na);color:#fff;border:0;font-size:1rem;cursor:pointer}
+.btn.sec{background:#fff;color:var(--az)}.btn.lin{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
+main{padding:34px 0 60px}
+h2{font-size:1.55rem;line-height:1.25;margin:44px 0 10px;color:var(--az)}
+h2:first-child{margin-top:0}
+h3{font-size:1.1rem;margin:0 0 6px}
+.lead{color:var(--su);font-size:1.05rem;max-width:760px}
+.card{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 2px 12px rgba(43,46,131,.07);margin:14px 0}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.rejilla .card{margin:0}
+.ic{font-size:1.8rem;line-height:1;display:block;margin-bottom:8px}
+.niveles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0}
+.nivel{border-radius:18px;padding:20px;color:#fff}
+.nivel .pc{font-size:2.6rem;font-weight:900;line-height:1}
+.nivel b{display:block;font-size:1.05rem;margin:6px 0 2px}
+.nivel span{opacity:.9;font-size:.92rem}
+.nivel .pc span,.nivel b span,.nivel span span{font-size:inherit;opacity:1}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--li);vertical-align:top}
+th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--su)}
+.pasos{counter-reset:p;list-style:none;padding:0;margin:16px 0}
+.pasos li{counter-increment:p;position:relative;padding:4px 0 14px 52px}
+.pasos li:before{content:counter(p);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:12px;background:var(--na);color:#fff;font-weight:900;display:grid;place-items:center}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.calc label{display:block;font-weight:700;margin:0 0 6px}
+.calc input[type=range]{width:100%;accent-color:var(--na)}
+.calc input[type=number]{width:120px;font-size:1.3rem;font-weight:800;border:2px solid var(--li);border-radius:12px;padding:8px 10px;color:var(--az2)}
+.res{background:var(--fo);border-radius:14px;padding:16px}
+.res .tot{font-size:2rem;font-weight:900;color:var(--az)}
+.res .tag{display:inline-block;color:#fff;border-radius:9px;padding:3px 9px;font-weight:800;font-size:.85rem}
+.nota{font-size:.86rem;color:var(--su)}
+details{background:#fff;border-radius:14px;margin:8px 0;box-shadow:0 1px 6px rgba(43,46,131,.06)}
+summary{cursor:pointer;padding:15px 18px;font-weight:700;list-style:none;display:flex;gap:10px;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';color:var(--na);font-weight:900;font-size:1.3rem;line-height:1}
+details[open] summary:after{content:'−'}
+details .r{padding:0 18px 16px;color:#33366a}
+.indice{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.indice a{background:#fff;border:1px solid var(--li);border-radius:999px;padding:7px 13px;text-decoration:none;font-size:.88rem;color:var(--az)}
+.busca{width:100%;font-size:1rem;border:2px solid var(--li);border-radius:14px;padding:13px 16px;margin:10px 0}
+footer{background:var(--az2);color:#c9cbef;padding:30px 0;font-size:.9rem}
+footer a{color:#fff}
+footer .w{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:720px){.hero h1{font-size:1.75rem}.calc{grid-template-columns:1fr}.top nav{margin-left:0;width:100%}.top nav a{font-size:.78rem;padding:6px 9px}h2{font-size:1.3rem}}

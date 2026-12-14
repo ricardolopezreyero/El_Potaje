@@ -66,10 +66,19 @@ function filasPrecio() {
   return F;
 }
 let PRE = null;   // precios guardados en el servidor
+// precios por sucursal: «General» es lo que cobra toda la casa; cada sucursal puede cambiar los que quiera (vacío = general)
+let PRSUC = '', PSUC = null;
+const refDe = (r) => PRSUC ? (PRE[r.k] ?? r.base) : r.base;            // contra qué se compara
+const valDe = (r) => PRSUC ? ((PSUC[PRSUC] || {})[r.k] ?? PRE[r.k] ?? r.base) : (PRE[r.k] ?? r.base);
 async function pintarPrecios() {
   if (!PRE) { try { PRE = (await api('/api/tablero/precios')).precios || {}; } catch (e) { PRE = {}; } }
-  $('tPrecios').innerHTML = '<tr><th>Producto</th><th>Precio base</th><th>Precio que cobra</th><th>Costo estimado</th><th>Costo / precio sin IVA</th><th>Queda por unidad</th><th>Por pieza</th></tr>' +
-    filasPrecio().map((r) => r.g ? `<tr class="grupo"><td colspan="7">${r.g}</td></tr>` : `<tr data-fila="${r.k}"><td>${esc(r.nombre)}</td><td>${pesos(r.base)}</td><td><input type="number" min="1" step="1" data-pr="${r.k}" value="${PRE[r.k] ?? r.base}"></td><td class="cos"></td><td class="pct"></td><td class="que"></td><td class="pza"></td></tr>`).join('');
+  if (!PSUC) { try { PSUC = (await api('/api/tablero/precios_suc')).precios_suc || {}; } catch (e) { PSUC = {}; } }
+  const sucs = SUC.filter((s) => !s.off), n = (id) => Object.keys(PSUC[id] || {}).length;
+  $('prSucs').innerHTML = `<button class="btn ${PRSUC ? 'sec' : ''}" data-prs="">General (toda la casa)</button>` + sucs.map((s) => `<button class="btn ${PRSUC === s.id ? '' : 'sec'}" data-prs="${s.id}">${esc(s.nombre)}${n(s.id) ? ' · ' + n(s.id) + ' distinto' + (n(s.id) > 1 ? 's' : '') : ''}</button>`).join('');
+  $('bPreciosBase').textContent = PRSUC ? 'Volver a los precios generales' : 'Volver a los precios base';
+  $('prSucNota').innerHTML = PRSUC ? `Editando los precios de <b>${esc(sucs.find((s) => s.id === PRSUC).nombre)}</b>. La segunda columna es el precio general; si un precio queda igual al general, esta sucursal cobra el general. Los descuentos grupales no cambian por sucursal.` : 'Editando el precio <b>general</b>. Cada sucursal puede tener sus propios precios encima de estos (toquen su nombre arriba). Los descuentos grupales son iguales en todas.';
+  $('tPrecios').innerHTML = `<tr><th>Producto</th><th>${PRSUC ? 'Precio general' : 'Precio base'}</th><th>${PRSUC ? 'Precio en esta sucursal' : 'Precio que cobra'}</th><th>Costo estimado</th><th>Costo / precio sin IVA</th><th>Queda por unidad</th><th>Por pieza</th></tr>` +
+    filasPrecio().map((r) => r.g ? `<tr class="grupo"><td colspan="7">${r.g}</td></tr>` : `<tr data-fila="${r.k}"><td>${esc(r.nombre)}</td><td>${pesos(refDe(r))}</td><td><input type="number" min="1" step="1" data-pr="${r.k}" value="${valDe(r)}"></td><td class="cos"></td><td class="pct"></td><td class="que"></td><td class="pza"></td></tr>`).join('');
   recalcPrecios();
   if (window.pintarGrupal) pintarGrupal();
 }
@@ -83,16 +92,18 @@ function recalcPrecios() {
     tr.querySelector('.pct').textContent = num(pct) + ' %'; tr.querySelector('.pct').className = 'pct ' + (pct > 40 ? 'mal' : pct < 32 ? 'bien' : '');
     tr.querySelector('.que').textContent = sin - costo < 0 ? '−' + pesos(costo - sin) : pesos(sin - costo);
     tr.querySelector('.pza').textContent = r.piezas ? '$' + (v / r.piezas).toFixed(2) : '';
-    const dif = v !== r.base; tr.querySelector('td:nth-child(2)').className = dif ? 'dif' : ''; if (dif) cambios++;
+    const dif = v !== refDe(r); tr.querySelector('td:nth-child(2)').className = dif ? 'dif' : ''; if (dif) cambios++;
   });
-  $('prEst').textContent = cambios ? `${cambios} precio${cambios > 1 ? 's' : ''} distinto${cambios > 1 ? 's' : ''} al base.` : 'Todos en su precio base.';
+  $('prEst').textContent = cambios ? `${cambios} precio${cambios > 1 ? 's' : ''} distinto${cambios > 1 ? 's' : ''} al ${PRSUC ? 'general' : 'base'}.` : PRSUC ? 'Esta sucursal cobra los precios generales.' : 'Todos en su precio base.';
 }
 $('tPrecios').addEventListener('input', recalcPrecios);
+$('prSucs').onclick = (e) => { const b = e.target.closest('[data-prs]'); if (!b) return; PRSUC = b.dataset.prs; pintarPrecios(); };
 $('bGuardarPrecios').onclick = async () => {
-  const out = {}; filasPrecio().forEach((r) => { if (r.g) return; const v = +document.querySelector(`[data-pr="${r.k}"]`).value; if (v > 0 && v !== r.base) out[r.k] = v; });
+  const out = {}; filasPrecio().forEach((r) => { if (r.g) return; const v = +document.querySelector(`[data-pr="${r.k}"]`).value; if (v > 0 && v !== refDe(r)) out[r.k] = v; });
+  if (PRSUC) { const todo = { ...PSUC, [PRSUC]: out }; try { PSUC = (await api('/api/tablero/precios_suc', { method: 'PUT', body: JSON.stringify({ precios_suc: todo }) })).precios_suc; toast('Guardado: ' + SUC.find((s) => s.id === PRSUC).nombre + ' ya cobra estos precios.'); pintarPrecios(); } catch (e) { toast(e.s === 403 ? 'Para cambiar precios se necesita el permiso de precios.' : 'No se guardó.'); } return; }
   try { PRE = (await api('/api/tablero/precios', { method: 'PUT', body: JSON.stringify({ precios: out }) })).precios; toast('Guardado: la app ya cobra estos precios.'); setTimeout(() => location.reload(), 900); } catch (e) { toast('No se guardó: revisa tu internet.'); }
 };
-$('bPreciosBase').onclick = () => { if (!confirm('¿Volver todos los precios a su precio base?')) return; document.querySelectorAll('[data-pr]').forEach((i) => { const r = filasPrecio().find((x) => x.k === i.dataset.pr); i.value = r.base; }); recalcPrecios(); toast('Listo. Toca «Guardar precios» para que la app los cobre.'); };
+$('bPreciosBase').onclick = () => { if (!confirm('¿Volver todos los precios a su precio base?')) return; document.querySelectorAll('[data-pr]').forEach((i) => { const r = filasPrecio().find((x) => x.k === i.dataset.pr); i.value = refDe(r); }); recalcPrecios(); toast('Listo. Toca «Guardar precios» para que la app los cobre.'); };
 
 // ═══ DISPONIBLE HOY ═══
 let AG = null;

@@ -729,8 +729,11 @@ function avisarLlegue(p){if(p.sid)alServidor('/api/pedidos/llegue',{id:p.sid,bah
 const LS='potaje_v1';
 const DEF={usuario:null,suc:'jardin',tarjeta:null,usarTarjeta:true,carrito:{},pedidos:[],zoom:1,instCerrado:0,cubiertos:false,repetido:null,recordatorios:[],onb:0,fiscal:null,factOn:false,bienvenida:0};
 const S=Object.assign({},DEF,JSON.parse(localStorage.getItem(LS)||'{}'));
-const guardar=()=>localStorage.setItem(LS,JSON.stringify(S));
+const guardar=()=>{localStorage.setItem(LS,JSON.stringify(S));sucPrecios();};
 const regTodo=()=>{Object.keys(S.carrito||{}).forEach(reg);(S.pedidos||[]).forEach(p=>Object.keys(p.items||{}).forEach(reg));(S.recordatorios||[]).forEach(r=>Object.keys(r.items||{}).forEach(reg));};
+// cada sucursal puede tener sus precios: al cambiar de sucursal se vuelve a armar el menú con los suyos (los descuentos grupales no cambian)
+let _ps=null;function sucPrecios(){if(_ps===S.suc)return;const prim=_ps===null;_ps=S.suc;aplicar(self.AJUSTES_POTAJE||{},S.suc);regTodo();if(!prim){try{pintarMenu();barra();}catch(e){}}}
+sucPrecios();
 const $=id=>document.getElementById(id);
 const pesos=v=>'$'+Math.round(v).toLocaleString('es-MX');
 const pesos2=v=>'$'+v.toLocaleString('es-MX',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
@@ -938,7 +941,7 @@ function cuenta(c=S.carrito){return cuentaDe(c);}   // el cálculo vive en catal
 
 function barra(){const k=cuenta(),b=$('barra');b.classList.toggle('si',k.piezas>0);b.classList.toggle('g',!!k.grupal);b.style.setProperty('--g',k.grupal?k.grupal.color:'');$('bCnt').textContent=k.piezas;$('bTot').innerHTML=(k.grupal?`<span class="gb">${k.grupal.icono} −${k.grupal.pc} %</span> `:'')+pesos(k.total);}
 // la tarjeta «Para grupos» del menú, con los niveles vivos del tablero
-function pintarGrupos(){const G=GRUPAL,N=G.niveles;$('lGrupo').innerHTML=`<b class="t">👥 Para un grupo o un evento</b><p>Desde ${N[0].desde} enchiladas el descuento se pone solo y sube con el volumen. Hasta ${G.max} enchiladas por pedido${G.dias?', con '+G.dias+' días de anticipación':''}.</p><div class="nv">`+N.map((x,i)=>`<span style="background:${x.color}">${x.icono} ${x.nombre.replace('Descuento ','')}<b>−${x.pc} %</b>desde ${x.desde}${N[i+1]?'':''}</span>`).join('')+'</div>';}
+function pintarGrupos(){const G=GRUPAL,N=G.niveles;$('lGrupo').innerHTML=`<b class="t">👥 Para un grupo o un evento</b><p>Desde ${N[0].desde} enchiladas el descuento se pone solo y sube con el volumen. Hasta ${G.max} enchiladas por pedido${G.dias?', con '+G.dias+' días de anticipación':''}. <a href="/pedidos-grupales/" style="color:var(--na);font-weight:700">Cómo funciona y calculadora ›</a></p><div class="nv">`+N.map((x,i)=>`<span style="background:${x.color}">${x.icono} ${x.nombre.replace('Descuento ','')}<b>−${x.pc} %</b>desde ${x.desde}${N[i+1]?'':''}</span>`).join('')+'</div>';}
 $('bVer').onclick=()=>{pintarPedido();abrir('hPedido');};
 
 // ═══ Hora de recogida ═══

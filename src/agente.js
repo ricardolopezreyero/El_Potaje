@@ -107,7 +107,7 @@ export async function verificadoReciente(env, correo) {
 export async function crearPedido(env, { correo, sub: subG = "", nombre = "", items, suc, recoge, via = "agente", recoge_por = "", notas = "", telefono = "", cubiertos = false }) {
   await vivo(env);
   if (!SUCS[suc]) return { ok: false, errores: ["Sucursal no válida. Usen: " + Object.keys(SUCS).join(" o ") + "."] };
-  const q = cotizar(items, recoge);
+  const q = cotizar(items, recoge, suc);
   if (!q.ok) return { ok: false, errores: q.errores, cotizacion: q };
   const sub = subG || "correo:" + correo;
   const hoy = await env.DB.prepare("SELECT COUNT(*) n FROM pedidos WHERE sub = ? AND creado > ?").bind(sub, Date.now() - 864e5).first();
@@ -135,12 +135,12 @@ export async function agente(req, env, u) {
   const d = m === "POST" ? await req.json().catch(() => ({})) : {};
   const ip = req.headers.get("cf-connecting-ip") || "";
 
-  if (p === "/api/agente/menu" && m === "GET") { await vivo(env); return json(menuJSON()); }
+  if (p === "/api/agente/menu" && m === "GET") { await vivo(env); const s = u.searchParams.get("suc") || ""; return json(menuJSON(SUCS[s] ? s : "")); }
 
   if (p === "/api/agente/cotizar" && m === "POST") {
     await vivo(env);
     const recoge = d.recoge !== undefined && d.recoge !== null && d.recoge !== "" ? deISO(d.recoge) : undefined;
-    const q = cotizar(d.items, recoge); delete q.k;
+    const q = cotizar(d.items, recoge, SUCS[d.suc] ? d.suc : ""); delete q.k;
     return json({ ...q, liga_armada: Object.keys(q.items).length ? ligaArmada(q.items, SUCS[d.suc] ? d.suc : "", recoge) : null });
   }
 
@@ -184,7 +184,7 @@ export async function agente(req, env, u) {
     await vivo(env);
     const r = await env.DB.prepare("SELECT id, folio, estado, total, suc, recoge, pagado, items, cliente, recoge_por, descuento, nivel, via FROM pedidos WHERE id = ?").bind(mm[1]).first();
     if (!r) return json({ error: "No encontramos ese pedido." }, 404);
-    const q = cotizar(JSON.parse(r.items || "{}"));
+    const q = cotizar(JSON.parse(r.items || "{}"), undefined, r.suc);
     return json({ folio: r.folio, estado: r.estado, estado_tx: estadoTx[r.estado], total: r.total, sucursal: SUCS[r.suc] || r.suc, cuando: cuandoTx(r.recoge), pagado: !!r.pagado, nombre: String(r.recoge_por || r.cliente || "").split(/\s+/)[0], lineas: q.lineas, combos: q.combos, descuento: r.descuento, nivel: r.nivel, via: r.via, editar: ligaArmada(q.items, r.suc, r.recoge) });
   }
   if (mm && m === "POST") return json({ error: "El pago en línea todavía no está conectado: se paga al recoger." }, 501);

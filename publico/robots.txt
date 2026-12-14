@@ -1,5 +1,15 @@
 User-agent: *
+Allow: /pedidos-grupales/
+Allow: /referidos/
+Allow: /preguntas-frecuentes/
+Allow: /sitio.css
+Allow: /sitio.js
+Allow: /pedir/catalogo.js
+Allow: /pedir/og.jpg
+Allow: /pedir/icono-192.png
 Allow: /agentes/
 Allow: /llms.txt
 Allow: /api/agente/menu
 Disallow: /
+
+Sitemap: https://elpotaje.capitaltorreon.com/sitemap.xml

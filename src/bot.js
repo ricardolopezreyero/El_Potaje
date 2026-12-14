@@ -3,7 +3,7 @@
 // 3 aguas de jamaica, mañana a las 2 en Jardín»), lo cotiza con los precios vivos y siempre manda la liga armada para revisarlo.
 // Para aceptar un pedido se necesita un correo verificado: por WhatsApp se le manda un código al correo; por correo el código va
 // en la misma respuesta (contestar con él prueba que el buzón es suyo). Con correo, sucursal y hora: «confirmar» y queda hecho.
-import { vivo, cotizar, ligaArmada, cuandoTx, enTorreon, deTorreon, hm, PREP_MIN, HOST, primerDiaGrupal } from "./menu.js";
+import { vivo, cotizar, ligaArmada, cuandoTx, enTorreon, deTorreon, hm, PREP_MIN, HOST, primerDiaGrupal, ponSucursal } from "./menu.js";
 import { mandarCodigo, nuevoCodigo, revisarCodigo, verificadoReciente, crearPedido, correoOk } from "./agente.js";
 
 const sinAc = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -201,16 +201,17 @@ export async function conversar(env, { canal, contacto, texto, nombre = "", u, c
   // «somos 30 personas»: cuántas enchiladas, en qué paquetes y qué descuento les toca
   const gm = t.match(/\b(\d{1,4})\s*(personas|invitados|gente|comensales|colaboradores|empleados)\b/) || t.match(/\bgrupo de (\d{1,4})\b/);
   if (gm && !cambioPedido) {
-    const per = +gm[1], enc = per * 4, M_ = globalThis.MENU_POTAJE, G = M_.grupal(), p16 = Math.ceil(enc / 16), q2 = cotizar({ p16_rojas_verdes: p16 });
+    const per = +gm[1], enc = per * 4, M_ = globalThis.MENU_POTAJE, G = M_.grupal(), p16 = Math.ceil(enc / 16), q2 = cotizar({ p16_rojas_verdes: p16 }, undefined, E.suc || "");
     salida.push(`Para *${per} personas* calculamos 4 enchiladas por persona: unas *${enc} enchiladas*, o sea *${p16} paquetes de 16* (2 charolas cada uno).\n` +
       `Con rojas y verdes saldría en *${pesos(q2.total)}*` + (q2.grupal ? ` ya con ${q2.grupal.icono} ${q2.grupal.nombre.toLowerCase()} (${q2.grupal.porcentaje} %, −${pesos(q2.grupal.descuento)})` : "") + `.\n` +
       `Descuentos grupales: ${G.niveles.map((x) => x.icono + " desde " + x.desde + " enchiladas, " + x.pc + " %").join(" · ")}. Hasta ${G.max} enchiladas, con ${G.dias} días de anticipación (desde el ${primerDiaGrupal()}).\n` +
+      `Cómo llega y para qué eventos: https://${HOST}/pedidos-grupales/\n` +
       `Dime los sabores y el día, por ejemplo: «${p16} paquetes de 16 rojas y verdes el ${primerDiaGrupal().split(" ")[0]} a las 2».`);
   }
   if (pideHorario) salida.push(`Abrimos de lunes a sábado, de ${hm(13 * 60)} a ${hm(21 * 60)}. Puedes pedir para hoy o hasta 15 días antes.`);
-  if (pideMenu) salida.push(menuCorto());
+  if (pideMenu) { ponSucursal(E.suc); salida.push(menuCorto() + (E.suc ? "" : "\n(Precios generales; cada sucursal puede variar un poco. Dime la sucursal y te doy los suyos.)")); }
 
-  const q = cotizar(E.carrito, E.recoge || undefined), tiene = Object.keys(q.items).length;
+  const q = cotizar(E.carrito, E.recoge || undefined, E.suc || ""), tiene = Object.keys(q.items).length;
   E.carrito = q.items;
   const listo = tiene && E.verificado && E.suc && E.recoge && q.ok;
 

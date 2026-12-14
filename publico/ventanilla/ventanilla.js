@@ -136,5 +136,5 @@ $('vEntregar').onclick = (e) => {
 };
 $('tabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; V.tab = b.dataset.t; [...$('tabs').children].forEach((x) => x.classList.toggle('on', x === b)); $('vTomar').hidden = V.tab !== 'tomar'; $('vEntregar').hidden = V.tab !== 'entregar'; scrollTo(0, 0); };
 
-addEventListener('load', () => setTimeout(() => entrar('Ventanilla', ['ventanilla', 'preparar', 'tablero'], (cambio) => { if (cambio) V.vistosListos = null; pintarMenu(); pintarTicket(); cargar(); if (!V.reloj) V.reloj = setInterval(() => { if (!document.hidden) cargar(); }, 3000); }), 50));
+addEventListener('load', () => setTimeout(() => entrar('Ventanilla', ['ventanilla', 'preparar', 'tablero'], (cambio) => { if (cambio) V.vistosListos = null; aplicar(self.AJUSTES_POTAJE || {}, EQ.suc); pintarMenu(); pintarTicket(); cargar(); if (!V.reloj) V.reloj = setInterval(() => { if (!document.hidden) cargar(); }, 3000); }), 50));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && EQ.yo) cargar(); });
