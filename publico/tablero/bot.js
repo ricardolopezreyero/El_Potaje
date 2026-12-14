@@ -18,7 +18,7 @@ async function pintarBot() {
   const C = BT.canales, fila = (ic, nom, est, ok, que) => `<tr><td style="font-size:20px">${ic}</td><td><b>${nom}</b><span class="pq">${que}</span></td><td><span class="tag ${ok ? 'ok' : 'na'}">${est}</span></td></tr>`;
   $('tCanales').innerHTML = '<tr><th></th><th>Canal</th><th>Estado</th></tr>'
     + fila('💬', 'Chat en la app y en la página', 'Activo', true, 'Botón «Pedir por chat» en /pedir/ y en la página. Si ya entró con Google, no pide código.')
-    + fila('✉️', 'Correo · pedidos@elpotaje.capitaltorreon.com', C.correo_saliente ? 'Listo · falta prender la entrada' : 'Falta la llave de correo', false, 'El bot ya contesta y manda los códigos. Para que reciba, falta activar Email Routing de Cloudflare para esa dirección.')
+    + fila('✉️', 'Correo · pedidos@elpotaje.capitaltorreon.com', C.correo_saliente ? 'Activo' : 'Falta la llave de correo', !!C.correo_saliente, 'La gente escribe su pedido a esa dirección y el bot contesta en el mismo hilo, con el código y el checkout.')
     + fila('🟢', 'WhatsApp', C.whatsapp ? 'Conectado' : 'Listo para conectar', C.whatsapp, 'Webhook en /api/bot/whatsapp. Faltan los 4 datos de Meta (WA_TOKEN, WA_NUMERO_ID, WA_VERIFICA, WA_SECRETO).')
     + fila('🤖', 'Agentes de IA de los clientes', 'Activo', true, 'API en /api/agente/ con guía en /agentes/ y /llms.txt: menú vivo, cotizar, verificar correo, pedir y checkout.')
     + fila('🔗', 'Liga armada', 'Activo', true, 'Abre la app con el pedido puesto (/pedir/?lleva=…). El bot la manda siempre para revisar.');

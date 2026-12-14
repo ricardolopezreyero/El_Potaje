@@ -45,9 +45,12 @@ En cocina y en el tablero cada pedido dice por dónde llegó: 📱 App · 💬 C
 Guía en `/agentes/`, resumen en `/llms.txt` y especificación en `/agentes/openapi.json`. Sin captcha, en JSON:
 menú vivo → cotizar → código al correo de la persona → token → pedido → checkout → estado o cancelar.
 
+## Correo
+
+Activo desde el 13-dic-2026: Email Routing de Cloudflare solo en el subdominio elpotaje.capitaltorreon.com (3 MX de Cloudflare y su SPF). La regla «Bot de pedidos El Potaje» manda pedidos@elpotaje.capitaltorreon.com al Worker `elpotaje`. El correo de capitaltorreon.com sigue en Google sin cambios.
+
 ## Lo que falta conectar
 
-- **Correo de entrada:** activar Email Routing de Cloudflare para pedidos@elpotaje.capitaltorreon.com hacia el Worker. El bot ya contesta y ya manda códigos.
 - **WhatsApp:** los 4 datos de Meta como secretos del Worker (WA_TOKEN, WA_NUMERO_ID, WA_VERIFICA, WA_SECRETO). El webhook ya está en /api/bot/whatsapp.
 - **Pago en línea:** el checkout ya existe; por ahora se paga al recoger. El cobro se conecta después con Orkesta Pay.
 
