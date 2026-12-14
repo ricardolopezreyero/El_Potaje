@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!-- RLR · El Potaje · «Del producto al modelo»: la presentación de Ricardo López Reyero para las dueñas de El Potaje — Ricardo López Reyero
+     Teclas: → ← espacio, PageUp/PageDown (clicker), Inicio/Fin, F = pantalla completa. En pantalla completa solo queda la lámina y su número.
+     Los precios, los niveles grupales y los porcentajes de saldo salen en vivo del tablero (/pedir/catalogo.js). -->
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Del producto al modelo · El Potaje</title><meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="Del producto al modelo · El Potaje"><meta property="og:description" content="Por qué existe El Potaje, por qué enchiladas y cómo crecer con el mismo esfuerzo. Ricardo López Reyero."><meta property="og:image" content="https://elpotaje.capitaltorreon.com/pedir/og.jpg">
+<meta name="theme-color" content="#2B2E83"><link rel="icon" href="/pedir/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+<style>
+:root{--az:#2B2E83;--az2:#1d1f4f;--na:#E67E22;--na2:#F28C1B;--cr:#fff8f0;--su:#5d6090;--roj:#C0392B;--ver:#2E8B57;--ent:#E67E22;--res:#1E5B3A}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0e0f2b;overflow:hidden;font-family:Roboto,system-ui,Arial,sans-serif}
+#esc{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center}
+.l{position:absolute;inset:0;border-radius:6px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease;display:flex;flex-direction:column;justify-content:center;padding:70px 96px;background:var(--cr);color:var(--az2)}
+.l.on{opacity:1;pointer-events:auto}
+.l.on .e{animation:sube .6s ease both}.l.on .e:nth-child(2){animation-delay:.08s}.l.on .e:nth-child(3){animation-delay:.16s}.l.on .e:nth-child(4){animation-delay:.24s}.l.on .e:nth-child(5){animation-delay:.32s}.l.on .e:nth-child(6){animation-delay:.4s}
+@keyframes sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.l.az{background:var(--az);color:#fff}.l.na{background:var(--na);color:#fff}.l.os{background:var(--az2);color:#fff}
+.ceja{font-weight:900;letter-spacing:.2em;font-size:15px;color:var(--na);margin-bottom:18px}
+.l.az .ceja,.l.os .ceja{color:#ffc98f}.l.na .ceja{color:#fff3e6}
+h1{font-size:76px;line-height:1.05;font-weight:900;letter-spacing:-1.5px}
+h2{font-size:54px;line-height:1.1;font-weight:900;letter-spacing:-1px;max-width:1000px}
+.frase{font-size:60px;line-height:1.15;font-weight:900;letter-spacing:-1px;text-align:center;max-width:1040px;margin:0 auto}
+.frase small{display:block;font-size:30px;font-weight:500;letter-spacing:0;margin-top:22px;opacity:.85}
+.sub{font-size:27px;line-height:1.45;margin-top:22px;max-width:960px;color:var(--su)}
+.l.az .sub,.l.na .sub,.l.os .sub{color:rgba(255,255,255,.88)}
+.centro{text-align:center;align-items:center}
+.cols{display:grid;gap:22px;margin-top:38px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.tj{background:#fff;border-radius:22px;padding:26px 26px;box-shadow:0 4px 18px rgba(43,46,131,.08)}
+.l.az .tj,.l.os .tj{background:rgba(255,255,255,.1);box-shadow:none}
+.tj .num{margin-bottom:10px}
+.tj .ic{font-size:44px;line-height:1;display:block;margin-bottom:12px}
+.tj b{display:block;font-size:26px;line-height:1.2}
+.tj span{display:block;font-size:19px;line-height:1.4;margin-top:8px;color:var(--su)}
+.l.az .tj span,.l.os .tj span{color:rgba(255,255,255,.8)}
+.tj span span{display:inline;margin:0;font-size:inherit;color:inherit}
+.niv .p span{font-size:inherit;opacity:1}
+.num{font-size:64px;font-weight:900;line-height:1;color:var(--na)}
+.sab{border-radius:22px;padding:28px 24px;color:#fff;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end}
+.sab b{font-size:30px;line-height:1.15}.sab span{font-size:18px;opacity:.9;margin-top:6px}
+.lista{list-style:none;padding:0;margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:16px 34px}
+.lista li{font-size:26px;line-height:1.3;display:flex;gap:14px;align-items:flex-start}
+.lista li i{font-style:normal;font-size:32px;line-height:1}
+.niv{border-radius:22px;padding:26px;color:#fff}
+.niv .p{font-size:70px;font-weight:900;line-height:1}.niv b{display:block;font-size:24px;margin-top:8px}.niv span{font-size:19px;opacity:.9}
+.ruta{display:flex;align-items:center;gap:20px;margin-top:44px}
+.ruta .pt{flex:1;border-radius:22px;padding:26px;background:#fff;box-shadow:0 4px 18px rgba(43,46,131,.08)}
+.ruta .pt b{display:block;font-size:30px}.ruta .pt span{font-size:19px;color:var(--su)}
+.ruta .fl{font-size:40px;color:var(--na);font-weight:900}
+.nota{font-size:16px;color:var(--su);margin-top:26px}
+.l.az .nota,.l.os .nota{color:rgba(255,255,255,.65)}
+.firma{font-size:22px;margin-top:40px;opacity:.9}
+.marca{display:flex;align-items:center;gap:14px;font-weight:900;letter-spacing:.2em;font-size:18px;margin-bottom:34px}
+.marca img{width:56px;height:56px;border-radius:14px}
+.n{position:absolute;right:26px;bottom:20px;font-size:15px;font-weight:700;opacity:.45}
+/* fuera de pantalla completa: barra de ayuda; en pantalla completa no hay nada más que la lámina */
+#barra{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;align-items:center;padding:10px;font-size:14px;color:#c9cbef;z-index:5}
+#barra button{border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;font-size:14px}
+#barra button.pr{background:var(--na)}
+body.completa #barra{display:none}body.completa{cursor:none}
+</style></head><body>
+<div id="esc">
+
+<section class="l az centro" data-t="Portada">
+  <div class="marca e" style="justify-content:center"><img src="/pedir/icono-192.png" alt="">EL POTAJE</div>
+  <h1 class="e">Del producto<br>al modelo</h1>
+  <p class="sub e" style="margin-left:auto;margin-right:auto">Por qué existe El Potaje, por qué enchiladas<br>y cómo llegar más lejos con el mismo esfuerzo.</p>
+  <p class="firma e">Ricardo López Reyero · para el cónclave de El Potaje</p>
+</section>
+
+<section class="l centro" data-t="Esta idea es suya">
+  <div class="ceja e">ANTES DE EMPEZAR</div>
+  <p class="frase e">Esta idea no se me ocurrió a mí solo.</p>
+  <p class="sub e" style="margin:26px auto 0;text-align:center">Viene de años de amor, de trabajo y de todas las pláticas que ustedes han tenido sobre El Potaje. Ustedes la atrajeron; a mí me tocó traerla de regreso. Les tenía que llegar a ustedes.</p>
+</section>
+
+<section class="l" data-t="Lo que ya lograron">
+  <div class="ceja e">LO QUE YA LOGRARON</div>
+  <h2 class="e">El producto ya está.</h2>
+  <p class="sub e">Las he probado: son deliciosas, porque todo su enfoque ha estado en el producto. Y El Potaje son trabajadoras. Punto. Eso no se enseña.</p>
+  <div class="cols c3">
+    <div class="tj e"><span class="ic">🍲</span><b>Sabor de casa</b><span>Recetas que la gente reconoce y regresa a buscar.</span></div>
+    <div class="tj e"><span class="ic">💪</span><b>Trabajo de verdad</b><span>Dos sucursales y un CEDIS que ya funcionan.</span></div>
+    <div class="tj e"><span class="ic">❤️</span><b>Amor por lo que hacen</b><span>Se nota en cada plato.</span></div>
+  </div>
+</section>
+
+<section class="l" data-t="Producto y modelo">
+  <div class="ceja e">EL CAMBIO DE MIRADA</div>
+  <h2 class="e">Producto y modelo de negocio son dos cosas distintas.</h2>
+  <div class="cols c2">
+    <div class="tj e"><span class="ic">🍽️</span><b>El producto</b><span>¿Qué tan rico es? ¿Qué tan bien está hecho? Aquí ya llegaron muy lejos.</span></div>
+    <div class="tj e" style="outline:3px solid var(--na)"><span class="ic">⚙️</span><b>El modelo de negocio</b><span>¿Cómo llega a más gente, más rápido, sin que cueste el doble de trabajo? Aquí empieza esta plática.</span></div>
+  </div>
+</section>
+
+<section class="l os centro" data-t="Frase: el mismo esfuerzo">
+  <p class="frase e">Con un buen modelo de negocio, el mismo esfuerzo llega mucho más lejos.</p>
+</section>
+
+<section class="l az centro" data-t="Por qué existe">
+  <div class="ceja e">POR QUÉ EXISTE EL POTAJE</div>
+  <p class="frase e">Que comer bien sea más fácil que comer mal.</p>
+  <p class="sub e" style="margin:26px auto 0;text-align:center">Todos deberíamos poder comer comida de alta calidad, segura y hecha como en casa, de la forma más cómoda posible. Si comer bien es lo más fácil, todos comemos mejor.</p>
+</section>
+
+<section class="l" data-t="La simpleza">
+  <div class="ceja e">LA SIMPLEZA</div>
+  <h2 class="e">Pocas cosas, muy bien hechas.</h2>
+  <div class="cols c3">
+    <div class="tj e"><div class="num">41 → 13</div><span>preparaciones en el CEDIS para el drive-thru. Menos cosas, menos errores, más velocidad.</span></div>
+    <div class="tj e"><div class="num">1</div><span>formato: todo para llevar, en bolsa cerrada con folio. Sin mesas, sin meseros.</span></div>
+    <div class="tj e"><div class="num">3 toques</div><span>para pedir en la app. Lo simple se entiende en un segundo.</span></div>
+  </div>
+  <p class="nota e">Los guisos de siempre siguen en las sucursales. El drive-thru es otra cosa: rapidez.</p>
+</section>
+
+<section class="l" data-t="Por qué enchiladas">
+  <div class="ceja e">¿POR QUÉ ENCHILADAS?</div>
+  <h2 class="e">De todo lo que hacen, es lo mejor para un modelo.</h2>
+  <ul class="lista">
+    <li class="e"><i>🇲🇽</i><span><b>Es muy mexicano.</b> Nadie necesita que se lo expliquen.</span></li>
+    <li class="e"><i>😋</i><span><b>A todo mundo le gustan.</b> Niños, adultos, oficina, familia.</span></li>
+    <li class="e"><i>⚡</i><span><b>Se entiende en un segundo.</b> «Venden enchiladas». Listo.</span></li>
+    <li class="e"><i>🌱</i><span><b>Está poco explotado.</b> Esa es nuestra apuesta: que El Potaje sea el nombre de las enchiladas para llevar.</span></li>
+  </ul>
+</section>
+
+<section class="l" data-t="Los cuatro sabores">
+  <div class="ceja e">EL MENÚ</div>
+  <h2 class="e">Cuatro sabores. Con crema, queso y cebolla, o sin cebolla.</h2>
+  <div class="cols c4">
+    <div class="sab e" style="background:var(--roj)"><b>Rojas</b><span>de queso</span></div>
+    <div class="sab e" style="background:var(--ver)"><b>Verdes</b><span>de pollo</span></div>
+    <div class="sab e" style="background:var(--ent)"><b>Entomatadas</b><span>de queso</span></div>
+    <div class="sab e" style="background:var(--res)"><b>Verdes de res</b><span>falda deshebrada</span></div>
+  </div>
+</section>
+
+<section class="l" data-t="Para la casa primero">
+  <div class="ceja e">PARA LA CASA, PRIMERO</div>
+  <h2 class="e">Cada carro se lleva más.</h2>
+  <div class="cols c3">
+    <div class="tj e"><div class="num">8</div><b>Paquete de 8</b><span><span data-precio="pack.p8">$209</span> · una charola de un sabor</span></div>
+    <div class="tj e"><div class="num">16</div><b>Paquete de 16</b><span><span data-precio="pack.p16">$399</span> · dos charolas, uno o dos sabores</span></div>
+    <div class="tj e"><div class="num">🏠</div><b>Para la casa</b><span><span data-precio="pack.casa">$529</span> · 16 enchiladas, arroz y frijoles: comida para 5</span></div>
+  </div>
+  <p class="nota e">Estimación del proyecto: un pedido para la casa deja $370 en promedio, contra $231 del pedido promedio. Se confirma con el piloto.</p>
+</section>
+
+<section class="l" data-t="Lo que se suma">
+  <div class="ceja e">LO QUE SE SUMA AL PEDIDO</div>
+  <h2 class="e">Las enchiladas abren la puerta. Lo demás se suma solo.</h2>
+  <ul class="lista">
+    <li class="e"><i>🍚</i><span>Arroz y frijoles por litro <span data-precio="litro.l_arroz">$69</span></span></li>
+    <li class="e"><i>🥤</i><span>Aguas de jamaica y limón <span data-precio="extra.jamaica">$32</span></span></li>
+    <li class="e"><i>🌽</i><span>Torta de elote <span data-precio="extra.torta">$35</span></span></li>
+    <li class="e"><i>🟠</i><span>Combos que se ponen solos: Naranja <span data-precio="combo.naranja">$145</span> y Morado <span data-precio="combo.morado">$169</span></span></li>
+    <li class="e"><i>🌶️</i><span>Salsa, crema y queso extra, a un toque</span></li>
+    <li class="e"><i>🫙</i><span>Salsa por litro para la casa <span data-precio="litro.l_salsa_rojas">$79</span></span></li>
+  </ul>
+  <p class="nota e">La app sugiere lo que le va bien a cada pedido, sin presionar.</p>
+</section>
+
+<section class="l az" data-t="La app">
+  <div class="ceja e">LA APP · HECHA A LA MEDIDA</div>
+  <h2 class="e">Una app que trabaja para ustedes.</h2>
+  <div class="cols c3">
+    <div class="tj e"><span class="ic">👥</span><b>Pedidos grupales</b><span>Hasta 500 enchiladas, con descuento automático.</span></div>
+    <div class="tj e"><span class="ic">🔁</span><b>Recuerda los pedidos</b><span>Lo de siempre, en un toque.</span></div>
+    <div class="tj e"><span class="ic">📅</span><b>Pedir para el futuro</b><span>Hasta 15 días antes, a la hora que quieran.</span></div>
+    <div class="tj e"><span class="ic">💚</span><b>Programa de referidos</b><span>Quien invita gana saldo de cada pedido.</span></div>
+    <div class="tj e"><span class="ic">💬</span><b>Bot que levanta pedidos</b><span>Por chat y correo, solo, a cualquier hora.</span></div>
+    <div class="tj e"><span class="ic">💳</span><b>Pagos</b><span>Hoy al recoger. El cobro en línea es el siguiente paso.</span></div>
+  </div>
+</section>
+
+<section class="l" data-t="Pedidos grupales">
+  <div class="ceja e">PEDIDOS GRUPALES</div>
+  <h2 class="e">Oficinas, colegios, posadas: una cajita por persona.</h2>
+  <div class="cols c3">
+    <div class="niv e" style="background:#2B2E83"><div class="p"><span data-grupal="pc0">5</span> %</div><b>👥 Grupal</b><span>desde <span data-grupal="desde0">80</span> enchiladas</span></div>
+    <div class="niv e" style="background:#E67E22"><div class="p"><span data-grupal="pc1">8</span> %</div><b>🎉 Grupal grande</b><span>desde <span data-grupal="desde1">160</span> enchiladas</span></div>
+    <div class="niv e" style="background:#7D3C98"><div class="p"><span data-grupal="pc2">12</span> %</div><b>⭐ Preferencial</b><span>desde <span data-grupal="desde2">300</span> enchiladas</span></div>
+  </div>
+  <p class="nota e">Cajitas cerradas y etiquetadas, con sus salsas. Se reparte en minutos y se pide lo justo. Iguales en todas las sucursales.</p>
+</section>
+
+<section class="l" data-t="Referidos y bot">
+  <div class="ceja e">QUE LOS CLIENTES TRAIGAN CLIENTES</div>
+  <h2 class="e">El crecimiento que no cuesta anuncios.</h2>
+  <div class="cols c2">
+    <div class="tj e"><span class="ic">💚</span><b>Invita y gana</b><span>Cada quien comparte su liga con su nombre. Le queda el <span data-saldo="ref">3</span> % de cada pedido de quien invitó, en saldo para comer.</span></div>
+    <div class="tj e"><span class="ic">🤖</span><b>Un bot en todos lados</b><span>En la app, en la página y por correo; pronto por WhatsApp. Entiende «somos 40 personas», cotiza y deja el pedido listo.</span></div>
+  </div>
+</section>
+
+<section class="l" data-t="Es suyo">
+  <div class="ceja e">HECHO A LA MEDIDA</div>
+  <h2 class="e">No es un sistema rentado. Es suyo.</h2>
+  <p class="sub e">Desde su tablero cambian lo que se les antoje, sin pedirle permiso a nadie:</p>
+  <ul class="lista">
+    <li class="e"><i>🏷️</i><span>Precios, y distintos por sucursal si quieren</span></li>
+    <li class="e"><i>🚫</i><span>Lo que se agotó hoy</span></li>
+    <li class="e"><i>👥</i><span>Los descuentos grupales</span></li>
+    <li class="e"><i>📊</i><span>Pedidos en vivo y cuánto producir</span></li>
+  </ul>
+</section>
+
+<section class="l na centro" data-t="Frase: dos caminos">
+  <p class="frase e">Si no agregamos productos, quedan dos caminos.<small>Ser más rápidos. Y estar en más lugares.</small></p>
+</section>
+
+<section class="l" data-t="Más rápidos">
+  <div class="ceja e">CAMINO 1 · VELOCIDAD</div>
+  <h2 class="e">Pides y pasas.</h2>
+  <div class="cols c4">
+    <div class="tj e"><span class="ic">📱</span><b>Pides</b><span>En la app, el chat o el correo.</span></div>
+    <div class="tj e"><span class="ic">🕐</span><b>Eliges la hora</b><span>Hoy en 30 minutos o el día que quieras.</span></div>
+    <div class="tj e"><span class="ic">🔔</span><b>Te avisa</b><span>«Tu pedido está empacado y listo».</span></div>
+    <div class="tj e"><span class="ic">🚗</span><b>Llegas</b><span>Tocas «Llegué» y te lo llevan al carro.</span></div>
+  </div>
+</section>
+
+<section class="l" data-t="Más lugares">
+  <div class="ceja e">CAMINO 2 · UBICACIONES</div>
+  <h2 class="e">De camino a casa, en más ciudades.</h2>
+  <div class="ruta">
+    <div class="pt e"><b>Torreón</b><span>Primero: medir el piloto.</span></div><div class="fl e">→</div>
+    <div class="pt e"><b>Monterrey</b><span>Después, con su propia cocina.</span></div><div class="fl e">→</div>
+    <div class="pt e"><b>Saltillo</b><span>Surtida desde Monterrey.</span></div>
+  </div>
+  <p class="nota e">Del lado derecho de la avenida por donde la gente regresa a su casa, de 1 a 9 pm. La comida y la cena, resueltas. Cada punto se repite igual: carril, bahías y ventana de recoger.</p>
+</section>
+
+<section class="l os" data-t="Los números">
+  <div class="ceja e">LOS NÚMEROS, EN CORTO</div>
+  <h2 class="e">Lo que dicen las cuentas, y lo que falta probar.</h2>
+  <div class="cols c3">
+    <div class="tj e"><div class="num">~$136 mil</div><span>de utilidad de operación al mes, escenario conservador de un local nuevo.</span></div>
+    <div class="tj e"><div class="num">$370</div><span>deja en promedio un pedido para la casa, contra $231 del pedido promedio.</span></div>
+    <div class="tj e"><div class="num">4 semanas</div><span>de piloto antes de construir nada.</span></div>
+  </div>
+  <p class="nota e">Son estimaciones, no ventas reales. Por eso primero se prueba.</p>
+</section>
+
+<section class="l" data-t="Qué sigue">
+  <div class="ceja e">QUÉ SIGUE</div>
+  <h2 class="e">Decidir con números, no con corazonadas.</h2>
+  <div class="cols c3">
+    <div class="tj e"><span class="ic">🧾</span><b>1 · Los tickets</b><span>Ocho semanas de ventas de Constitución y Torreón Jardín.</span></div>
+    <div class="tj e"><span class="ic">🧪</span><b>2 · El piloto</b><span>Cuatro semanas en un punto temporal, con el menú simple y la app.</span></div>
+    <div class="tj e"><span class="ic">✅</span><b>3 · La decisión</b><span>Si se cumple la meta, se diseña el local. Si no, se ajusta antes de invertir.</span></div>
+  </div>
+</section>
+
+<section class="l az centro" data-t="Cierre">
+  <p class="frase e">Ustedes ya hicieron lo más difícil: una comida deliciosa.<small>Ahora hagamos que llegue a mucha más gente.</small></p>
+  <p class="firma e">Que comer bien sea más fácil que comer mal.<br><b>Ricardo López Reyero</b></p>
+</section>
+
+</div>
+<div id="barra"><button id="bAnt" aria-label="Anterior">←</button><span id="bN"></span><button id="bSig" aria-label="Siguiente">→</button><button class="pr" id="bFs">Pantalla completa (F)</button></div>
+<script src="/pedir/catalogo.js"></script>
+<script>
+(function(){
+  // datos vivos del tablero
+  const M=self.MENU_POTAJE,AJ=self.AJUSTES_POTAJE||{};
+  if(M){const pes=n=>'$'+Math.round(n).toLocaleString('es-MX'),G=M.grupal(),sal=Object.assign({ref:3,tarjeta:2},AJ.saldo||{});
+    const pr=k=>{const[g,id]=k.split('.');if(g==='form')return(M.FORM[id]||{}).precio;if(g==='pack')return(M.PACK[id]||{}).precio;if(g==='combo')return(M.COMBO[id]||{}).precio;const l={litro:M.LITRO,extra:M.EXTRA,comp:M.COMP}[g];return l?(l.find(x=>x.id===id)||{}).precio:0;};
+    document.querySelectorAll('[data-precio]').forEach(e=>{const v=pr(e.dataset.precio);if(v)e.textContent=pes(v);});
+    document.querySelectorAll('[data-grupal]').forEach(e=>{const m=e.dataset.grupal.match(/^(desde|pc)(\d)$/);if(m)e.textContent=G.niveles[+m[2]][m[1]];});
+    document.querySelectorAll('[data-saldo]').forEach(e=>{e.textContent=sal[e.dataset.saldo];});}
+  // láminas
+  const L=[...document.querySelectorAll('.l')],esc=document.getElementById('esc');let i=0;
+  L.forEach((l,k)=>{const n=document.createElement('div');n.className='n';n.textContent=k+1;l.appendChild(n);});
+  const ajusta=()=>{const s=Math.min(innerWidth/1280,innerHeight/720)*(document.body.classList.contains('completa')?1:.9);esc.style.transform=`translate(-50%,-50%) scale(${s})`;};
+  const ir=n=>{i=(n+L.length)%L.length;L.forEach((l,k)=>l.classList.toggle('on',k===i));history.replaceState(null,'','#'+(i+1));document.getElementById('bN').textContent=(i+1)+' / '+L.length+' · '+L[i].dataset.t;};
+  addEventListener('keydown',e=>{const k=e.key;
+    if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();ir(i+1);}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();ir(i-1);}
+    else if(k==='Home')ir(0);else if(k==='End')ir(L.length-1);
+    else if(k==='f'||k==='F')fs();});
+  esc.addEventListener('click',e=>{if(e.target.closest('a'))return;ir(e.clientX<innerWidth/3?i-1:i+1);});
+  let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+  addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)ir(d<0?i+1:i-1);tx=null;});
+  const fs=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});};
+  document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('completa',!!document.fullscreenElement);ajusta();});
+  document.getElementById('bFs').onclick=fs;document.getElementById('bAnt').onclick=()=>ir(i-1);document.getElementById('bSig').onclick=()=>ir(i+1);
+  addEventListener('resize',ajusta);ajusta();ir(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+})();
+</script>
+</body></html>
