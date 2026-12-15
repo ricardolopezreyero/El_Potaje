@@ -8,12 +8,15 @@
 // GET /pedir/catalogo.js → el menú con los precios del tablero y lo agotado del día antepuestos (src/pedidos.js).
 // /api/agente/* → API para agentes de IA (src/agente.js) · /verificar/<token> → la liga del código por correo
 // /api/bot/web · /api/bot/whatsapp · correo entrante (email) → el bot de pedidos (src/canales.js, src/bot.js)
+// /api/presentacion/* y /correo/presentacion → «Mandar aplicación» de la lámina 17: correo formal a las dueñas, una sola vez (src/presentacion.js)
 // /pagar/<id> → checkout del pedido (publico/pagar/) · /agentes/ y /llms.txt → la guía para agentes de IA
 import { verificarPase } from "./verificar.js";
 import { bienvenida } from "./correo.js";
 import { pedidos, catalogo } from "./pedidos.js";
 import { agente, verificarLiga } from "./agente.js";
 import { canalWeb, canalWhatsApp, correoEntrante } from "./canales.js";
+import { presentacion, vistaPrevia } from "./presentacion.js";
+import { persona } from "./pedidos.js";
 
 const HOST = "elpotaje.capitaltorreon.com";
 const REMITENTE = "El Potaje <elpotaje@capitaltorreon.com>";
@@ -58,6 +61,8 @@ export default {
     if (u.pathname.startsWith("/verificar/")) return verificarLiga(env, u.pathname.split("/")[2]);
     if (u.pathname === "/api/bot/web" && req.method === "POST") return canalWeb(req, env, u);
     if (u.pathname === "/api/bot/whatsapp") return canalWhatsApp(req, env, u, ctx);
+    if (u.pathname.startsWith("/api/presentacion/")) return presentacion(req, env, u, persona);
+    if (u.pathname === "/correo/presentacion") return vistaPrevia();
     if (u.pathname.startsWith("/pagar/")) return env.ASSETS.fetch(new Request(new URL("/pagar/", req.url)));
     if (/^\/api\/(pedidos|saldo$|tablero\/|equipo\/|cocina\/|ventanilla\/|avisos\/)/.test(u.pathname)) { const r = await pedidos(req, env, u, ctx); if (r) return r; }
 

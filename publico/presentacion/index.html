@@ -101,6 +101,16 @@ b.fuerte{font-weight:900}
 .l.az .nota,.l.os .nota{color:rgba(255,255,255,.72)}
 .n{position:absolute;right:28px;bottom:20px;font-size:16px;font-weight:700;opacity:.4}
 /* fuera de pantalla completa: barra de ayuda. En pantalla completa no queda nada más que la lámina */
+/* «Mandar aplicación» (lámina 17): dos toques, una sola vez */
+.mandar{margin-top:40px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.mandar button{border:0;border-radius:999px;padding:20px 34px;font:800 26px/1 Roboto,Arial,sans-serif;background:#fff;color:var(--az);cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.16);transition:transform .15s,background .25s,color .25s}
+.mandar button:hover{transform:translateY(-2px)}
+.mandar button.armado{background:var(--az);color:#fff;animation:late 1s ease-in-out infinite}
+.mandar button.listo{background:#15803d;color:#fff;cursor:default;transform:none}
+.mandar button:disabled{cursor:default}
+.mandar small{font-size:21px;color:#fff;opacity:.95;min-height:26px}
+@keyframes late{50%{box-shadow:0 0 0 10px rgba(255,255,255,.28)}}
+body.completa.mueve{cursor:auto}body.completa .mandar button{cursor:pointer}body.vnotas .mandar{display:none}
 #barra{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;align-items:center;padding:10px;font-size:14px;color:#c9cbef;z-index:5}
 #barra button{border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;font-size:14px}
 #barra button.pr{background:var(--na)}
@@ -326,6 +336,7 @@ Les voy a enseñar lo que hace, una cosa a la vez.">
       <div class="ceja e">La app</div>
       <h2 class="e" style="font-size:70px">Una app hecha a la medida de El Potaje.</h2>
       <p class="sub e">Se abre en el celular, sin descargar nada.</p>
+      <div class="mandar e"><button id="bMandar" type="button">✉️ Mandar aplicación</button><small id="mTx"></small></div>
     </div>
     <div class="fono der"><img src="img/app-bienvenida.webp" alt="Pantalla de bienvenida de la app"></div>
   </div>
@@ -580,6 +591,7 @@ Si quieren, escaneen el código con su celular y abran la app ustedes mismas.
     document.getElementById('nPaso').textContent=tot?(k<tot?`Clic ${k+1} de ${tot} pendiente`:'Todos los pasos a la vista'):'';
     document.getElementById('nTx').textContent=L[i].dataset.n||'';
     document.getElementById('nSig').textContent=i+1<L.length?L[i+1].dataset.t:'(fin: regresa a la portada)';
+    document.dispatchEvent(new Event('lamina'));
     if(avisar&&canal)canal.postMessage({i,k});};
   const sig=()=>{if(k<P[i].length)k++;else{i=(i+1)%L.length;k=0;}pinta(true);};
   const ant=()=>{if(k>0)k--;else if(i>0){i--;k=P[i].length;}pinta(true);};
@@ -591,7 +603,7 @@ Si quieren, escaneen el código con su celular y abran la app ustedes mismas.
     else if(t==='f'||t==='F'){if(!NOTAS)fs();}
     else if(t==='n'||t==='N'){if(!NOTAS)abreNotas();}
     else if(t==='b'||t==='B'||t==='.'){document.getElementById('negro').classList.toggle('on');}});
-  esc.addEventListener('click',e=>{if(e.target.closest('a'))return;(e.clientX<innerWidth/3?ant:sig)();});
+  esc.addEventListener('click',e=>{if(e.target.closest('a,button,.mandar'))return;(e.clientX<innerWidth/3?ant:sig)();});
   let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
   addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d<0?sig:ant)();tx=null;});
   const fs=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});};
@@ -603,8 +615,46 @@ Si quieren, escaneen el código con su celular y abran la app ustedes mismas.
   // reloj de la ventana de notas: cuenta desde que se abre (o se reinicia)
   let t0=Date.now();document.getElementById('nCero').onclick=()=>{t0=Date.now();};
   if(NOTAS){document.body.classList.add('vnotas');setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);document.getElementById('nReloj').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},1000);}
+  // ── «Mandar aplicación»: el correo formal a las dueñas. Primer toque arma, segundo toque (entre 0.35 y 8 s) manda. Una sola vez. ──
+  (function(){
+    const B=document.getElementById('bMandar'),T=document.getElementById('mTx');if(!B||NOTAS)return;
+    let pase='',armado=0,reloj=null,tratos=[],ya=false;
+    const pon=(t,c,sub)=>{B.textContent=t;B.className=c||'';T.textContent=sub||'';};
+    const fecha=t=>new Date(t).toLocaleString('es-MX',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
+    const nombres=()=>tratos.length>1?tratos.slice(0,-1).join(', ')+' y '+tratos[tratos.length-1]:(tratos[0]||'las dueñas');
+    const api=(r,op={})=>fetch(r,{...op,headers:{'content-type':'application/json',authorization:'Bearer '+pase}}).then(async x=>({s:x.status,d:await x.json().catch(()=>({}))}));
+    const enviado=e=>{ya=true;B.disabled=true;pon('✓ Aplicación enviada','listo','Se mandó a '+nombres()+' · '+fecha(e.t));};
+    async function estado(){
+      const L=window.LoginCT;pase=L&&L.pase?L.pase()||'':'';
+      if(!pase){pon('✉️ Mandar aplicación','','');B.dataset.entrar='1';return;}
+      delete B.dataset.entrar;
+      const r=await api('/api/presentacion/estado').catch(()=>({s:0,d:{}}));
+      if(r.s===200){tratos=r.d.tratos||[];if(r.d.enviado)enviado(r.d.enviado);}
+    }
+    function desarma(){armado=0;clearTimeout(reloj);if(!ya&&!B.disabled)pon('✉️ Mandar aplicación','','');}
+    document.addEventListener('lamina',()=>{if(armado)desarma();});
+    B.addEventListener('click',async e=>{
+      e.stopPropagation();if(ya||B.disabled)return;
+      if(B.dataset.entrar){if(window.LoginCT&&LoginCT.entrar){try{sessionStorage.setItem('potaje-lamina',String(L.indexOf(B.closest('.l'))+1));}catch(e){}LoginCT.entrar();}else pon('✉️ Mandar aplicación','','Sin conexión con el login.');return;}
+      const ahora=Date.now();
+      if(!armado){armado=ahora;pon('Toca otra vez para mandarla','armado','Va a '+nombres()+', una sola vez.');reloj=setTimeout(desarma,8000);return;}
+      if(ahora-armado<350)return;   // un rebote del clic no cuenta
+      clearTimeout(reloj);armado=0;B.disabled=true;pon('Mandando…','armado','');
+      const r=await api('/api/presentacion/mandar',{method:'POST',body:JSON.stringify({confirmo:'mandar'})}).catch(()=>({s:0,d:{}}));
+      B.disabled=false;
+      if(r.s===200&&(r.d.enviado||r.d.ya)){if(r.d.tratos)tratos=r.d.tratos;return enviado(r.d.enviado||{t:Date.now()});}
+      pon('✉️ Mandar aplicación','',r.s===401?'La sesión venció: entra otra vez.':r.s===403?'Esta cuenta no tiene permiso para mandarla.':'No salió. Intenta de nuevo en un momento.');
+      if(r.s===401)B.dataset.entrar='1';
+    });
+    const s=document.createElement('script');s.src='https://login.capitaltorreon.com/login.js';s.defer=true;
+    s.onload=()=>{estado();if(window.LoginCT&&LoginCT.al)LoginCT.al(()=>estado());};document.head.appendChild(s);
+    // en pantalla completa el cursor se esconde; aparece al mover el mouse
+    let tm=null;addEventListener('mousemove',()=>{document.body.classList.add('mueve');clearTimeout(tm);tm=setTimeout(()=>document.body.classList.remove('mueve'),2500);});
+  })();
   addEventListener('resize',ajusta);ajusta();
-  i=Math.min(L.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1));pinta(false);
+  // al volver de entrar con Google, regresa a la lámina donde estaba
+  let vuelta=0;try{if(/sesion=/.test(location.hash))vuelta=+sessionStorage.getItem('potaje-lamina')||0;sessionStorage.removeItem('potaje-lamina');}catch(e){}
+  i=Math.min(L.length-1,Math.max(0,(vuelta||parseInt(location.hash.slice(1))||1)-1));if(vuelta)k=P[i].length;pinta(false);
 })();
 </script>
 </body></html>

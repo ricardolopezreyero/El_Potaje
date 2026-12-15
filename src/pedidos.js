@@ -57,7 +57,7 @@ async function quien(pase, env, u) {
 export const FILOSOFIA_V = 1;
 const fijas = (env) => String(env.DUENAS || "").split(",").map((x) => x.trim().toLowerCase()).filter(correoOk);
 // quién llama y qué puede hacer
-async function persona(req, env, u) {
+export async function persona(req, env, u) {
   const pase = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const q = await quien(pase, env, u);
   if (!q || !q.email) return { error: json({ error: "sin sesión" }, 401) };

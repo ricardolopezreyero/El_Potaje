@@ -2,6 +2,7 @@
 // La página y la app son estáticas (./publico). El Worker atiende /api/*, /correo/* (correo de bienvenida) y /r/* (ligas de referido).
 // Secretos del Worker: RESEND_API_KEY (solo envío, dominio capitaltorreon.com), PRUEBA (para /api/bienvenida/prueba)
 // DUENAS (correos de Google con todos los permisos, separados por coma; desde el tablero se agregan más personas)
+// APP_DUENAS (JSON con trato, nombre y correo de quienes reciben «Mandar aplicación» de la presentación; no va en el repo)
 // y VAPID_PRIVADA (JWK de la llave privada de los avisos; la copia está en ~/.elpotaje-vapid.json, fuera del repo).
 // WhatsApp (cuando se conecte): WA_TOKEN, WA_NUMERO_ID, WA_VERIFICA y WA_SECRETO (ver src/canales.js).
 // Desplegar: env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler deploy
