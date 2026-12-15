@@ -21,6 +21,14 @@ export async function vivo(env, suc = "") {
   return { M, agotado };
 }
 
+// folio consecutivo por sucursal y día de recogida: #101, #102… (app, bot y agentes) y V-1, V-2… (ventanilla).
+// Lo da la base en un solo paso (INSERT … RETURNING): dos pedidos al mismo tiempo nunca reciben el mismo número.
+export async function nuevoFolio(env, suc, recoge, drive = false) {
+  const k = (drive ? "drive:" : "") + suc + ":" + enTorreon(recoge).dia;
+  const r = await env.DB.prepare("INSERT INTO folios (k, n) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k, drive ? 1 : 101).first();
+  return String(r.n);
+}
+
 // fecha y hora de Torreón de un instante
 export const enTorreon = (ms) => { const d = new Date(ms - TZ); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), dow: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes(), dia: d.toISOString().slice(0, 10) }; };
 export const deTorreon = (dia, min) => Date.parse(dia + "T00:00:00Z") + min * 6e4 + TZ;   // «2026-12-18», 870 → ms
@@ -35,12 +43,14 @@ export function cuandoTx(ms) {
 const abiertoDia = (t) => M.HORARIO.dias.includes(t.dow) && !M.HORARIO.cerrado.includes(String(t.m).padStart(2, "0") + "-" + String(t.d).padStart(2, "0"));
 
 // ¿se puede recoger a esa hora? grupal: con anticipación
-export function revisarHora(recoge, grupal) {
+// minimo: minutos de preparación que se exigen (el bot y los agentes, 30; la app, los suyos); dice: los que se le dicen a la persona
+export function revisarHora(recoge, grupal, minimo = PREP_MIN, dice = minimo) {
   const G = M.grupal(), ahora = Date.now();
   if (!(recoge > 0)) return "Falta el día y la hora en que pasan.";
   const t = enTorreon(recoge), h = enTorreon(ahora), dias = diasEntre(h.dia, t.dia);
-  if (recoge < ahora + PREP_MIN * 6e4) return "Esa hora ya no alcanza: se necesitan al menos " + PREP_MIN + " minutos.";
+  if (recoge < ahora + minimo * 6e4) return "Esa hora ya no alcanza: se necesitan al menos " + dice + " minutos para tenerlo listo.";
   if (dias > 15) return "Se puede pedir hasta con 15 días de anticipación.";
+  if (M.HORARIO.cerrado.includes(String(t.m).padStart(2, "0") + "-" + String(t.d).padStart(2, "0"))) return "El " + t.d + " de " + MESES[t.m - 1] + " no abrimos: es día festivo. Elige otro día.";
   if (!abiertoDia(t)) return "Ese día no abrimos: lunes a sábado, de " + hm(M.HORARIO.abre) + " a " + hm(M.HORARIO.cierra) + ".";
   if (t.min < M.HORARIO.abre || t.min > M.HORARIO.cierra) return "A esa hora está cerrado: se recoge de " + hm(M.HORARIO.abre) + " a " + hm(M.HORARIO.cierra) + ".";
   if (grupal && dias < G.dias) return "Los pedidos grupales se piden con " + G.dias + " días de anticipación: desde el " + primerDiaGrupal() + ".";
@@ -54,7 +64,10 @@ export function primerDiaGrupal() {
 
 // items: {id: cantidad} o [{id, cantidad}]. Devuelve el pedido limpio y su cuenta, con los errores en palabras.
 export const ponSucursal = (suc) => M.aplicar(AJ_VIVO, suc || "");
-export function cotizar(items, recoge, suc = "") {
+// ¿esa sucursal ya recibe pedidos? («Próximamente» no)
+export const sucursalAbierta = (id) => M.SUC.some((s) => s.id === id && !s.off);
+// op.minimo / op.dice: la anticipación que se exige y la que se le dice a la persona (ver revisarHora)
+export function cotizar(items, recoge, suc = "", op = {}) {
   M.aplicar(AJ_VIVO, suc || "");
   const lista = Array.isArray(items) ? items.map((x) => [x && x.id, x && (x.cantidad ?? x.n)]) : Object.entries(items || {});
   const c = {}, errores = [];
@@ -74,7 +87,7 @@ export function cotizar(items, recoge, suc = "") {
   if (k.excede) errores.push("Hasta " + M.grupal().max + " enchiladas por pedido (lleva " + k.enc + "). Para más, divídanlo en dos pedidos.");
   const ag = Object.keys(c).filter((id) => M.agotadoEn(id));
   if (ag.length && recoge && enTorreon(recoge).dia === enTorreon(Date.now()).dia) errores.push("Hoy se acabó: " + ag.map((id) => M.CAT[id.split("@")[0]].nombre).join(", ") + ". Quítenlo o pidan para otro día.");
-  if (recoge !== undefined) { const e = revisarHora(recoge, !!k.grupal); if (e) errores.push(e); }
+  if (recoge !== undefined) { const e = revisarHora(recoge, !!k.grupal, op.minimo ?? PREP_MIN, op.dice ?? op.minimo ?? PREP_MIN); if (e) errores.push(e); }
   const lineas = Object.keys(c).map((id) => ({ id, nombre: M.CAT[id].mod ? "Sin cebolla (" + M.CAT[M.padreDe(id)].nombre + ")" : M.CAT[id].nombre, cantidad: c[id], precio: M.CAT[id].precio, importe: r2(M.CAT[id].precio * c[id]) }));
   const combos = [];
   if (k.mor) combos.push({ nombre: k.mor + " × Combo Morado", ahorro: r2(k.ahM) });

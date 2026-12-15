@@ -81,20 +81,22 @@ async function cargar() {
     if (V.vistosListos && listos.some((id) => !V.vistosListos.has(id))) campana(1);
     V.vistosListos = new Set(listos);
     $('turno').innerHTML = turnoHTML(V.turno); pintarEntregar();
-  } catch (e) { if (e.s === 401) location.reload(); }
+    vigilaLlegadas(d.pedidos); enLinea(true);
+  } catch (e) { if (e.s === 401) location.reload(); else enLinea(false); }
 }
 const cobra = porCobrar;
 function card(p, tipo) {
   const est = p.estado === 'listo' ? `<div class="est ok">Empacado por ${esc(p.prepara_nombre || '')} a las ${hm(p.listo_en)}</div>` : p.estado === 'preparando' ? `<div class="est prep">Lo está preparando ${esc(p.prepara_nombre || '')}</div>` : p.estado === 'entregado' ? `<div class="est">Entregado a las ${hm(p.entregado_en)}</div>` : '<div class="est">En cola de preparación</div>';
   const llego = p.canal === 'app' ? (p.llego ? `<div class="est rojo">Ya llegó${p.bahia ? ' · bahía ' + p.bahia : ''}</div>` : `<div class="est">Pasa a las ${hm(p.recoge)}</div>`) : '';
   let acc = '';
-  if (tipo === 'listo') acc = `<button class="btn ok" data-a="entregar">${cobra(p) ? 'Cobrar ' + pesos(p.total) + ' y entregar' : 'Entregar'}</button>` + (p.canal === 'app' && !p.llego ? '<button class="btn sec chico" data-a="llego">Llegó</button>' : '');
-  if (tipo === 'app') acc = '<button class="btn" data-a="llego">Llegó</button>';
+  const noLlego = puedeNoLlego(p) ? '<button class="btn mal chico" data-a="no_llego">No llegó</button>' : '';
+  if (tipo === 'listo') acc = `<button class="btn ok" data-a="entregar">${cobra(p) ? 'Cobrar ' + pesos2(aCobrar(p)) + ' y entregar' : 'Entregar'}</button>` + (p.canal === 'app' && !p.llego ? '<button class="btn sec chico" data-a="llego">Llegó</button>' : '') + noLlego;
+  if (tipo === 'app') acc = '<button class="btn" data-a="llego">Llegó</button>' + noLlego;
   if (tipo === 'prep' && p.canal === 'drive' && p.estado === 'nuevo') acc = '<button class="btn mal chico" data-a="cancelar">Cancelar</button>';
   if (tipo === 'hecho') acc = '<button class="btn sec chico" data-a="regresar">Deshacer</button>';
   const al = tipo === 'hecho' ? null : alertaDe(p);
   return `<article class="ped ${p.canal} ${p.estado === 'listo' ? 'listo' : ''} ${p.llego && p.estado === 'listo' ? 'llego' : ''} ${alertaClase(al)}" data-id="${p.id}">${alertaHTML(al)}<div class="cab"><span class="fo">${folioDe(p)}</span>${canalHTML(p)}</div>
-    <div class="quien">${esc(nombreDe(p))}</div>${llego}${est}${cobra(p) && tipo !== 'hecho' ? `<span class="cobrar">Por cobrar ${pesos(p.total)}</span>` : ''}
+    <div class="quien">${esc(nombreDe(p))}</div>${llego}${est}${cobra(p) && tipo !== 'hecho' ? `<span class="cobrar">Por cobrar ${pesos2(aCobrar(p))}</span>` : ''}
     <details><summary>Ver lo que lleva</summary>${lineasHTML(p.items)}</details>${acc ? `<div class="acc">${acc}</div>` : ''}</article>`;
 }
 function pintarEntregar() {
@@ -125,6 +127,7 @@ async function accion(a, id, extra = {}) {
     if (a === 'entregado') toast(`${folioDe(r.pedido)} entregado.`, [{ l: 'Deshacer', fn: () => accion('regresar', id) }], 7000);
     if (a === 'llego') toast(`Listo: preparación ya sabe que ${folioDe(r.pedido)} llegó.`);
     if (a === 'cancelar') toast(`${folioDe(r.pedido)} cancelado.`, [{ l: 'Deshacer', fn: () => accion('regresar', id) }], 7000);
+    if (a === 'no_llego') toast(`${folioDe(r.pedido)} cerrado: no llegó.`, [{ l: 'Deshacer', fn: () => accion('regresar', id) }], 9000);
   } catch (e) { toast(e.s === 409 ? 'Alguien más lo movió. Ya se actualizó.' : e.s === 403 ? 'No tienes permiso para esto.' : 'No se pudo: revisa el internet.'); cargar(); }
 }
 $('vEntregar').onclick = (e) => {
@@ -132,6 +135,7 @@ $('vEntregar').onclick = (e) => {
   if (b.dataset.a === 'llego') return hojaBahia(id);
   if (b.dataset.a === 'entregar') { const p = V.ped.find((x) => x.id === id); if (p) hojaEntrega(p, (cobrado) => accion('entregado', id, cobrado ? { cobrado } : {})); return; }
   if (b.dataset.a === 'cancelar' && !confirm('¿Cancelar este pedido de la ventanilla?')) return;
+  if (b.dataset.a === 'no_llego') { const p = V.ped.find((x) => x.id === id); if (!p || !confirmaNoLlego(p)) return; }
   b.disabled = true; accion(b.dataset.a, id);
 };
 $('tabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; V.tab = b.dataset.t; [...$('tabs').children].forEach((x) => x.classList.toggle('on', x === b)); $('vTomar').hidden = V.tab !== 'tomar'; $('vEntregar').hidden = V.tab !== 'entregar'; scrollTo(0, 0); };

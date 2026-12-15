@@ -31,7 +31,51 @@ function campana(veces = 2) {
   } catch (e) {}
   if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
 }
-addEventListener('pointerdown', () => { try { ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)(); ctxAudio.resume(); } catch (e) {} }, { once: true });
+// el navegador no deja sonar nada hasta el primer toque: mientras tanto, un aviso grande lo pide (después de recargar también)
+function despiertaSonido() { try { ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)(); return ctxAudio.resume().then(revisaSonido, revisaSonido); } catch (e) { revisaSonido(); } }
+addEventListener('pointerdown', despiertaSonido);
+function revisaSonido() {
+  const b = $('avisoSonido'); if (!b) return;
+  b.hidden = !EQ.yo || !EQ.sonido || !!(ctxAudio && ctxAudio.state === 'running');
+}
+
+// ── la pantalla no se apaga sola (Screen Wake Lock) mientras esté abierta ──
+let candado = null;
+async function pantallaDespierta() {
+  try {
+    if (!('wakeLock' in navigator)) return marcaDespierta(false);
+    if (!candado || candado.released) { candado = await navigator.wakeLock.request('screen'); candado.addEventListener('release', () => { if (!document.hidden) marcaDespierta(false); }); }
+    marcaDespierta(true);
+  } catch (e) { marcaDespierta(false); }
+}
+function marcaDespierta(ok) {
+  const b = $('bDespierta'); if (!b) return;
+  b.textContent = ok ? '☀️ Pantalla prendida' : '🌙 Se puede apagar'; b.classList.toggle('on', ok); b.classList.toggle('mal', !ok);
+  b.title = ok ? 'Esta pantalla no se apaga sola mientras esté abierta.' : 'Esta pantalla se puede apagar sola y entonces no suenan los pedidos. Toca para mantenerla prendida o quita el bloqueo automático en los ajustes de la tableta.';
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && EQ.yo) pantallaDespierta(); });
+
+// ── sin internet: una franja roja que no se puede pasar por alto, con la hora de la última actualización ──
+function enLinea(ok) {
+  const b = $('sinRed'); if (!b) return;
+  if (ok) { EQ.ultimaOk = Date.now(); EQ.fallas = 0; b.hidden = true; return; }
+  EQ.fallas = (EQ.fallas || 0) + 1; if (EQ.fallas < 2) return;   // una falla suelta no asusta a nadie
+  b.hidden = false; b.innerHTML = `📡 <b>Sin internet.</b> Los pedidos no se están actualizando${EQ.ultimaOk ? ' desde las ' + hm(EQ.ultimaOk) : ''}. Reintentando…`;
+}
+addEventListener('offline', () => { EQ.fallas = 1; enLinea(false); });
+
+// ── «Llegué»: cuando un cliente de la app llega a la bahía suena fuerte, y se repite cada 45 s mientras siga esperando ──
+function vigilaLlegadas(ps) {
+  const ahora = Date.now(), esperan = ps.filter((p) => p.canal === 'app' && p.llego && ['nuevo', 'preparando', 'listo'].includes(p.estado));
+  const nuevos = EQ.llegados ? esperan.filter((p) => !EQ.llegados.has(p.id)) : [];
+  EQ.llegados = new Set(esperan.map((p) => p.id));
+  if (nuevos.length) { campana(3); toast('🚗 ' + nuevos.map((p) => `${folioDe(p)} llegó${p.bahia ? ' a la bahía ' + p.bahia : ''}`).join(' · '), [], 8000); EQ.campanaT = ahora; return; }
+  if (esperan.length && ahora - (EQ.campanaT || 0) > 45e3) { campana(1); EQ.campanaT = ahora; }
+}
+
+// ── «No llegó»: un pedido de la app que nadie recogió 15 min después de su hora (o de otro día) se puede cerrar ──
+const puedeNoLlego = (p) => p.canal === 'app' && !p.llego && ['nuevo', 'preparando', 'listo'].includes(p.estado) && Date.now() > p.recoge + 15 * 60e3;
+const confirmaNoLlego = (p) => confirm(`¿Cerrar ${folioDe(p)} porque no llegó?\n\nNo cuenta como venta y sale de la cola. Si después sí llega, lo regresas con «Deshacer».`);
 
 // entrar: pide la cuenta de Google y revisa que tenga alguno de los permisos
 function puerta(titulo, texto, otra) {
@@ -58,7 +102,12 @@ async function entrar(nombre, permisos, alEntrar) {
   $('fSuc').innerHTML = sucs.map((s) => `<option value="${s.id}">${esc(s.nombre)}</option>`).join(''); $('fSuc').value = EQ.suc; $('fSuc').disabled = !!EQ.yo.suc;
   $('fSuc').onchange = (e) => { EQ.suc = e.target.value; localStorage.ep_eq_suc = EQ.suc; alEntrar(true); };
   $('bSonido').classList.toggle('on', EQ.sonido); $('bSonido').textContent = EQ.sonido ? '🔔 Sonido' : '🔕 Sin sonido';
-  $('bSonido').onclick = () => { EQ.sonido = !EQ.sonido; localStorage.ep_eq_sonido = EQ.sonido ? '1' : '0'; $('bSonido').classList.toggle('on', EQ.sonido); $('bSonido').textContent = EQ.sonido ? '🔔 Sonido' : '🔕 Sin sonido'; if (EQ.sonido) campana(1); };
+  $('bSonido').onclick = () => { EQ.sonido = !EQ.sonido; localStorage.ep_eq_sonido = EQ.sonido ? '1' : '0'; $('bSonido').classList.toggle('on', EQ.sonido); $('bSonido').textContent = EQ.sonido ? '🔔 Sonido' : '🔕 Sin sonido'; if (EQ.sonido) campana(1); revisaSonido(); };
+  // pantalla prendida, aviso de sonido y franja de internet: se arman una sola vez
+  if (!$('bDespierta')) { const b = document.createElement('button'); b.className = 'ib'; b.id = 'bDespierta'; b.type = 'button'; b.onclick = pantallaDespierta; $('bSonido').before(b); }
+  if (!$('avisoSonido')) { const a = document.createElement('button'); a.id = 'avisoSonido'; a.type = 'button'; a.className = 'aviso-sonido'; a.hidden = true; a.innerHTML = '🔔 <b>Toca aquí para prender el sonido</b> de los pedidos nuevos y de quien llega'; a.onclick = () => { Promise.resolve(despiertaSonido()).then(() => campana(1)); }; document.body.appendChild(a); }
+  if (!$('sinRed')) { const r = document.createElement('div'); r.id = 'sinRed'; r.className = 'sin-red'; r.hidden = true; r.setAttribute('role', 'alert'); document.body.appendChild(r); }
+  pantallaDespierta(); revisaSonido();
   alEntrar(false);
 }
 
@@ -123,13 +172,16 @@ function confirmables(p) {
 }
 const porCobrar = (p) => (p.canal === 'app' && !p.pagado) || p.pago === 'por cobrar';
 // antes de entregar: que sea el pedido correcto, que vayan los extras y, si falta, que se cobró
+// lo que se cobra en la ventanilla: el total menos el saldo que el cliente ya usó en la app
+const aCobrar = (p) => Math.round((p.total - (p.saldo_usado || 0)) * 100) / 100;
+const pesos2 = (v) => '$' + v.toLocaleString('es-MX', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
 function hojaEntrega(p, alConfirmar) {
   const extras = confirmables(p).filter((x) => x.extra), cobra = porCobrar(p);
   const quien = p.canal === 'drive' ? `Es <b>${esc(folioDe(p))} · ${esc(p.auto || 'ventanilla')}</b>` : `Le preguntaste su nombre y es <b>${esc(p.recoge_por || p.cliente || 'el cliente')}</b>, folio <b>${esc(folioDe(p))}</b>`;
   const ck = (k, html) => `<label class="ent-ck"><input type="checkbox" data-ck="${k}"><span>${html}</span></label>`;
   $('hoja').innerHTML = `<h3>Entregar ${esc(folioDe(p))}</h3><p>Confirma antes de entregar. Así no se va un pedido equivocado ni sin sus extras.</p>
     <div class="ent">${ck('quien', quien)}${extras.map((x, i) => ck('x' + i, x.k === 'cubiertos' ? 'Van <b>cubiertos y servilletas</b>' : `Va${x.n > 1 ? 'n' : ''} <b>${x.n > 1 ? x.n + '× ' : ''}${esc(x.t)}</b>${x.de ? ' <small>(para ' + esc(x.de) + ')</small>' : ''}`)).join('')}
-    ${cobra ? `<div class="ent-cobro"><b>Cobra ${pesos(p.total)}</b><div class="seg" id="entPago"><button data-c="efectivo">Cobré en efectivo</button><button data-c="tarjeta">Cobré con tarjeta</button></div></div>` : `<div class="ent-pagado">✓ Ya está pagado (${esc(p.canal === 'app' ? 'en la app' : p.pago || 'pagado')})</div>`}</div>
+    ${cobra ? `<div class="ent-cobro"><b>Cobra ${pesos2(aCobrar(p))}</b>${p.saldo_usado ? `<small style="display:block;font-weight:700;margin:2px 0 6px">Total ${pesos2(p.total)} · ya usó ${pesos2(p.saldo_usado)} de saldo en la app</small>` : ''}<div class="seg" id="entPago"><button data-c="efectivo">Cobré en efectivo</button><button data-c="tarjeta">Cobré con tarjeta</button></div></div>` : `<div class="ent-pagado">✓ Ya está pagado (${esc(p.canal === 'app' ? 'en la app' : p.pago || 'pagado')})</div>`}</div>
     <div class="acc" style="display:flex;gap:8px;margin-top:16px"><button class="btn sec" id="hCerrar">Cancelar</button><button class="btn ok" id="entOk" style="flex:1" disabled>Confirmar entrega</button></div>`;
   $('hoja').hidden = $('velo').hidden = false;
   let cobrado = '';

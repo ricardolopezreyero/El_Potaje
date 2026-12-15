@@ -140,6 +140,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .giro{width:20px;height:20px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:g .8s linear infinite;}
 @keyframes g{to{transform:rotate(360deg)}}
 .nota{font-size:.72rem;color:var(--su);text-align:center;margin-top:10px;line-height:1.5;}
+.nota.mal{font-size:.88rem;color:#b91c1c;font-weight:700;background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:10px 12px;}
+.nota.mal button{color:#b91c1c;text-decoration:underline;font-weight:900;font-size:inherit;}
 /* entrar */
 .entrar{min-height:calc(100vh - 30px);display:flex;flex-direction:column;justify-content:center;padding:30px 0;}
 .entrar .logo{flex-direction:column;gap:6px;margin-bottom:26px;}
@@ -502,7 +504,7 @@ body:has(#vPrimero:not([hidden])){background:#fff;}
 </style>
 </head>
 <body>
-<div class="demo">Modo prueba · no se cobra nada; el pedido llega al tablero de prueba</div>
+<div class="demo">Por ahora pagas al recoger: tarjeta, celular o efectivo</div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="sopera" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 50c0-14 12-24 26-24s26 10 26 24"/><circle cx="50" cy="20" r="5"/><path d="M16 50h68"/><path d="M22 56h56c0 16-12 26-28 26S22 72 22 56z"/><path d="M40 82l-3 8h26l-3-8"/><path d="M22 60c-8 0-10-8-4-10M78 60c8 0 10-8 4-10"/></g><g fill="currentColor"><circle cx="38" cy="66" r="3"/><circle cx="50" cy="69" r="3"/><circle cx="62" cy="66" r="3"/></g></symbol>
@@ -532,9 +534,9 @@ body:has(#vPrimero:not([hidden])){background:#fff;}
     <div class="sl gus">
       <div class="k">2 · TU MESA</div><h2>¿Para cuántos comes normalmente?</h2><p>Con esto te armamos el pedido de siempre en un toque.</p>
       <div class="gN" id="gN"><button data-gn="1"><b>1</b><small>Solo yo</small></button><button data-gn="2"><b>2</b><small>En pareja</small></button><button data-gn="4"><b>4</b><small>Familia chica</small></button><button data-gn="5"><b>5+</b><small>Toda la casa</small></button></div></div>
-    <div class="sl"><div class="ilu"><svg viewBox="0 0 240 200" aria-hidden="true"><g class="tarjeta"><rect x="30" y="34" width="176" height="110" rx="14" fill="#111827"/><rect x="50" y="56" width="32" height="24" rx="5" fill="#fbbf24"/><text class="num" x="50" y="114" font-size="13" fill="#fff" letter-spacing="1">1234 5678 9012 4242</text><text class="tok" x="50" y="114" font-size="13" fill="#fff" letter-spacing="1">•••• •••• •••• 4242</text><text x="50" y="132" font-size="9" fill="#9ca3af" letter-spacing="1.5">GUARDADA COMO TOKEN</text></g><g class="candado"><path d="M190 148v-12a14 14 0 0 1 28 0v12" stroke="#15803d" stroke-width="6" fill="none"/><rect x="180" y="146" width="48" height="40" rx="9" fill="#15803d" stroke="#fff" stroke-width="3"/><circle cx="204" cy="164" r="5" fill="#fff"/></g></svg></div>
-      <div class="k">3 · CÓMO PAGAS</div><h2>Paga sin sacar la cartera</h2><p>Guarda tu tarjeta una vez: queda como un <b>token</b> y nunca vemos su número. O paga en el local con tarjeta o celular. Aceptamos efectivo, pero te pedimos evitarlo: hace la fila más lenta para todos.</p>
-      <div class="formas"><span>💳 Tarjeta guardada</span><span>🏪 Tarjeta en el local</span><span>📱 Celular</span><span class="no">💵 Efectivo, mejor no</span></div>
+    <div class="sl"><div class="ilu"><svg viewBox="0 0 240 200" aria-hidden="true"><g class="tarjeta"><rect x="30" y="34" width="176" height="110" rx="14" fill="#111827"/><rect x="50" y="56" width="32" height="24" rx="5" fill="#fbbf24"/><text class="num" x="50" y="114" font-size="13" fill="#fff" letter-spacing="1">1234 5678 9012 4242</text><text class="tok" x="50" y="114" font-size="13" fill="#fff" letter-spacing="1">•••• •••• •••• 4242</text><text x="50" y="132" font-size="9" fill="#9ca3af" letter-spacing="1.5">TARJETA O CELULAR</text></g><g class="candado"><path d="M190 148v-12a14 14 0 0 1 28 0v12" stroke="#15803d" stroke-width="6" fill="none"/><rect x="180" y="146" width="48" height="40" rx="9" fill="#15803d" stroke="#fff" stroke-width="3"/><circle cx="204" cy="164" r="5" fill="#fff"/></g></svg></div>
+      <div class="k">3 · CÓMO PAGAS</div><h2>Pagas al recoger, sin bajarte</h2><p>Con tarjeta o celular desde tu carro. Aceptamos efectivo, pero te pedimos evitarlo: hace la fila más lenta para todos. Muy pronto también podrás pagar en la app.</p>
+      <div class="formas"><span>🏪 Tarjeta en el local</span><span>📱 Celular</span><span class="no">💵 Efectivo, mejor no</span></div>
       <p class="gana2" id="oGana"></p></div>
   </div>
   <div class="opie">
@@ -702,33 +704,40 @@ body:has(#vPrimero:not([hidden])){background:#fff;}
 <script src="/vendor/qrcode.js"></script>
 <script>
 // ═══ Datos ═══
-const PREP=15, PREP_M4=25;                       // minutos mínimos para tenerlo listo; la Comida para 4 pide más
+const PREP=15, PREP_M4=25;                       // minutos mínimos para tenerlo listo; la Comida para 4 pide más (el servidor usa los mismos)
+// El pago en la app todavía no existe (llega con Orkesta Pay): mientras sea false, todo se paga al recoger y no se muestra
+// ninguna tarjeta. El servidor tampoco le cree a la app que algo esté pagado: la ventanilla siempre cobra.
+const PAGO_EN_LINEA=false;
 const PASO=5;                                    // la barra se mueve de 5 en 5 minutos
 // el menú, los precios y lo que lleva cada cosa viven en /pedir/catalogo.js (lo comparte el tablero de las dueñas)
 
-// ═══ El pedido va al tablero de las dueñas (servidor); si no hay señal, se queda en el teléfono como siempre ═══
+// ═══ El pedido va a la sucursal (servidor) ANTES de decir «Listo» ═══
 function alServidor(ruta,d){const L=window.LoginCT,pase=L&&L.pase();if(!pase)return Promise.resolve(null);
   return fetch(ruta,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pase,...d})}).then(r=>r.ok||r.status===409?r.json():null).catch(()=>null);}
-function enviarPedido(p){alServidor('/api/pedidos',{pedido:{folio:p.folio,fecha:p.fecha,recoge:p.recoge,hora:p.hora,suc:p.suc,items:p.items,cubiertos:p.cubiertos,total:p.total,pagado:!!p.pagado,recogePor:p.recogePor||'',factura:!!p.factura,origen:p.origen||null,saldo:p.saldo||0,ref:S.pedidos.length<=1?refGuardado():null}}).then(d=>{if(d&&d.id){p.sid=d.id;if(S.mio&&typeof d.saldo==='number')S.mio.saldo=d.saldo;if(d.saldo_usado!==undefined&&d.saldo_usado!==p.saldo){p.saldo=d.saldo_usado;aviso('Tu saldo ya se había usado en otro pedido: este va sin saldo.');}localStorage.removeItem('potaje_ref');guardar();}
-  else if(d&&d.error==='saldo'){p.rechazo='saldo';guardar();aviso('Tu saldo ya se había usado en otro pedido: este no le llegó a El Potaje. Vuelve a pedirlo.');}
-  // se acabó algo mientras tenía la app abierta: el pedido no llega a la cocina y se le dice claro
-  else if(d&&d.error==='agotado'){p.rechazo='agotado';guardar();aviso('Hoy se acabó: '+d.ids.map(id=>(CAT[id.split('@')[0]]||{}).nombre||id).join(', ')+'. Este pedido no le llegó a El Potaje: pídelo para mañana u otro día.');clearTimeout(avisoT);avisoT=setTimeout(()=>$('aviso').classList.remove('si'),12000);}});}
+// manda el pedido y espera la respuesta (hasta 20 s). La clave del pedido hace que reintentarlo nunca lo duplique.
+async function mandarPedido(p){const L=window.LoginCT,pase=L&&L.pase&&L.pase();if(!pase)return{s:401,d:{}};
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+  try{const r=await fetch('/api/pedidos',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json'},body:JSON.stringify({pase,pedido:{clave:p.clave,recoge:p.recoge,suc:p.suc,items:p.items,cubiertos:p.cubiertos,recogePor:p.recogePor||'',factura:!!p.factura,origen:p.origen||null,saldo:p.saldo||0,ref:S.pedidos.some(x=>x.sid)?null:refGuardado()}})});
+    return{s:r.status,d:await r.json().catch(()=>({}))};}catch(e){return{s:0,d:{}};}finally{clearTimeout(t);}}
 // cómo va de verdad: lo mueve el equipo de preparación (nuevo · preparando · listo · entregado)
 async function refrescarEstados(){const L=window.LoginCT,pase=L&&L.pase&&L.pase();const ps=(S.pedidos||[]).filter(p=>p.sid&&p.recoge&&Date.now()<p.recoge+6*3600e3&&p.est!=='entregado'&&p.est!=='cancelado');
   if(!pase||!ps.length)return false;try{const r=await fetch('/api/pedidos/estado',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pase,ids:ps.map(p=>p.sid)})});if(!r.ok)return false;const d=await r.json();
-  let cambio=false;(d.pedidos||[]).forEach(x=>{const p=ps.find(q=>q.sid===x.id);if(p&&p.est!==x.estado){p.est=x.estado;p.listoEn=x.listo_en;cambio=true;}});if(cambio)guardar();return true;}catch(e){return false;}}
+  let cambio=false;(d.pedidos||[]).forEach(x=>{const p=ps.find(q=>q.sid===x.id);if(p&&p.est!==x.estado){p.est=x.estado;p.motivo=x.motivo||'';p.listoEn=x.listo_en;cambio=true;}});if(cambio)guardar();return true;}catch(e){return false;}}
 // «Avísame cuando esté listo»: suscribe este teléfono a los avisos (Web Push) para que llegue aunque la app esté cerrada
 async function suscribirAvisos(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window))return false;const L=window.LoginCT,pase=L&&L.pase&&L.pase();if(!pase)return false;
   const reg=await navigator.serviceWorker.ready,ll=(await (await fetch('/api/avisos/llave')).json()).llave;if(!ll)return false;
   const k=Uint8Array.from(atob(ll.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-ll.length%4)%4)),c=>c.charCodeAt(0));
   const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}));
   const r=await fetch('/api/avisos/suscribir',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pase,sub:sub.toJSON()})});return r.ok;}catch(e){return false;}}
-function avisarLlegue(p){if(p.sid)alServidor('/api/pedidos/llegue',{id:p.sid,bahia:+p.bahia});}
+// «Llegué»: si no llega al servidor, se dice y se puede volver a tocar
+function avisarLlegue(p,alFallar){if(!p.sid)return alFallar();alServidor('/api/pedidos/llegue',{id:p.sid,bahia:+p.bahia}).then(d=>{if(!d||!d.ok)alFallar();});}
 
 // ═══ Estado guardado ═══
 const LS='potaje_v1';
 const DEF={usuario:null,suc:'jardin',tarjeta:null,usarTarjeta:true,carrito:{},pedidos:[],zoom:1,instCerrado:0,cubiertos:false,repetido:null,recordatorios:[],onb:0,fiscal:null,factOn:false,bienvenida:0};
 const S=Object.assign({},DEF,JSON.parse(localStorage.getItem(LS)||'{}'));
+if(!PAGO_EN_LINEA)S.usarTarjeta=false;
+const tarjetaActiva=()=>!!(PAGO_EN_LINEA&&S.tarjeta&&S.usarTarjeta);
 const guardar=()=>{localStorage.setItem(LS,JSON.stringify(S));sucPrecios();};
 const regTodo=()=>{Object.keys(S.carrito||{}).forEach(reg);(S.pedidos||[]).forEach(p=>Object.keys(p.items||{}).forEach(reg));(S.recordatorios||[]).forEach(r=>Object.keys(r.items||{}).forEach(reg));};
 // cada sucursal puede tener sus precios: al cambiar de sucursal se vuelve a armar el menú con los suyos (los descuentos grupales no cambian)
@@ -827,13 +836,15 @@ function marcarOnb(){document.querySelectorAll('#oPistas .sl').forEach((s,i)=>s.
   $('oPuntos').innerHTML=Array.from({length:ONB_N},(_,i)=>`<button class="${i===oi?'on':''}" data-o="${i}" aria-label="Pantalla ${i+1}"></button>`).join('');
   const ult=oi===ONB_N-1;$('oSig').hidden=ult;$('oPago').hidden=!ult;$('oSaltar').hidden=ult;}
 function onbIr(i){oi=Math.max(0,Math.min(ONB_N-1,i));const p=$('oPistas');p.scrollTo({left:oi*p.clientWidth,behavior:'smooth'});marcarOnb();}
-function verOnb(){G();gToques=[];pintarGustos('g');pintarGN();$('oGana').innerHTML=`💚 Pagando con tarjeta en la app te regresa <b>${PC.tarjeta} % en saldo</b>. Y si alguien pide por tu liga, te queda <b>${PC.ref} %</b> de lo que compre.`;ver('vOnb');oi=0;$('oPistas').scrollLeft=0;marcarOnb();}
+function verOnb(){G();gToques=[];pintarGustos('g');pintarGN();$('oGana').innerHTML=PAGO_EN_LINEA?`💚 Pagando con tarjeta en la app te regresa <b>${PC.tarjeta} % en saldo</b>. Y si alguien pide por tu liga, te queda <b>${PC.ref} %</b> de lo que compre.`:`💚 Si alguien pide por tu liga, te queda el <b>${PC.ref} %</b> de lo que compre, en saldo para tus pedidos.`;ver('vOnb');oi=0;$('oPistas').scrollLeft=0;marcarOnb();}
 $('oPistas').addEventListener('scroll',()=>{const p=$('oPistas'),i=Math.round(p.scrollLeft/p.clientWidth);if(i!==oi){oi=i;marcarOnb();}},{passive:true});
 $('oSig').onclick=()=>onbIr(oi+1);
 $('oSaltar').onclick=()=>onbIr(ONB_N-1);   // saltar lleva a la de cómo pagas: esa sí se decide (los gustos quedan como venían)
 $('oPuntos').onclick=e=>{const b=e.target.closest('[data-o]');if(b)onbIr(+b.dataset.o);};
 addEventListener('keydown',e=>{if($('vOnb').hidden)return;if(e.key==='ArrowRight')onbIr(oi+1);if(e.key==='ArrowLeft')onbIr(oi-1);});
-$('oPago').onclick=e=>{const b=e.target.closest('[data-pago]');if(!b)return;const t=b.dataset.pago==='tarjeta';
+// sin pago en la app, el onboarding termina con un solo botón: se paga al recoger
+if(!PAGO_EN_LINEA)$('oPago').innerHTML='<button class="btn az" data-pago="local">Empezar a pedir</button>';
+$('oPago').onclick=e=>{const b=e.target.closest('[data-pago]');if(!b)return;const t=PAGO_EN_LINEA&&b.dataset.pago==='tarjeta';
   if(t&&!S.tarjeta)S.tarjeta={marca:'Visa',ult:'4242',token:'tok_demo_'+Date.now().toString(36)};
   S.usarTarjeta=t;S.onb=1;guardar();vibra();entrarApp();
   setTimeout(()=>aviso((t?'Tarjeta guardada como token: nunca vemos su número.':'Listo: pagas al recoger, con tarjeta o celular.')+(S.bienvenida===2?' Te mandamos una guía a tu correo.':'')),250);};
@@ -1056,19 +1067,23 @@ $('cCub').addEventListener('change',e=>{S.cubiertos=e.target.checked;guardar();p
 // saldo: solo se usa pagando con tarjeta en la app (el resto lo cobra la tarjeta); nunca es efectivo
 const r2=n=>Math.round(n*100)/100;
 const miSaldo=()=>S.mio&&S.mio.saldo>0?S.mio.saldo:0;
-const saldoUsable=(k=cuenta())=>S.tarjeta&&S.usarTarjeta&&S.usarSaldo!==false?Math.min(miSaldo(),k.total):0;
+// con pago en la app, el saldo se usa al pagar con tarjeta; mientras no exista, se descuenta y la ventanilla cobra el resto
+const saldoUsable=(k=cuenta())=>(PAGO_EN_LINEA?tarjetaActiva():true)&&S.usarSaldo!==false?Math.min(miSaldo(),k.total):0;
 function pintarPago(k=cuenta()){
-  const t=S.tarjeta, usar=!!(t&&S.usarTarjeta), usado=saldoUsable(k), sd=miSaldo();
-  $('lSaldo').hidden=!(usar&&sd>0);$('cSaldo').checked=S.usarSaldo!==false;
+  const t=S.tarjeta, usar=tarjetaActiva(), usado=saldoUsable(k), sd=miSaldo();
+  $('lPago').style.display=PAGO_EN_LINEA?'':'none';
+  $('lSaldo').hidden=!((PAGO_EN_LINEA?usar:true)&&sd>0);$('cSaldo').checked=S.usarSaldo!==false;
   $('saldoTx').innerHTML=`Usar mi saldo<span>Tienes ${pesos2(sd)}${usado?' · se descuentan '+pesos2(usado):''}</span>`;
   $('cTarj').checked=usar;
   $('pagoTx').innerHTML=t?`Pagar ahora con mi tarjeta<span class="tarj"><i></i>${t.marca} •••• ${t.ult}</span>`:`Pagar ahora con tarjeta<span>Toca para guardar una tarjeta (demostración)</span>`;
   const otraVez=S.repetido&&S.repetido===firma(S.carrito);
   $('bPedir').innerHTML=(otraVez?(usar?'Volver a pedir y pagar · ':'Volver a pedir · '):(usar?'Pagar y pedir · ':'Pedir y pasar por él · '))+pesos2(r2(k.total-usado));
+  $('pNota').classList.remove('mal');
+  if(!PAGO_EN_LINEA){$('pNota').textContent=`Pagas ${pesos2(r2(k.total-usado))} al recoger: tarjeta, celular o efectivo.`+(usado?` Ya te descontamos ${pesos2(usado)} de tu saldo.`:'');return;}
   $('pNota').textContent=usar?`Llegas, dices tu nombre y te vas. Ya está pagado. Te regresan ${pesos2(r2((k.total-usado)*PC.tarjeta/100))} de saldo (${PC.tarjeta} %).`:'Pagas al recoger: tarjeta, celular o efectivo.'+(sd?` Con tarjeta en la app usas tus ${pesos2(sd)} de saldo.`:` Con tarjeta en la app te regresa ${PC.tarjeta} % en saldo.`);
 }
 $('cSaldo').addEventListener('change',e=>{S.usarSaldo=e.target.checked;guardar();pintarPago();});
-$('cTarj').addEventListener('change',e=>{if(!S.tarjeta){S.tarjeta={marca:'Visa',ult:'4242',token:'tok_demo_'+Date.now().toString(36)};}S.usarTarjeta=e.target.checked;guardar();pintarPago();});
+$('cTarj').addEventListener('change',e=>{if(!PAGO_EN_LINEA)return;if(!S.tarjeta){S.tarjeta={marca:'Visa',ult:'4242',token:'tok_demo_'+Date.now().toString(36)};}S.usarTarjeta=e.target.checked;guardar();pintarPago();});
 
 $('bPedir').onclick=()=>pedir($('bPedir'),$('pNota'));
 async function pedir(b,nota){
@@ -1080,18 +1095,37 @@ async function pedir(b,nota){
   const w0=ventana(),agot=Object.keys(S.carrito).filter(id=>S.carrito[id]&&agotadoEn(id));
   if(w0.off===0&&agot.length){nota.textContent='Hoy se acabó: '+agot.map(id=>CAT[id.split('@')[0]].nombre).join(', ')+'. Quítalo o elige otro día.';return;}
   if(horaSel<w0.ini||horaSel>w0.fin){horaSel=w0.ini;if(hojaAbierta==='hPedido')pintarPedido();else pintarPrimero();nota.textContent='Esa hora ya no alcanza: la pasamos a '+alas(w0.ini)+'. Revísala y vuelve a tocar.';return;}
-  const usar=!!(S.tarjeta&&S.usarTarjeta), usado=saldoUsable(k);
-  b.disabled=true;b.innerHTML=`<span class="giro"></span>${usar?'Autorizando con tu tarjeta…':'Enviando tu pedido…'}`;
-  await new Promise(r=>setTimeout(r,usar?1300:800));   // simulación: aquí iría el cobro con el token y el envío a la cocina
-  const w=ventana();
+  const usar=tarjetaActiva(), usado=saldoUsable(k), w=ventana(), suc=SUC.find(s=>s.id===S.suc);
   const fr=new Date();fr.setDate(fr.getDate()+w.off);fr.setHours(0,horaSel,0,0);
-  const ped={folio:String(Math.floor(100+Math.random()*900)),fecha:Date.now(),dia:w.dia,dow:w.dow,hora:horaSel,recoge:fr.getTime(),suc:S.suc,items:{...S.carrito},cubiertos:!!S.cubiertos,total:k.total,pagado:usar,tarjeta:usar?S.tarjeta.ult:null,llegue:false,
-    recogePor:otro.on?otro.nom.trim():null,factura:S.factOn&&S.fiscal?S.fiscal.rfc:null,saldo:usado,gana:usar?r2((k.total-usado)*PC.tarjeta/100):0};
-  if(usado&&S.mio)S.mio.saldo=r2(S.mio.saldo-usado);
+  const recogePor=otro.on?otro.nom.trim():null;
+  // el mismo pedido (mismo carrito, sucursal, hora y quién recoge) conserva su clave: si se reintenta, el servidor no lo duplica
+  const huella=firma(S.carrito)+'|'+S.suc+'|'+fr.getTime()+'|'+(recogePor||'')+'|'+(S.cubiertos?1:0);
+  if(!S.pendiente||S.pendiente.h!==huella)S.pendiente={h:huella,clave:(self.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12))};
+  guardar();
+  const ped={clave:S.pendiente.clave,fecha:Date.now(),dia:w.dia,dow:w.dow,hora:horaSel,recoge:fr.getTime(),suc:S.suc,items:{...S.carrito},cubiertos:!!S.cubiertos,total:k.total,pagado:false,tarjeta:null,llegue:false,
+    recogePor,factura:S.factOn&&S.fiscal?S.fiscal.rfc:null,saldo:usado,gana:0};
   try{const og=JSON.parse(localStorage.getItem('potaje_origen')||'null');if(og)ped.origen=og;}catch(e){}
-  S.pedidos.unshift(ped);S.pedidos=S.pedidos.slice(0,20);enviarPedido(ped);S.carrito={};S.repetido=null;otro.on=false;otro.nom='';diaSel=0;guardar();
-  b.disabled=false;cerrar(true);history.replaceState(null,'');S.primero=1;guardar();
-  mostrarListo(ped);
+  const tx0=b.innerHTML;b.disabled=true;b.innerHTML=`<span class="giro"></span>Mandando tu pedido a ${esc(suc.nombre)}…`;nota.classList.remove('mal');nota.textContent='';
+  const {s,d}=await mandarPedido(ped);
+  b.disabled=false;
+  if(d&&d.id){
+    // llegó: el folio, el total y el saldo son los del servidor
+    ped.sid=d.id;ped.folio=String(d.folio||'');ped.total=d.total;ped.saldo=d.saldo_usado||0;ped.est='nuevo';
+    if(S.mio&&typeof d.saldo==='number')S.mio.saldo=d.saldo;
+    if(usado&&!ped.saldo)setTimeout(()=>aviso('Tu saldo ya se había usado en otro pedido: este va sin saldo.'),600);
+    localStorage.removeItem('potaje_ref');S.pendiente=null;
+    S.pedidos.unshift(ped);S.pedidos=S.pedidos.slice(0,20);S.carrito={};S.repetido=null;otro.on=false;otro.nom='';diaSel=0;guardar();
+    cerrar(true);history.replaceState(null,'');S.primero=1;guardar();
+    mostrarListo(ped);return;
+  }
+  // no llegó: no se dice «Listo», el pedido sigue armado y se dice exactamente qué pasó
+  b.innerHTML=tx0;vibra();nota.classList.add('mal');
+  const nombres=ids=>(ids||[]).map(id=>(CAT[id.split('@')[0]]||{}).nombre||id).join(', ');
+  if(s===401){nota.innerHTML='Tu sesión se venció. <button type="button" id="reEntrar">Entra otra vez</button> y vuelve a tocar: tu pedido sigue armado.';$('reEntrar').onclick=()=>{if(window.LoginCT)LoginCT.entrar();};}
+  else if(s===409&&d.error==='agotado')nota.textContent='Hoy se acabó: '+nombres(d.ids)+'. Quítalo o elige otro día.';
+  else if(s===400||s===429)nota.textContent=(d.detalle||'Revisa tu pedido y vuelve a tocar.');
+  else nota.textContent='Tu pedido no llegó a El Potaje: revisa tu señal y vuelve a tocar el botón. No se va a duplicar.';
+  nota.scrollIntoView({behavior:'smooth',block:'center'});
 }
 
 // ═══ Listo ═══
@@ -1103,7 +1137,7 @@ function mostrarListo(p){
   const suc=SUC.find(s=>s.id===p.suc), dia=p.recoge?diaDe(p.recoge):p.dia;
   $('lCuando').innerHTML=`Te esperamos <b>${dia==='Hoy'?'hoy':dia.toLowerCase()} a ${alas(p.hora)}</b><br>en <b>${suc.nombre}</b>`+(p.recogePor?`<br>Recoge <b>${esc(p.recogePor)}</b>`:'');
   $('lFolio').textContent='#'+p.folio;
-  $('lRes').innerHTML=`<div class="lin"><div class="q">${resumen(p.items)}<span>${p.cubiertos?'Con cubiertos y servilletas':'Sin cubiertos'}${p.factura?' · Factura a '+esc(p.factura):''}</span></div></div><div class="lin"><div class="q">${p.pagado?'Pagado con Visa •••• '+p.tarjeta+(p.saldo?' · '+pesos2(p.saldo)+' con saldo':''):'Pagas al recoger con tarjeta o celular'}</div><b>${pesos(p.total)}</b></div>`;
+  $('lRes').innerHTML=`<div class="lin"><div class="q">${resumen(p.items)}<span>${p.cubiertos?'Con cubiertos y servilletas':'Sin cubiertos'}${p.factura?' · Factura a '+esc(p.factura):''}</span></div></div><div class="lin"><div class="q">${p.pagado?'Pagado con tarjeta •••• '+p.tarjeta:'Pagas al recoger: tarjeta, celular o efectivo'}${p.saldo?`<span>Total ${pesos2(p.total)} · ya descontamos ${pesos2(p.saldo)} de tu saldo</span>`:''}</div><b>${pesos2(r2(p.total-(p.saldo||0)))}</b></div>`;
   pintarGana(p);
   let paso=0;
   const esHoy=()=>!p.recoge||diaDe(p.recoge)==='Hoy';
@@ -1134,20 +1168,21 @@ function mostrarListo(p){
     if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e.name==='AbortError')return;}}
     open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');};
   llegue();
-  $('bLlegue').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;p.llegue=Date.now();p.bahia=b.dataset.b;guardar();vibra();llegue();estado();avisarLlegue(p);};
-  // el estado lo avanza la cocina (aquí simulado): listo 5 minutos antes de su hora, o antes si avisó que va en camino o ya llegó
-  // con folio en el servidor manda lo que marca preparación; sin conexión, el estimado de siempre
-  const estado=()=>{const ahora=Date.now(),d=(ahora-p.fecha)/1000;
-    if(p.sid&&p.est){paso={nuevo:0,preparando:1,listo:2,entregado:2,cancelado:0}[p.est]??0;}
-    else{let listoEn=Math.max(p.fecha+90e3,(p.recoge||p.fecha)-5*60e3);if(p.eta)listoEn=Math.min(listoEn,Math.max(p.fecha+60e3,p.eta-60e3));
-    paso=(p.llegue&&ahora-p.llegue>30000)||ahora>=listoEn?2:(d>20?1:0);}
-    const tx=p.est==='listo'?`<b>Empacado y listo para entregar</b> en ${esc(suc.nombre)}. ${p.llegue?'Ya vamos a tu carro.':'Al llegar, toca «Llegué».'}`
-      :p.est==='entregado'?'<b>Entregado.</b> ¡Buen provecho!':p.est==='preparando'?'<b>Lo están preparando</b> en este momento.':p.est==='cancelado'?'Este pedido se canceló en la sucursal. Si fue un error, llámanos.':'';
+  $('bLlegue').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;p.llegue=Date.now();p.bahia=b.dataset.b;guardar();vibra();llegue();estado();
+    avisarLlegue(p,()=>{p.llegue=false;p.bahia=null;guardar();llegue();estado();aviso('No pudimos avisar que llegaste. Toca otra vez la bahía o dile tu folio a la ventanilla.');});};
+  // el estado lo avanza la cocina, nada más: sin respuesta del servidor no se inventa ningún avance
+  const estado=()=>{
+    paso=p.sid?({nuevo:0,preparando:1,listo:2,entregado:2,cancelado:0}[p.est]??0):0;
+    const tx=!p.sid?'Este pedido no llegó a la sucursal. Vuelve a pedirlo desde el menú.'
+      :p.est==='listo'?`<b>Empacado y listo para entregar</b> en ${esc(suc.nombre)}. ${p.llegue?'Ya vamos a tu carro.':'Al llegar, toca «Llegué».'}`
+      :p.est==='entregado'?'<b>Entregado.</b> ¡Buen provecho!':p.est==='preparando'?'<b>Lo están preparando</b> en este momento.'
+      :p.est==='cancelado'?(p.motivo==='no_llego'||p.motivo==='cierre'?'Este pedido se cerró porque no pasaste por él. Si fue un error, escríbenos en el chat.':'Este pedido se canceló en la sucursal. Si fue un error, escríbenos en el chat.')
+      :'<b>Recibido en la sucursal.</b> Te avisamos cuando empiecen a prepararlo.';
     $('lEstTx').hidden=!tx;$('lEstTx').innerHTML=tx;$('lEstTx').classList.toggle('prep',p.est==='preparando');
     [...$('lEstado').children].forEach((el,i)=>el.classList.toggle('on',i<=paso));
     if(paso>=2)notificar();avisaTx();camino();calif();};
   pintarRecu(p);instalable();
-  estado();clearInterval(reloj);let vuelta=0;reloj=setInterval(()=>{if(document.hidden)return;if(p.sid)refrescarEstados().then(estado);else estado();},4000);refrescarEstados().then(estado);
+  estado();clearInterval(reloj);reloj=setInterval(()=>{if(document.hidden)return;if(p.sid)refrescarEstados().then(estado);else estado();},4000);refrescarEstados().then(estado);
 }
 $('bOtra').onclick=()=>{clearInterval(reloj);S.primero=1;guardar();entrarMenu();};
 // ═══ Productos para compartir: liga bonita, emoji y color de cada uno ═══
@@ -1222,8 +1257,8 @@ $('cpCopiar').onclick=async()=>{const url=ligaDe(compPr);try{await navigator.cli
 // en «Listo»: lo que gana con este pedido y compartir lo que pidió
 function pintarGana(p){const pr=prodDe(Object.keys(p.items).map(id=>id.split('_')[0]).map(k=>PACK[k]?k:ENCH.find(e=>e.id===k)?k:null).find(Boolean)||'');
   $('lGana').hidden=false;
-  $('lGana').innerHTML=(p.gana?`💚 Al recogerlo te quedan <b>${pesos2(p.gana)} de saldo</b> por pagar con tarjeta en la app (${PC.tarjeta} %).`:`💚 Paga con tarjeta en la app y te regresa ${PC.tarjeta} % en saldo.`)+
-    `<br>Y si alguien pide por tu liga, te queda el <b>${PC.ref} %</b> de lo que compre.<button data-share="${pr.id}">Compartir ${esc(pr.id?pr.n:'El Potaje')} y ganar ${PC.ref} %</button>`;}
+  const ref=`Si alguien pide por tu liga, te queda el <b>${PC.ref} %</b> de lo que compre.<button data-share="${pr.id}">Compartir ${esc(pr.id?pr.n:'El Potaje')} y ganar ${PC.ref} %</button>`;
+  $('lGana').innerHTML=!PAGO_EN_LINEA?'💚 '+ref:(p.gana?`💚 Al recogerlo te quedan <b>${pesos2(p.gana)} de saldo</b> por pagar con tarjeta en la app (${PC.tarjeta} %).`:`💚 Paga con tarjeta en la app y te regresa ${PC.tarjeta} % en saldo.`)+'<br>Y s'+ref.slice(1);}
 
 // ═══ Primer pedido: la pre-app ═══
 // después del onboarding, quien nunca ha pedido ve una sola pantalla: su pedido armado, la hora y un botón
@@ -1245,15 +1280,15 @@ function pintarPrimero(){
   if(horaSel===null||!opc.includes(horaSel))horaSel=opc[0];
   $('prHora').innerHTML=opc.map((m,i)=>`<button data-prh="${m}" class="${m===horaSel?'on':''}">${i?hm(m):(w.off?w.dia+' · '+hm(m):'Lo antes posible · '+hm(m))}</button>`).join('');
   const suc=SUC.find(s=>s.id===S.suc);$('prSuc').innerHTML=`<div>📍 Recoges en <b>${esc(suc.nombre)}</b><br><span>${esc(suc.desc)}</span></div><em>Cambiar</em>`;
-  const usar=!!(S.tarjeta&&S.usarTarjeta),usado=saldoUsable(k);
-  $('prPago').innerHTML=usar?`<div>💳 Pagas ahora con <b>${S.tarjeta.marca} •••• ${S.tarjeta.ult}</b><br><span>${usado?'Usas '+pesos2(usado)+' de saldo · ':''}Te regresan ${pesos2(r2((k.total-usado)*PC.tarjeta/100))} de saldo (${PC.tarjeta} %)</span></div><em>Pagar al recoger</em>`
+  const usar=tarjetaActiva(),usado=saldoUsable(k);
+  $('prPago').innerHTML=!PAGO_EN_LINEA?`<div>🏪 Pagas al recoger<br><span>Con tarjeta, celular o efectivo${usado?' · usas '+pesos2(usado)+' de saldo':''}</span></div>`:usar?`<div>💳 Pagas ahora con <b>${S.tarjeta.marca} •••• ${S.tarjeta.ult}</b><br><span>${usado?'Usas '+pesos2(usado)+' de saldo · ':''}Te regresan ${pesos2(r2((k.total-usado)*PC.tarjeta/100))} de saldo (${PC.tarjeta} %)</span></div><em>Pagar al recoger</em>`
     :`<div>🏪 Pagas al recoger<br><span>Con tarjeta o celular. Con tarjeta en la app te regresa ${PC.tarjeta} %</span></div><em>Pagar ahora</em>`;
   $('prPedir').innerHTML=(usar?'Pagar y pedir · ':'Pedir · ')+pesos2(r2(k.total-usado));
   $('prNota').textContent=w.off?'Hoy ya no alcanza: queda para '+w.dia.toLowerCase()+'.':'Llegas, te estacionas en la bahía y te lo llevamos al carro.';}
 $('vPrimero').addEventListener('click',e=>{const f=e.target.closest('[data-prf]'),n=e.target.closest('[data-prn]'),h=e.target.closest('[data-prh]');
   if(f){prF=f.dataset.prf;if(prPr&&prPr.tipo==='ench')prPr=null;}else if(n){prN=+n.dataset.prn;if(prPr&&prPr.tipo==='pack')prPr=null;}else if(h)horaSel=+h.dataset.prh;else return;vibra();pintarPrimero();});
 $('prSuc').onclick=()=>{pintarSuc();abrir('hSuc');};
-$('prPago').onclick=()=>{if(!S.tarjeta)S.tarjeta={marca:'Visa',ult:'4242',token:'tok_demo_'+Date.now().toString(36)};S.usarTarjeta=!S.usarTarjeta;guardar();vibra();pintarPrimero();};
+$('prPago').onclick=()=>{if(!PAGO_EN_LINEA)return;if(!S.tarjeta)S.tarjeta={marca:'Visa',ult:'4242',token:'tok_demo_'+Date.now().toString(36)};S.usarTarjeta=!S.usarTarjeta;guardar();vibra();pintarPrimero();};
 $('prPedir').onclick=()=>pedir($('prPedir'),$('prNota'));
 $('prMenu').onclick=()=>{S.primero=1;guardar();entrarMenu();};
 
@@ -1284,12 +1319,12 @@ function pintarYo(){
   $('yoFact').textContent=S.fiscal?S.fiscal.rfc+' · '+S.fiscal.razon:'Se piden la primera vez que pidas factura';$('yoFactB').hidden=!S.fiscal;$('yoFactB').textContent='Borrar';
   $('yoSuc').textContent=SUC.find(s=>s.id===S.suc).nombre;$('yoGus').textContent=gustosTx();
   const m=S.mio,TIPO={referido:'3 % de',tarjeta:'Pagaste con tarjeta',uso:'Usado en un pedido',devolucion:'Devuelto (pedido cancelado)'};
-  $('yoSaldo').innerHTML=`<small>MI SALDO EN EL POTAJE</small><b>${pesos2(miSaldo())}</b><small>Se gana con ${PC.ref} % de lo que compran las personas que invitas y ${PC.tarjeta} % de lo que pagas con tarjeta en la app. Se usa para pagar parte de tu siguiente pedido; no se cambia por efectivo.</small>`+
+  $('yoSaldo').innerHTML=`<small>MI SALDO EN EL POTAJE</small><b>${pesos2(miSaldo())}</b><small>Se gana con ${PC.ref} % de lo que compran las personas que invitas${PAGO_EN_LINEA?` y ${PC.tarjeta} % de lo que pagas con tarjeta en la app`:''}. Se usa para pagar parte de tu siguiente pedido; no se cambia por efectivo.</small>`+
     (m&&m.personas?`<small>Has invitado a <b>${m.personas}</b> ${m.personas===1?'persona':'personas'}: te han dejado ${pesos2(m.ganado)}.</small>`:'')+
     (m&&m.movs&&m.movs.length?`<div class="movs">${m.movs.slice(0,5).map(x=>`<div><span>${x.tipo==='referido'?TIPO.referido+' '+esc(x.de||'tu referido'):TIPO[x.tipo]||x.tipo}</span><span>${x.monto>0?'+':''}${pesos2(x.monto)}</span></div>`).join('')}</div>`:'')+
     `<button data-share="">Compartir mi liga · ganar ${PC.ref} %</button>`;
   $('yoTarj').innerHTML=S.tarjeta?`<span class="tarj"><i></i>${S.tarjeta.marca} •••• ${S.tarjeta.ult} · demostración</span>`:'Ninguna';
-  $('yoTarjB').textContent=S.tarjeta?'Quitar':'Agregar';
+  $('yoTarjB').textContent=S.tarjeta?'Quitar':'Agregar';$('yoTarj').closest('.lin').style.display=PAGO_EN_LINEA?'':'none';
   $('yoRecu').innerHTML=S.recordatorios.length?S.recordatorios.map((r,i)=>`<div class="lin"><div class="q">Cada ${DIAS[r.dow]} a ${alas(r.hora)}<span>${resumen(r.items)}</span></div><button class="az-t" data-qr="${i}">Quitar</button></div>`).join(''):'<p class="sub">Al terminar un pedido puedes pedir que te lo recordemos cada semana.</p>';
   $('yoHist').innerHTML=S.pedidos.length?S.pedidos.map((p,i)=>`<div class="lin"><div class="q">${resumen(p.items)}<span>#${p.folio} · ${new Date(p.fecha).toLocaleDateString('es-MX',{day:'numeric',month:'short'})} · ${pesos(p.total)}</span></div><button class="az-t" data-rep="${i}">Repetir</button></div>`).join(''):'<p class="sub">Aquí aparecerán tus pedidos.</p>';
 }
@@ -1304,7 +1339,8 @@ $('yoHist').onclick=e=>{const b=e.target.closest('[data-rep]');if(b)repetir(S.pe
 const zoom=d=>{S.zoom=Math.min(1.3,Math.max(.9,Math.round((S.zoom+d)*100)/100));document.documentElement.style.setProperty('--z',S.zoom);guardar();};
 $('zMen').onclick=()=>zoom(-.1);$('zMas').onclick=()=>zoom(.1);
 // cerrar sesión borra todo lo de esta persona: el siguiente no ve su pedido, su tarjeta ni su historial
-$('bSalir').onclick=()=>{Object.assign(S,{usuario:null,tarjeta:null,carrito:{},pedidos:[],recordatorios:[],repetido:null,cubiertos:false,fiscal:null,factOn:false,onb:0,gustos:null,primero:0,mio:null});guardar();cerrar(true);history.replaceState(null,'');
+$('bSalir').onclick=()=>{Object.assign(S,{usuario:null,tarjeta:null,carrito:{},pedidos:[],recordatorios:[],repetido:null,cubiertos:false,fiscal:null,factOn:false,onb:0,gustos:null,primero:0,mio:null,pendiente:null});guardar();
+  ['potaje_chat_id','potaje_chat'].forEach(k=>localStorage.removeItem(k));cerrar(true);history.replaceState(null,'');
   if(window.LoginCT)LoginCT.salir();else ver('vEntrar');};
 
 const firma=it=>Object.keys(it).filter(k=>CAT[k]&&it[k]).sort().map(k=>k+':'+it[k]).join(',');
@@ -1340,7 +1376,7 @@ function fotoYo(){const u=S.usuario;if(!u)return '👤';const ini=esc(u.ini||(u.
   return u.foto?`<img src="${esc(u.foto.replace(/=s\d+(-[a-z0-9]+)*$/i,'=s384-c'))}" alt="" referrerpolicy="no-referrer" decoding="async" onerror="this.replaceWith(document.createTextNode('${ini}'))">`:ini;}
 function traerFoto(){if(window.LoginCT)LoginCT.entrar(true);}
 // pedido en curso: hasta arriba del menú mientras no lo califique o no pasen dos horas de su hora
-const vigente=p=>p&&p.recoge&&!p.calif&&Date.now()<p.recoge+2*3600e3;
+const vigente=p=>p&&p.sid&&p.est!=='cancelado'&&p.recoge&&!p.calif&&Date.now()<p.recoge+2*3600e3;
 function pintarEnCurso(){const p=S.pedidos.find(vigente);$('enCurso').hidden=!p;if(!p)return;const d=diaDe(p.recoge);
   const et={preparando:'LO ESTÁN PREPARANDO',listo:'EMPACADO Y LISTO',entregado:'ENTREGADO'}[p.est]||'TU PEDIDO EN CURSO';
   $('enCurso').innerHTML=`<i></i><span><small>${et} · #${p.folio}</small><b>${d==='Hoy'?'Hoy':d} a ${alas(p.hora)} · ${SUC.find(s=>s.id===p.suc).nombre}</b></span><em>Ver ›</em>`;

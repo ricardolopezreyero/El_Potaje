@@ -32,7 +32,7 @@ export async function canalWeb(req, env, u) {
   await env.DB.prepare("INSERT INTO limites (k, n, desde) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ?2 - limites.desde > 3600000 THEN 1 ELSE limites.n + 1 END, desde = CASE WHEN ?2 - limites.desde > 3600000 THEN ?2 ELSE limites.desde END").bind("web:" + ip, ahora).run();
   const q = await quienWeb(d.pase, env, u);
   const canal = d.donde === "app" ? "app" : "web";
-  const res = await conversar(env, { canal, contacto, texto, u, cuenta: q && q.email ? { email: q.email, sub: q.sub, name: q.name } : null });
+  const res = await conversar(env, { canal, contacto, texto, u, ip, cuenta: q && q.email ? { email: q.email, sub: q.sub, name: q.name } : null });
   return json({ respuesta: res.respuesta, html: aHTML(res.respuesta), pedidos: res.estado.pedidos || [] });
 }
 
@@ -106,6 +106,12 @@ export async function correoEntrante(message, env, ctx) {
   const raw = await new Response(message.raw).text();
   const c = textoDeCorreo(raw);
   if (c.auto || !c.texto) return;
+  // remitente falsificado: si el correo no pasa DMARC (o SPF), no se contesta (si no, el bot le escribiría a quien no escribió)
+  const aut = (raw.slice(0, 20000).match(/^Authentication-Results:[^\n]*(\n[ \t][^\n]*)*/gim) || []).join(" ").toLowerCase();
+  if (/dmarc=fail|spf=fail/.test(aut)) return;
+  // a lo más 20 correos al día por remitente y 400 en total: el bot no puede usarse para mandar correos a montones
+  const hoy = Date.now(), cuenta = async (k, n) => { const r = await env.DB.prepare("INSERT INTO limites (k, n, desde) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ?2 - limites.desde > 86400000 THEN 1 ELSE limites.n + 1 END, desde = CASE WHEN ?2 - limites.desde > 86400000 THEN ?2 ELSE limites.desde END RETURNING n").bind(k, hoy).first(); return r && r.n <= n; };
+  if (!(await cuenta("correo:" + de, 20)) || !(await cuenta("correo:todos", 400))) return;
   const r = await conversar(env, { canal: "correo", contacto: de, texto: (c.asunto && !/^re:/i.test(c.asunto) ? c.asunto + "\n" : "") + c.texto, u: new URL("https://" + HOST) });
   const html = `<!DOCTYPE html><html lang="es"><body style="margin:0;background:#f6f6fb;font-family:Roboto,Arial,sans-serif;color:#1d1f4f"><div style="max-width:560px;margin:0 auto;padding:24px 16px"><div style="background:#fff;border-radius:16px;padding:22px 20px;font-size:15px;line-height:1.5"><div style="font-weight:900;letter-spacing:.14em;color:#2B2E83;font-size:12px;margin-bottom:12px">EL POTAJE · PEDIDOS</div>${aHTML(r.respuesta)}</div><p style="font-size:12px;color:#888;text-align:center">Responde a este correo para seguir con tu pedido.</p></div></body></html>`;
   await mandarCorreo(env, { para: de, asunto: c.asunto ? (/^re:/i.test(c.asunto) ? c.asunto : "Re: " + c.asunto) : "Tu pedido en El Potaje", html, text: r.respuesta, tipo: "bot_correo", cabeceras: c.id ? { "In-Reply-To": c.id, References: c.id } : undefined });

@@ -40,6 +40,10 @@ Cómo trabaja:
 1. La persona escribe como lo diría: «2 paquetes de 16 rojas y verdes, uno sin cebolla, mañana a las 2 en Jardín».
 2. El bot contesta al momento con el pedido, el total, los combos, el descuento grupal y lo que falta.
 3. **Para aceptar el pedido pide un correo.** Ahí llega un código de 6 números y una liga «Verificar mi correo». Con eso se crea la cuenta (quien ya entró con Google en la app no necesita código).
+   - El código siempre se revisa: que alguien se haya verificado hoy no le sirve a otra persona que escriba su correo.
+   - La liga abre una página con «Sí, soy yo» y verifica solo al tocarlo, y solo la conversación que pidió el código. Los filtros de correo que abren ligas solos no verifican a nadie.
+   - Límites: 6 códigos al día por correo, 5 por conversación, 20 por IP y 300 en total. El correo entrante contesta hasta 20 al día por remitente (400 en total) y no contesta si el remitente no pasa SPF/DMARC.
+   - El tablero nunca guarda los códigos: en las conversaciones salen como ••••••.
 4. «confirmar» → el pedido entra a preparación con folio y la liga del checkout (/pagar/…).
 5. «cancelar pedido» lo cancela mientras no se empiece.
 

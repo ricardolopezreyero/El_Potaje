@@ -9,6 +9,7 @@
 // /api/agente/* → API para agentes de IA (src/agente.js) · /verificar/<token> → la liga del código por correo
 // /api/bot/web · /api/bot/whatsapp · correo entrante (email) → el bot de pedidos (src/canales.js, src/bot.js)
 // /api/presentacion/* y /correo/presentacion → «Mandar aplicación» de la lámina 17: correo formal a las dueñas, una sola vez (src/presentacion.js)
+// cron 06:15 UTC (00:15 de Torreón) → cierre del día: pedidos abiertos de días anteriores y datos vencidos (src/pedidos.js)
 // /pagar/<id> → checkout del pedido (publico/pagar/) · /agentes/ y /llms.txt → la guía para agentes de IA
 import { verificarPase } from "./verificar.js";
 import { bienvenida } from "./correo.js";
@@ -16,7 +17,7 @@ import { pedidos, catalogo } from "./pedidos.js";
 import { agente, verificarLiga } from "./agente.js";
 import { canalWeb, canalWhatsApp, correoEntrante } from "./canales.js";
 import { presentacion, vistaPrevia } from "./presentacion.js";
-import { persona } from "./pedidos.js";
+import { persona, cierreDelDia } from "./pedidos.js";
 
 const HOST = "elpotaje.capitaltorreon.com";
 const REMITENTE = "El Potaje <elpotaje@capitaltorreon.com>";
@@ -58,7 +59,7 @@ export default {
     if (u.pathname === "/pedir/catalogo.js") return catalogo(req, env);
     if (u.pathname.startsWith("/r/")) return liga(u, env);
     if (u.pathname.startsWith("/api/agente/")) return agente(req, env, u);
-    if (u.pathname.startsWith("/verificar/")) return verificarLiga(env, u.pathname.split("/")[2]);
+    if (u.pathname.startsWith("/verificar/")) return verificarLiga(env, u.pathname.split("/")[2], req.method);
     if (u.pathname === "/api/bot/web" && req.method === "POST") return canalWeb(req, env, u);
     if (u.pathname === "/api/bot/whatsapp") return canalWhatsApp(req, env, u, ctx);
     if (u.pathname.startsWith("/api/presentacion/")) return presentacion(req, env, u, persona);
@@ -98,4 +99,6 @@ export default {
   },
   // pedidos@elpotaje.capitaltorreon.com (Cloudflare Email Routing → este Worker): lo contesta el bot
   async email(message, env, ctx) { await correoEntrante(message, env, ctx); },
+  // cierre del día, todos los días a las 00:15 de Torreón (06:15 UTC): cierra lo que quedó abierto y borra lo vencido (src/pedidos.js)
+  async scheduled(evento, env, ctx) { ctx.waitUntil(cierreDelDia(env).then((r) => console.log("cierre del día", JSON.stringify(r)))); },
 };

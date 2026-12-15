@@ -143,7 +143,7 @@ function resumen(q, estado) {
 // ── la conversación ──
 const VACIO = { carrito: {}, correo: "", verificado: false, espera: "", suc: "", recoge: 0, recoge_por: "", pedidos: [], visto: false };
 // cuenta: {email, sub, name} cuando la persona ya entró con Google en la app o la página: no se le pide código
-export async function conversar(env, { canal, contacto, texto, nombre = "", u, cuenta = null }) {
+export async function conversar(env, { canal, contacto, texto, nombre = "", u, cuenta = null, ip = "" }) {
   await vivo(env);
   canal = String(canal); contacto = String(contacto).slice(0, 120); texto = String(texto || "").slice(0, 3000);
   const id = canal + ":" + contacto, ahora = Date.now();
@@ -159,8 +159,8 @@ export async function conversar(env, { canal, contacto, texto, nombre = "", u, c
   if (em) resto = resto.replace(sinAc(em[0]), " ").replace(/\bcorreo\s*:?/g, " ");
   if (em && canal !== "correo" && !(cuenta && cuenta.email) && em[0].toLowerCase() !== E.correo) {
     E.correo = em[0].toLowerCase(); E.verificado = false;
-    if (await verificadoReciente(env, E.correo)) E.verificado = true;
-    else { const r = await mandarCodigo(env, E.correo, { nombre: nombre || E.recoge_por, u }); if (r.ok) { E.espera = "codigo"; salida.push(`Te mandé un código de 6 números a *${E.correo}*. Escríbelo aquí para seguir (o toca «Verificar mi correo» en ese correo).` + (r.prueba_codigo ? ` [prueba: ${r.prueba_codigo}]` : "")); } else salida.push(r.error); }
+    if (await verificadoReciente(env, E.correo, id)) E.verificado = true;
+    else { const r = await mandarCodigo(env, E.correo, { conv: id, ip, u }); if (r.ok) { E.espera = "codigo"; salida.push(`Te mandé un código de 6 números a *${E.correo}*. Escríbelo aquí para seguir (o toca «Verificar mi correo» en ese correo).` + (r.prueba_codigo ? ` [prueba: ${r.prueba_codigo} · ${r.prueba_liga}]` : "")); } else salida.push(r.error); }
   }
   // el código
   const cm = resto.match(/(?:^|\D)(\d{6})(?:\D|$)/);
@@ -169,7 +169,7 @@ export async function conversar(env, { canal, contacto, texto, nombre = "", u, c
     const r = await revisarCodigo(env, E.correo, cm[1], { nombre: E.recoge_por || nombre, via: canal });
     if (r.ok) { E.verificado = true; E.espera = ""; salida.push(`✅ Correo verificado: ${E.correo}. Tu cuenta de El Potaje ya quedó.`); } else salida.push(r.error);
   }
-  if (E.correo && !E.verificado && await verificadoReciente(env, E.correo)) { E.verificado = true; E.espera = ""; salida.push(`✅ Correo verificado: ${E.correo}.`); }
+  if (E.correo && !E.verificado && await verificadoReciente(env, E.correo, id)) { E.verificado = true; E.espera = ""; salida.push(`✅ Correo verificado: ${E.correo}.`); }
 
   // comandos
   if (/\b(empezar de nuevo|borra(r)? todo|borrar (el )?pedido|reiniciar|nuevo pedido)\b/.test(t)) { E.carrito = {}; E.recoge = 0; salida.push("Listo, empezamos de cero. ¿Qué te preparamos?"); resto = ""; }
@@ -246,15 +246,17 @@ export async function conversar(env, { canal, contacto, texto, nombre = "", u, c
     : `¡Hola! Soy el asistente de pedidos de *El Potaje*. Para pedir rápido, copia esto, llénalo y mándalo:\n\n${TPL}\n\nO arma tu pedido aquí: https://${HOST}/pedir/\nEscribe *menú* para ver precios.`);
   // por correo: el código va en la respuesta
   if (canal === "correo" && E.correo && !E.verificado && tiene) {
-    const c = await nuevoCodigo(env, E.correo, { u });
+    const c = await nuevoCodigo(env, E.correo, { conv: id, u });
     if (c.ok) { E.espera = "codigo"; salida.push(`Para confirmar que este correo es tuyo, respóndenos con este código: *${c.codigo}*`); }
   }
   E.visto = true;
   const respuesta = salida.join("\n\n");
+  // lo que se guarda para el tablero nunca lleva los códigos de 6 números (ni el que escribe la persona ni el que manda el bot)
+  const sinCodigo = (x) => String(x).replace(/(^|\D)\d{6}(?!\d)/g, "$1••••••");
   await env.DB.batch([
     env.DB.prepare("INSERT INTO conversaciones (id, canal, contacto, correo, estado, creado, actualizado) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6) ON CONFLICT(id) DO UPDATE SET correo = ?4, estado = ?5, actualizado = ?6").bind(id, canal, contacto, E.correo, JSON.stringify(E), ahora),
-    env.DB.prepare("INSERT INTO mensajes_bot (conv, de, texto, creado) VALUES (?, 'cliente', ?, ?)").bind(id, texto, ahora),
-    env.DB.prepare("INSERT INTO mensajes_bot (conv, de, texto, creado) VALUES (?, 'bot', ?, ?)").bind(id, respuesta, ahora + 1),
+    env.DB.prepare("INSERT INTO mensajes_bot (conv, de, texto, creado) VALUES (?, 'cliente', ?, ?)").bind(id, sinCodigo(texto), ahora),
+    env.DB.prepare("INSERT INTO mensajes_bot (conv, de, texto, creado) VALUES (?, 'bot', ?, ?)").bind(id, sinCodigo(respuesta), ahora + 1),
   ]);
   return { respuesta, estado: E };
 }

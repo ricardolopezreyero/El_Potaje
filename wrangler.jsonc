@@ -17,6 +17,8 @@
   // llave pública de los avisos al teléfono (Web Push); la privada es el secreto VAPID_PRIVADA
   "vars": { "VAPID_PUBLICA": "BG2ef1o7qfJzoqUW67Dilo-Htiy3CYgWXuf3pV6uBKl3y2MgEDV7RYWRxclOjb6m0mpBzFQ1mhya38FmX8q7fwA" },
   "d1_databases": [{ "binding": "DB", "database_name": "elpotaje", "database_id": "5a8b6cb1-208b-4931-9aaf-ef7b9702c13c", "migrations_dir": "migraciones" }],
+  // cierre del día: todos los días a las 00:15 de Torreón (UTC−6) se cierra lo que quedó abierto y se borra lo vencido
+  "triggers": { "crons": ["15 6 * * *"] },
   "routes": [{ "pattern": "elpotaje.capitaltorreon.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false

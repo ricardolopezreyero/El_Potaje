@@ -9,9 +9,12 @@
 //   GET  /api/agente/pedido/<id>                → cómo va (con el mismo token)
 //   POST /api/agente/cancelar {id}              → cancela si todavía no se empieza (token)
 //   GET  /api/agente/pago/<id>                  → lo que muestra el checkout /pagar/<id> (sin datos personales más que el nombre de pila)
-//   GET  /verificar/<token>                     → la liga del correo: verifica con un toque
+//   GET  /verificar/<token>                     → la liga del correo: muestra «Sí, soy yo»; POST /verificar/<token> verifica.
+//     (Con GET no se verifica nada: los filtros de correo que abren las ligas solos no pueden verificar a nadie.)
+// Seguridad de la verificación: el código siempre se revisa (no hay «ya se verificó hoy»), y la liga solo verifica la
+// conversación que pidió el código. Límites: 6 códigos al día por correo, 5 por conversación, 20 por IP y 300 en total.
 // recoge: ms o ISO 8601 con zona («2026-12-18T14:30:00-06:00»). items: {id: cantidad} o [{id, cantidad}].
-import { vivo, cotizar, menuJSON, ligaArmada, cuandoTx, HOST } from "./menu.js";
+import { vivo, cotizar, menuJSON, ligaArmada, cuandoTx, HOST, nuevoFolio } from "./menu.js";
 
 const REMITENTE = "El Potaje <elpotaje@capitaltorreon.com>";
 const json = (d, s = 200) => new Response(JSON.stringify(d, null, 1), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" } });
@@ -45,25 +48,29 @@ async function limite(env, k, n, ventanaMs) {
 // ── código al correo ──
 // nuevoCodigo: crea y guarda el código (solo su huella) con sus límites; mandarCodigo además lo manda por correo.
 // El bot de correo usa nuevoCodigo directo: el código va en su misma respuesta.
-export async function nuevoCodigo(env, correo, { ip = "" } = {}) {
-  correo = String(correo || "").trim().toLowerCase();
+// conv: la conversación (o el agente) que lo pide; la liga del correo solo verifica esa conversación
+export async function nuevoCodigo(env, correo, { ip = "", conv = "" } = {}) {
+  correo = String(correo || "").trim().toLowerCase(); conv = String(conv || "").slice(0, 160);
   if (!correoOk(correo)) return { ok: false, error: "Ese correo no se ve bien. Escríbelo completo, como ana@gmail.com." };
   if (ip && !(await limite(env, "ip:" + ip, 20, 864e5))) return { ok: false, error: "Demasiados códigos desde aquí hoy. Intenta mañana." };
+  if (conv && !(await limite(env, "codigos:" + conv, 5, 864e5))) return { ok: false, error: "Ya mandamos varios códigos en esta conversación hoy. Intenta mañana." };
+  if (!(await limite(env, "codigos:todos", 300, 864e5))) return { ok: false, error: "Hoy ya no podemos mandar más códigos. Intenta mañana o pide en https://" + HOST + "/pedir/." };
   const ahora = Date.now(), v = await env.DB.prepare("SELECT * FROM verificaciones WHERE correo = ?").bind(correo).first();
   if (v && ahora - v.ultimo < 45e3) return { ok: false, error: "Ya te mandamos un código hace un momento. Revisa tu correo (y la carpeta de spam)." };
   const enVentana = v && ahora - v.ventana < 864e5, envios = enVentana ? v.envios : 0;
   if (envios >= 6) return { ok: false, error: "Ya mandamos 6 códigos a ese correo hoy. Intenta mañana." };
   const codigo = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)), token = azar(18);
-  await env.DB.prepare("INSERT INTO verificaciones (correo, huella, liga, vence, intentos, envios, ventana, ultimo, verificado) VALUES (?1, ?2, ?3, ?4, 0, ?5, ?6, ?7, NULL) ON CONFLICT(correo) DO UPDATE SET huella = ?2, liga = ?3, vence = ?4, intentos = 0, envios = ?5, ventana = ?6, ultimo = ?7, verificado = NULL")
-    .bind(correo, await huella(correo + ":" + codigo), await huella(token), ahora + 15 * 6e4, envios + 1, enVentana ? v.ventana : ahora, ahora).run();
+  await env.DB.prepare("INSERT INTO verificaciones (correo, huella, liga, vence, intentos, envios, ventana, ultimo, verificado, conv) VALUES (?1, ?2, ?3, ?4, 0, ?5, ?6, ?7, NULL, ?8) ON CONFLICT(correo) DO UPDATE SET huella = ?2, liga = ?3, vence = ?4, intentos = 0, envios = ?5, ventana = ?6, ultimo = ?7, verificado = NULL, conv = ?8")
+    .bind(correo, await huella(correo + ":" + codigo), await huella(token), ahora + 15 * 6e4, envios + 1, enVentana ? v.ventana : ahora, ahora, conv).run();
   return { ok: true, codigo, token };
 }
-export async function mandarCodigo(env, correo, { nombre = "", ip = "", u } = {}) {
+// el saludo no lleva nombre: quien pide el código podría escribir cualquier cosa y llegaría al correo de otra persona
+export async function mandarCodigo(env, correo, { ip = "", conv = "", u } = {}) {
   correo = String(correo || "").trim().toLowerCase();
-  const c = await nuevoCodigo(env, correo, { ip });
+  const c = await nuevoCodigo(env, correo, { ip, conv });
   if (!c.ok) return c;
   const { codigo, token } = c;
-  const liga = "https://" + HOST + "/verificar/" + token, saludo = nombre ? "Hola, " + limpio(nombre, 40).split(/\s+/)[0] + ":" : "Hola:";
+  const liga = "https://" + HOST + "/verificar/" + token, saludo = "Hola:";
   const html = `<!DOCTYPE html><html lang="es"><body style="margin:0;background:#f6f6fb;font-family:Roboto,Arial,sans-serif;color:#1d1f4f">
 <div style="max-width:480px;margin:0 auto;padding:28px 20px"><div style="background:#fff;border-radius:18px;padding:28px 24px;text-align:center">
 <div style="font-weight:900;letter-spacing:.14em;color:#2B2E83;font-size:13px">EL POTAJE</div>
@@ -85,7 +92,6 @@ export async function revisarCodigo(env, correo, codigo, { nombre = "", via = ""
   correo = String(correo || "").trim().toLowerCase(); codigo = String(codigo || "").replace(/\D/g, "");
   const v = await env.DB.prepare("SELECT * FROM verificaciones WHERE correo = ?").bind(correo).first();
   if (!v) return { ok: false, error: "Primero pide el código para ese correo." };
-  if (v.verificado && Date.now() - v.verificado < 864e5) { await alta(env, correo, nombre, via); return { ok: true }; }
   if (Date.now() > v.vence) return { ok: false, error: "Ese código ya venció. Pide otro." };
   if (v.intentos >= 5) return { ok: false, error: "Demasiados intentos. Pide otro código." };
   if ((await huella(correo + ":" + codigo)) !== v.huella) { await env.DB.prepare("UPDATE verificaciones SET intentos = intentos + 1 WHERE correo = ?").bind(correo).run(); return { ok: false, error: "Ese código no es. Revisa los 6 números del correo." }; }
@@ -97,10 +103,12 @@ async function alta(env, correo, nombre, via) {
   await env.DB.prepare("INSERT INTO clientes (correo, nombre, via, creado, verificado) VALUES (?1, ?2, ?3, ?4, ?4) ON CONFLICT(correo) DO UPDATE SET verificado = ?4, nombre = CASE WHEN ?2 <> '' THEN ?2 ELSE clientes.nombre END")
     .bind(correo, limpio(nombre, 80), via || "", Date.now()).run();
 }
-// ¿ese correo se verificó (con código o con la liga) en las últimas 24 h?
-export async function verificadoReciente(env, correo) {
-  const v = await env.DB.prepare("SELECT verificado FROM verificaciones WHERE correo = ?").bind(String(correo || "").toLowerCase()).first();
-  return !!(v && v.verificado && Date.now() - v.verificado < 864e5);
+// ¿esta conversación verificó ese correo (con la liga del correo) en las últimas 24 h? Otra conversación no cuenta:
+// escribir el correo de alguien que se verificó hoy ya no basta para pedir a su nombre.
+export async function verificadoReciente(env, correo, conv) {
+  if (!conv) return false;
+  const v = await env.DB.prepare("SELECT verificado, conv FROM verificaciones WHERE correo = ?").bind(String(correo || "").toLowerCase()).first();
+  return !!(v && v.verificado && v.conv === conv && Date.now() - v.verificado < 864e5);
 }
 
 // ── el pedido: lo usan el bot y la API ──
@@ -113,7 +121,7 @@ export async function crearPedido(env, { correo, sub: subG = "", nombre = "", it
   const hoy = await env.DB.prepare("SELECT COUNT(*) n FROM pedidos WHERE sub = ? AND creado > ?").bind(sub, Date.now() - 864e5).first();
   if (hoy && hoy.n >= 30) return { ok: false, errores: ["Demasiados pedidos de esta cuenta hoy."] };
   const cli = await env.DB.prepare("SELECT nombre FROM clientes WHERE correo = ?").bind(correo).first();
-  const id = crypto.randomUUID(), folio = String(100 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900)), ahora = Date.now();
+  const id = crypto.randomUUID(), folio = await nuevoFolio(env, suc, recoge), ahora = Date.now();
   await env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, canal, via, descuento, nivel, notas, telefono) VALUES (?,?,?,?,?,?,?,0,?,?,0,?,?,?,?,'nuevo',?,'app',?,?,?,?,?)")
     .bind(id, folio, ahora, recoge, suc, JSON.stringify(q.items), q.total, cubiertos ? 1 : 0, limpio(recoge_por, 40), JSON.stringify({ fuente: via, campana: "", anuncio: "" }), limpio(nombre || (cli && cli.nombre) || correo.split("@")[0], 80), correo, sub, ahora, via, q.grupal ? q.grupal.descuento : 0, q.grupal ? q.grupal.nombre : "", limpio(notas, 300), limpio(telefono, 20)).run();
   return { ok: true, id, folio, total: q.total, cotizacion: q, sucursal: SUCS[suc], recoge, cuando: cuandoTx(recoge), checkout: "https://" + HOST + "/pagar/" + id };
@@ -145,8 +153,9 @@ export async function agente(req, env, u) {
   }
 
   if (p === "/api/agente/correo" && m === "POST") {
-    const r = await mandarCodigo(env, d.correo, { nombre: d.nombre, ip, u });
-    return json(r.ok ? { enviado: true, siguiente: "Pide a la persona los 6 números que le llegaron y mándalos a /api/agente/verificar.", ...(r.prueba_codigo ? { prueba_codigo: r.prueba_codigo } : {}) } : { error: r.error }, r.ok ? 200 : 429);
+    if (!correoOk(String(d.correo || "").trim().toLowerCase())) return json({ error: "Ese correo no se ve bien. Escríbelo completo, como ana@gmail.com." }, 400);
+    const r = await mandarCodigo(env, d.correo, { ip, u });
+    return json(r.ok ? { enviado: true, siguiente: "Pide a la persona los 6 números que le llegaron y mándalos a /api/agente/verificar.", ...(r.prueba_codigo ? { prueba_codigo: r.prueba_codigo, prueba_liga: r.prueba_liga } : {}) } : { error: r.error }, r.ok ? 200 : 429);
   }
 
   if (p === "/api/agente/verificar" && m === "POST") {
@@ -192,13 +201,16 @@ export async function agente(req, env, u) {
   return json({ error: "No existe. La guía está en https://" + HOST + "/agentes/" }, 404);
 }
 
-// GET /verificar/<token>: la liga del correo
-export async function verificarLiga(env, token) {
-  const pag = (t, s) => new Response(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>El Potaje</title><meta name="robots" content="noindex"></head><body style="margin:0;background:#f6f6fb;font-family:Roboto,Arial,sans-serif;color:#1d1f4f;display:grid;place-items:center;min-height:100vh"><div style="background:#fff;border-radius:18px;padding:30px 26px;max-width:380px;text-align:center"><div style="font-weight:900;letter-spacing:.14em;color:#2B2E83;font-size:13px">EL POTAJE</div><h1 style="font-size:22px">${t}</h1><p style="color:#555">${s}</p></div></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+// /verificar/<token>: la liga del correo. GET solo muestra «Sí, soy yo» (los filtros que abren ligas solos no verifican nada);
+// el botón hace POST y ahí se verifica, solo para la conversación que pidió el código.
+export async function verificarLiga(env, token, metodo = "GET") {
+  const pag = (t, s, boton = "") => new Response(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>El Potaje · Verificar mi correo</title><meta name="robots" content="noindex"></head><body style="margin:0;background:#f6f6fb;font-family:Roboto,Arial,sans-serif;color:#1d1f4f;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box"><div style="background:#fff;border-radius:18px;padding:30px 26px;max-width:380px;text-align:center"><div style="font-weight:900;letter-spacing:.14em;color:#2B2E83;font-size:13px">EL POTAJE</div><h1 style="font-size:22px">${t}</h1><p style="color:#555;line-height:1.5">${s}</p>${boton}</div></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "referrer-policy": "no-referrer" } });
   if (!/^[0-9a-f]{36}$/.test(token || "")) return pag("Esa liga no sirve", "Pide otro código en el chat.");
   const h = await huella(token), v = await env.DB.prepare("SELECT correo, vence FROM verificaciones WHERE liga = ?").bind(h).first();
   if (!v || Date.now() > v.vence) return pag("Esa liga ya venció", "Pide otro código en el chat donde estás pidiendo.");
+  if (metodo !== "POST") return pag("¿Eres tú?", `Toca el botón para verificar <b>${v.correo.replace(/[&<>"']/g, "")}</b> y seguir con tu pedido.`,
+    `<form method="post" style="margin:20px 0 0"><button style="border:0;background:#E67E22;color:#fff;font-weight:800;font-size:16px;padding:15px 28px;border-radius:12px;cursor:pointer;font-family:inherit">Sí, soy yo · verificar</button></form><p style="font-size:12px;color:#888;margin:18px 0 0">Si tú no pediste este código, cierra esta página: sin tu toque nadie puede pedir a tu nombre.</p>`);
   await env.DB.prepare("UPDATE verificaciones SET verificado = ?, liga = NULL WHERE correo = ?").bind(Date.now(), v.correo).run();
   await alta(env, v.correo, "", "liga");
-  return pag("¡Listo! Tu correo quedó verificado", "Regresa al chat (WhatsApp o correo) y escribe cualquier cosa para seguir con tu pedido.");
+  return pag("¡Listo! Tu correo quedó verificado", "Regresa al chat (WhatsApp o la página) y escribe cualquier cosa para seguir con tu pedido.");
 }

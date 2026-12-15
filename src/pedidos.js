@@ -1,6 +1,10 @@
 // RLR · El Potaje · pedidos de la app y API del tablero de las dueñas — Ricardo López Reyero
 // App (con el pase del login de la casa):
-//   POST /api/pedidos         {pase, pedido}   → guarda el pedido (estado «nuevo») y devuelve su id
+//   POST /api/pedidos         {pase, pedido}   → guarda el pedido (estado «nuevo») y devuelve id, folio y total del servidor.
+//     El servidor lo revisa todo con el mismo menú que la app: sucursal abierta, día y hora de servicio, anticipación,
+//     productos que existen, agotados y total. El folio es consecutivo por sucursal y día (#101, #102…). pedido.clave
+//     (la inventa el teléfono) hace que reenviarlo tras un corte de señal regrese el mismo pedido y nunca lo duplique.
+//     El pago en línea todavía no existe: todo pedido de la app queda «por cobrar» y se cobra en la ventanilla.
 //   POST /api/pedidos/llegue  {pase, id, bahia} → «Llegué · bahía N» (solo quien hizo el pedido)
 //   POST /api/pedidos/estado  {pase, ids}      → cómo van sus pedidos (nuevo · preparando · listo · entregado)
 //   POST /api/avisos/suscribir {pase, sub}     → «Avísame cuando esté listo» (Web Push)
@@ -16,7 +20,9 @@
 //   Sin leer la versión vigente (FILOSOFIA_V), el resto de la API del equipo contesta 428.
 //   GET/PUT/DELETE /api/equipo/usuarios      → agregar, cambiar y quitar personas (permiso usuarios)
 //   GET  /api/cocina/pedidos?suc=&donde=     → los pedidos del día y lo pendiente, más quién está en turno
-//   POST /api/cocina/{tomar|siguiente|soltar|listo|entregado|regresar|llego|cancelar}  → el pedido avanza; «listo» le avisa al comensal
+//   POST /api/cocina/{tomar|siguiente|soltar|listo|entregado|regresar|llego|cancelar|no_llego}  → el pedido avanza; «listo» le avisa al comensal.
+//     «no_llego» cierra un pedido que nadie recogió (queda cancelado con motivo «no_llego», no cuenta como venta y devuelve el saldo usado).
+// Cierre del día (cron, 00:15 de Torreón): lo que quedó abierto de días anteriores se cierra con motivo «cierre» y se borran datos vencidos.
 //   POST /api/ventanilla/pedidos             → pedido de quien llega en persona al drive-thru (canal drive)
 // Tablero de las dueñas (permiso tablero salvo donde se dice):
 //   GET  /api/tablero/yo                     → quién es y si tiene acceso
@@ -33,7 +39,7 @@
 //   GET/PUT /api/tablero/precios_suc {precios_suc: {jardin: {...}}} → precios distintos por sucursal (PUT: permiso precios)
 import { verificarPase } from "./verificar.js";
 import { avisarListo } from "./avisos.js";
-import { vivo, cotizar, enTorreon } from "./menu.js";
+import { vivo, cotizar, enTorreon, sucursalAbierta, nuevoFolio } from "./menu.js";
 import { conversar, FORMATO } from "./bot.js";
 
 const HOST = "elpotaje.capitaltorreon.com";
@@ -83,12 +89,12 @@ function revisar(p) {
   const ks = Object.keys(p.items).slice(0, 60);
   for (const k of ks) { const n = Math.floor(Number(p.items[k])); if (/^[a-z0-9_@]{1,60}$/.test(k) && n > 0 && n <= 200) items[k] = n; }
   if (!Object.keys(items).length) return null;
-  const ahora = Date.now(), recoge = Number(p.recoge), total = Number(p.total);
+  // el total del teléfono no se usa: lo recalcula el servidor con cotizar(); solo se guarda como referencia si viene bien
+  const ahora = Date.now(), recoge = Number(p.recoge), total = Number(p.total) >= 0 && Number(p.total) < 200000 ? Number(p.total) : 0;
   if (!(recoge > ahora - 864e5 && recoge < ahora + 17 * 864e5)) return null;
-  if (!(total >= 0 && total < 200000)) return null;
   if (!SUCS.includes(p.suc)) return null;
   let origen = null; if (p.origen && typeof p.origen === "object") origen = JSON.stringify({ fuente: limpio(p.origen.fuente, 40), campana: limpio(p.origen.campana, 80), anuncio: limpio(p.origen.anuncio, 80) });
-  return { folio: limpio(p.folio, 8).replace(/\D/g, "") || "0", recoge, suc: p.suc, items: JSON.stringify(items), total: Math.round(total * 100) / 100, pagado: p.pagado ? 1 : 0, cubiertos: p.cubiertos ? 1 : 0, recoge_por: limpio(p.recogePor, 40), factura: p.factura ? 1 : 0, origen };
+  return { recoge, suc: p.suc, items: JSON.stringify(items), total: Math.round(total * 100) / 100, pagado: 0, cubiertos: p.cubiertos ? 1 : 0, recoge_por: limpio(p.recogePor, 40), factura: p.factura ? 1 : 0, origen };
 }
 
 const hoyTorreon = () => new Date(Date.now() - 6 * 36e5).toISOString().slice(0, 10);   // Torreón: UTC−6 todo el año
@@ -118,9 +124,10 @@ const fila = (r) => ({ ...r, items: JSON.parse(r.items || "{}"), origen: r.orige
 const nombreCorto = (a) => (String(a.nombre || a.email).replace(/^(ing|lic|dr|dra|mtro|mtra|arq|cp)\.?\s+/i, "").split(/\s+/)[0] || a.email).slice(0, 30);
 
 // cambiar el estado de un pedido, con su hora y quién; «listo» le avisa al comensal una sola vez
-async function mover(env, ctx, a, id, estado, cond = "") {
+async function mover(env, ctx, a, id, estado, cond = "", motivo = "") {
   const t = Date.now(), set = { preparando: ", prepara = COALESCE(prepara, ?1), prepara_nombre = COALESCE(prepara_nombre, ?2), tomado = COALESCE(tomado, ?3)", listo: ", listo_en = ?3, prepara = COALESCE(prepara, ?1), prepara_nombre = COALESCE(prepara_nombre, ?2)", entregado: ", entregado_en = ?3, entrega = ?1", nuevo: ", prepara = NULL, prepara_nombre = NULL, tomado = NULL", cancelado: "" }[estado];
-  const r = await env.DB.prepare(`UPDATE pedidos SET estado = ?4, cambio = ?3${set} WHERE id = ?5 AND (?6 = '' OR suc = ?6)${cond} RETURNING *`).bind(a.email, nombreCorto(a), t, estado, String(id || ""), a.suc).first();
+  // motivo: por qué se canceló (no_llego); al regresar a la cola se borra
+  const r = await env.DB.prepare(`UPDATE pedidos SET estado = ?4, cambio = ?3, motivo = CASE WHEN ?4 = 'cancelado' THEN ?7 WHEN ?4 = 'nuevo' THEN '' ELSE motivo END${set} WHERE id = ?5 AND (?6 = '' OR suc = ?6)${cond} RETURNING *`).bind(a.email, nombreCorto(a), t, estado, String(id || ""), a.suc, motivo).first();
   if (r && estado === "listo" && r.canal === "app") ctx.waitUntil(avisarListo(env, r.id));
   if (r) await ajustarSaldo(env, r);
   return r ? fila(r) : null;
@@ -159,6 +166,24 @@ async function codigoDe(env, q) {
   return null;
 }
 
+// ═══ Cierre del día (cron a las 00:15 de Torreón, ver wrangler.jsonc) ═══
+// Lo que quedó abierto de días anteriores (nadie lo marcó como entregado ni como «No llegó») se cierra con motivo «cierre»:
+// no encabeza la cola de mañana, no cuenta como venta y el saldo que se usó regresa. Además se borra lo vencido:
+// límites de más de 2 días, sesiones de agentes vencidas y verificaciones de correo de más de 30 días.
+export async function cierreDelDia(env) {
+  if (!env.DB) return { cerrados: 0 };
+  const ahora = Date.now();
+  const r = await env.DB.prepare("UPDATE pedidos SET estado = 'cancelado', motivo = 'cierre', cambio = ?1 WHERE estado IN ('nuevo','preparando','listo') AND recoge < ?2 RETURNING *").bind(ahora, torreon0(ahora)).all();
+  const cerrados = r.results || [];
+  for (const x of cerrados) await ajustarSaldo(env, x);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM limites WHERE desde < ?").bind(ahora - 2 * 864e5),
+    env.DB.prepare("DELETE FROM sesiones WHERE vence < ?").bind(ahora),
+    env.DB.prepare("DELETE FROM verificaciones WHERE ultimo < ?1 AND COALESCE(verificado, 0) < ?1").bind(ahora - 30 * 864e5),
+  ]);
+  return { cerrados: cerrados.length, folios: cerrados.map((x) => x.suc + " " + x.folio) };
+}
+
 const actual = async (env, id) => { const r = await env.DB.prepare("SELECT * FROM pedidos WHERE id = ?").bind(String(id || "")).first(); return r ? fila(r) : null; };
 
 export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
@@ -168,17 +193,25 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
   if (p === "/api/pedidos" && m === "POST") {
     const d = await req.json().catch(() => ({}));
     const q = await quien(d.pase, env, u); if (!q || !q.sub) return json({ error: "sin sesión" }, 401);
-    const x = revisar(d.pedido); if (!x) return json({ error: "pedido" }, 400);
-    // el total lo calcula el servidor con el mismo catálogo y los precios vivos (combos, sin cebolla y descuento grupal)
+    const P0 = d.pedido && typeof d.pedido === "object" ? d.pedido : {};
+    // ¿ya llegó este mismo pedido? (el teléfono lo reenvía con la misma clave si se cortó la señal): se regresa el que ya está
+    const clave = /^[a-z0-9-]{8,48}$/.test(String(P0.clave || "")) ? String(P0.clave) : null;
+    const yaEsta = async () => { if (!clave) return null; const y = await env.DB.prepare("SELECT id, folio, total, saldo_usado, ref FROM pedidos WHERE sub = ? AND clave = ?").bind(q.sub, clave).first(); return y ? json({ id: y.id, folio: y.folio, total: y.total, saldo_usado: y.saldo_usado, referido: !!y.ref, saldo: await saldoDe(env, q.sub), repetido: true }) : null; };
+    const repetido = await yaEsta(); if (repetido) return repetido;
+    const x = revisar(P0); if (!x) return json({ error: "pedido", detalle: "El pedido llegó incompleto. Vuelve a armarlo." }, 400);
     await vivo(env);
-    const cq = cotizar(JSON.parse(x.items), undefined, x.suc);
-    if (cq.k.excede) return json({ error: "grupal", detalle: cq.errores.join(" ") }, 400);
-    if (cq.k.grupal) { const G = globalThis.MENU_POTAJE.grupal(), dd = Math.round((Date.parse(enTorreon(x.recoge).dia) - Date.parse(enTorreon(Date.now()).dia)) / 864e5); if (dd < G.dias) return json({ error: "grupal", detalle: "Los pedidos grupales se piden con " + G.dias + " días de anticipación." }, 400); }
-    x.items = JSON.stringify(cq.items); x.total = cq.total; x.descuento = cq.grupal ? cq.grupal.descuento : 0; x.nivel = cq.grupal ? cq.grupal.nombre : "";
+    if (!sucursalAbierta(x.suc)) return json({ error: "sucursal", detalle: "Esa sucursal todavía no recibe pedidos. Elige otra." }, 400);
+    // el total y las reglas los pone el servidor con el mismo catálogo y los precios vivos (combos, sin cebolla y descuento grupal).
+    // Anticipación: la de la app (15 min; 25 con Comida para 4), con 2 min de gracia por lo que tarda en llegar.
+    const prep = Object.keys(JSON.parse(x.items)).some((k) => k.startsWith("m4_")) ? 25 : 15;
+    const cq = cotizar(JSON.parse(x.items), x.recoge, x.suc, { minimo: prep - 2, dice: prep });
     const ag = await leer(env, "agotado", { fecha: "", ids: [] });
-    if (ag.fecha === diaTorreon(x.recoge)) { const s_ = new Set(ag.ids), malos = Object.keys(JSON.parse(x.items)).filter((k) => llevaAgotado(k, s_)); if (malos.length) return json({ error: "agotado", ids: malos }, 409); }
+    if (ag.fecha === diaTorreon(x.recoge)) { const s_ = new Set(ag.ids), malos = Object.keys(cq.items).filter((k) => llevaAgotado(k, s_)); if (malos.length) return json({ error: "agotado", ids: malos }, 409); }
+    if (!cq.ok) return json({ error: cq.k.excede || cq.k.grupal ? "grupal" : "pedido", detalle: cq.errores.join(" ") }, 400);
+    x.items = JSON.stringify(cq.items); x.total = cq.total; x.descuento = cq.grupal ? cq.grupal.descuento : 0; x.nivel = cq.grupal ? cq.grupal.nombre : "";
     const hoy = await env.DB.prepare("SELECT COUNT(*) n FROM pedidos WHERE sub = ? AND creado > ?").bind(q.sub, Date.now() - 864e5).first();
-    if (hoy && hoy.n >= 30) return json({ error: "demasiados" }, 429);
+    if (hoy && hoy.n >= 30) return json({ error: "demasiados", detalle: "Ya hiciste muchos pedidos hoy. Si necesitas más, escríbenos." }, 429);
+    x.folio = await nuevoFolio(env, x.suc, x.recoge);
     const id = crypto.randomUUID(), ahora = Date.now(), st = [];
     // saldo: lo que pide usar, sin pasar de lo que tiene ni del total
     let usar = r2(Math.max(0, Number(d.pedido.saldo) || 0));
@@ -197,11 +230,12 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     // el saldo se descuenta solo si todavía alcanza en ese instante (el lote es una transacción):
     // dos pedidos al mismo tiempo no gastan el mismo saldo; al segundo le toca sin saldo
     if (usar > 0) st.unshift(env.DB.prepare("INSERT INTO saldo (sub, tipo, monto, pedido, de, creado) SELECT ?1, 'uso', ?2, ?3, '', ?4 WHERE (SELECT COALESCE(SUM(monto), 0) FROM saldo WHERE sub = ?1) >= ?5").bind(q.sub, -usar, id, ahora, usar - 0.001));
-    st.splice(usar > 0 ? 1 : 0, 0, env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, saldo_usado, ref, descuento, nivel) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'nuevo', ?, COALESCE((SELECT -monto FROM saldo WHERE pedido = ? AND tipo = 'uso'), 0), ?, ?, ?)")
-      .bind(id, x.folio, ahora, x.recoge, x.suc, x.items, x.total, x.pagado, x.cubiertos, x.recoge_por, x.factura, x.origen, limpio(q.name, 80), limpio(q.email, 120), q.sub, ahora, id, ref, x.descuento, x.nivel));
-    await env.DB.batch(st);
+    st.splice(usar > 0 ? 1 : 0, 0, env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, saldo_usado, ref, descuento, nivel, clave) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'nuevo', ?, COALESCE((SELECT -monto FROM saldo WHERE pedido = ? AND tipo = 'uso'), 0), ?, ?, ?, ?)")
+      .bind(id, x.folio, ahora, x.recoge, x.suc, x.items, x.total, x.pagado, x.cubiertos, x.recoge_por, x.factura, x.origen, limpio(q.name, 80), limpio(q.email, 120), q.sub, ahora, id, ref, x.descuento, x.nivel, clave));
+    // si el mismo pedido entró al mismo tiempo por otro lado (dos reenvíos), la clave única lo frena y se regresa el que quedó
+    try { await env.DB.batch(st); } catch (e) { const y = await yaEsta(); if (y) return y; throw e; }
     const hecho = await env.DB.prepare("SELECT saldo_usado FROM pedidos WHERE id = ?").bind(id).first();
-    return json({ id, total: x.total, saldo_usado: hecho ? hecho.saldo_usado : 0, referido: !!ref, saldo: await saldoDe(env, q.sub) });
+    return json({ id, folio: x.folio, total: x.total, saldo_usado: hecho ? hecho.saldo_usado : 0, referido: !!ref, saldo: await saldoDe(env, q.sub) });
   }
 
   if (p === "/api/saldo" && m === "POST") {
@@ -218,8 +252,8 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     const d = await req.json().catch(() => ({}));
     const q = await quien(d.pase, env, u); if (!q || !q.sub) return json({ error: "sin sesión" }, 401);
     const b = Math.floor(Number(d.bahia)); if (!(b >= 1 && b <= 4)) return json({ error: "bahía" }, 400);
-    const r = await env.DB.prepare("UPDATE pedidos SET llego = ?, bahia = ? WHERE id = ? AND sub = ?").bind(Date.now(), b, String(d.id || ""), q.sub).run();
-    return json({ ok: r.meta.changes > 0 });
+    const r = await env.DB.prepare("UPDATE pedidos SET llego = ?, bahia = ? WHERE id = ? AND sub = ? AND estado IN ('nuevo','preparando','listo')").bind(Date.now(), b, String(d.id || ""), q.sub).run();
+    return r.meta.changes > 0 ? json({ ok: true }) : json({ ok: false, error: "cerrado" }, 409);
   }
 
   if (p === "/api/pedidos/estado" && m === "POST") {
@@ -227,7 +261,7 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     const q = await quien(d.pase, env, u); if (!q || !q.sub) return json({ error: "sin sesión" }, 401);
     const ids = (Array.isArray(d.ids) ? d.ids : []).map(String).filter((x) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 10);
     if (!ids.length) return json({ pedidos: [] });
-    const r = await env.DB.prepare(`SELECT id, estado, suc, listo_en, entregado_en, llego, bahia, tomado FROM pedidos WHERE sub = ? AND id IN (${ids.map(() => "?").join(",")})`).bind(q.sub, ...ids).all();
+    const r = await env.DB.prepare(`SELECT id, folio, estado, motivo, suc, total, saldo_usado, listo_en, entregado_en, llego, bahia, tomado FROM pedidos WHERE sub = ? AND id IN (${ids.map(() => "?").join(",")})`).bind(q.sub, ...ids).all();
     return json({ pedidos: r.results || [] });
   }
 
@@ -320,7 +354,7 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
       const suc = a.suc || (SUCS.includes(d.suc) ? d.suc : "");
       // el más urgente: quien ya llegó, luego drive-thru (está esperando en la ventanilla), luego por hora de recogida
       for (let i = 0; i < 4 && !r; i++) {
-        const c = await env.DB.prepare("SELECT id FROM pedidos WHERE estado = 'nuevo' AND (?1 = '' OR suc = ?1) AND recoge < ?2 ORDER BY (llego IS NULL), (canal <> 'drive'), recoge LIMIT 1").bind(suc, torreon0() + 864e5).first();
+        const c = await env.DB.prepare("SELECT id FROM pedidos WHERE estado = 'nuevo' AND (?1 = '' OR suc = ?1) AND recoge >= ?3 AND recoge < ?2 ORDER BY (llego IS NULL), (canal <> 'drive'), recoge LIMIT 1").bind(suc, torreon0() + 864e5, torreon0()).first();
         if (!c) return json({ error: "no hay" }, 404);
         r = await mover(env, ctx, a, c.id, "preparando", " AND estado = 'nuevo'");
       }
@@ -346,6 +380,8 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
       r = x ? fila(x) : null;
     }
     else if (accion === "cancelar") { if (!frente) return prohibido(a); r = await mover(env, ctx, a, d.id, "cancelado", " AND estado IN ('nuevo','preparando','listo')"); }
+    // «No llegó»: nadie pasó por él. Se cierra (no cuenta como venta ni encabeza la cola de mañana); «Deshacer» lo regresa
+    else if (accion === "no_llego") { if (!frente) return prohibido(a); r = await mover(env, ctx, a, d.id, "cancelado", " AND estado IN ('nuevo','preparando','listo')", "no_llego"); }
     else return json({ error: "no existe" }, 404);
     return r ? json({ pedido: r }) : json({ error: "no cambió", pedido: await actual(env, d.id) }, 409);
   }
@@ -354,12 +390,18 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
     if (!puede(a, "ventanilla", "preparar", "tablero")) return prohibido(a);
     const d = await req.json().catch(() => ({}));
     const suc = a.suc || d.suc;
-    const x = revisar({ ...d, suc, recoge: Date.now(), folio: "1" }); if (!x) return json({ error: "pedido" }, 400);
+    const x = revisar({ ...d, suc, recoge: Date.now(), total: 0 }); if (!x) return json({ error: "pedido" }, 400);
+    await vivo(env);
+    if (!sucursalAbierta(x.suc)) return json({ error: "sucursal" }, 400);
     const ag = await leer(env, "agotado", { fecha: "", ids: [] });
     if (ag.fecha === hoyTorreon()) { const s_ = new Set(ag.ids), malos = Object.keys(JSON.parse(x.items)).filter((k) => llevaAgotado(k, s_)); if (malos.length) return json({ error: "agotado", ids: malos }, 409); }
+    // el total lo pone el servidor con los precios vivos de esa sucursal (si cambió un precio, se cobra el nuevo aunque la pantalla no haya recargado)
+    const cq = cotizar(JSON.parse(x.items), undefined, x.suc);
+    if (!cq.ok) return json({ error: "pedido", detalle: cq.errores.join(" ") }, 400);
     const id = crypto.randomUUID(), ahora = Date.now(), pago = ["efectivo", "tarjeta", "por cobrar"].includes(d.pago) ? d.pago : "por cobrar";
-    await env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, canal, auto, pago, llego) VALUES (?1, (SELECT CAST(COUNT(*) + 1 AS TEXT) FROM pedidos WHERE canal = 'drive' AND suc = ?3 AND creado >= ?11), ?2, ?2, ?3, ?4, ?5, ?6, ?7, '', 0, NULL, ?8, '', ?9, 'nuevo', ?2, 'drive', ?8, ?10, ?2)")
-      .bind(id, ahora, suc, x.items, x.total, pago === "por cobrar" ? 0 : 1, x.cubiertos, limpio(d.auto, 60), "drive:" + a.email, pago, torreon0()).run();
+    const folio = await nuevoFolio(env, suc, ahora, true);
+    await env.DB.prepare("INSERT INTO pedidos (id, folio, creado, recoge, suc, items, total, pagado, cubiertos, recoge_por, factura, origen, cliente, correo, sub, estado, cambio, canal, auto, pago, llego, descuento, nivel) VALUES (?1, ?11, ?2, ?2, ?3, ?4, ?5, ?6, ?7, '', 0, NULL, ?8, '', ?9, 'nuevo', ?2, 'drive', ?8, ?10, ?2, ?12, ?13)")
+      .bind(id, ahora, suc, JSON.stringify(cq.items), cq.total, pago === "por cobrar" ? 0 : 1, x.cubiertos, limpio(d.auto, 60), "drive:" + a.email, pago, folio, cq.grupal ? cq.grupal.descuento : 0, cq.grupal ? cq.grupal.nombre : "").run();
     return json({ pedido: await actual(env, id) });
   }
 
@@ -375,7 +417,7 @@ export async function pedidos(req, env, u, ctx = { waitUntil() {} }) {
   if (p === "/api/tablero/estado" && m === "POST") {
     const d = await req.json().catch(() => ({}));
     if (!ESTADOS.includes(d.estado)) return json({ error: "estado" }, 400);
-    const r = await mover(env, ctx, a, d.id, d.estado, ESTADOS.includes(d.de) ? ` AND estado = '${d.de}'` : "");
+    const r = await mover(env, ctx, a, d.id, d.estado, ESTADOS.includes(d.de) ? ` AND estado = '${d.de}'` : "", d.estado === "cancelado" && d.motivo === "no_llego" ? "no_llego" : "");
     if (!r) return json({ error: "ya cambió", pedido: await actual(env, d.id) }, 409);
     return json({ ok: true, pedido: r });
   }

@@ -4,7 +4,7 @@ Tres pantallas comparten los mismos pedidos (D1 `elpotaje`, tabla `pedidos`). To
 
 | Pantalla | Liga | Quién | Para qué |
 |---|---|---|---|
-| App | /pedir/ | Comensales | Piden, pagan (simulado), ven el estado real y reciben el aviso |
+| App | /pedir/ | Comensales | Piden (se paga al recoger), ven el estado real y reciben el aviso |
 | Preparación | /preparar/ | Permiso `preparar` | Toman pedidos, los arman y los marcan empacados |
 | Ventanilla | /ventanilla/ | Permiso `ventanilla` | Capturan pedidos de quien llega en persona y entregan |
 | Tablero | /tablero/ | Permiso `tablero` | Dueñas: pedidos, corte, usuarios, precios… |
@@ -23,7 +23,18 @@ El texto vive en `publico/equipo/filosofia.js`. Si se cambia, se sube `FILOSOFIA
 Lo que no lleva, a propósito: el porcentaje de la venta que son enchiladas. Todavía no tenemos ese dato. Cuando las dueñas lo saquen de sus números, se agrega.
 
 ## Estados y canales
-`nuevo` → `preparando` (lo tomó alguien) → `listo` (empacado) → `entregado`. También existe `cancelado`.
+`nuevo` → `preparando` (lo tomó alguien) → `listo` (empacado) → `entregado`. También existe `cancelado`, con su motivo: vacío (lo canceló alguien), `no_llego` (nadie pasó por él) o `cierre` (se cerró solo al terminar el día).
+
+## «No llegó» y el cierre del día
+- **«No llegó»** aparece en Ventanilla, Preparación y el Tablero en los pedidos de la app que nadie recogió 15 min después de su hora. Pide confirmar, saca el pedido de la cola, no cuenta como venta y regresa el saldo que se usó. Tiene «Deshacer».
+- **Cierre del día** (cron a las 00:15 de Torreón): lo que quedó abierto de días anteriores se cierra solo con motivo `cierre`. Así un pedido de ayer nunca encabeza la cola de hoy, y «Tomar el siguiente» solo toma pedidos de hoy. También borra lo vencido: límites de más de 2 días, sesiones de agentes vencidas y verificaciones de más de 30 días.
+- En el corte, los cancelados dicen cuántos fueron «no llegaron».
+
+## Pantallas que no se duermen
+- **☀️ Pantalla prendida:** Preparación y Ventanilla piden al navegador que la pantalla no se apague mientras estén abiertas. Si no se puede, el botón dice «🌙 Se puede apagar» en rojo: tocarlo lo vuelve a intentar (o hay que quitar el bloqueo automático en la tableta).
+- **Sonido:** el navegador no deja sonar nada hasta el primer toque. Mientras tanto aparece un aviso naranja grande, «Toca aquí para prender el sonido», también después de recargar.
+- **Llegó un cliente:** cuando alguien de la app toca «Llegué», suena tres veces y sale «🚗 #162 llegó a la bahía 2». Mientras siga esperando, suena otra vez cada 45 s.
+- **Sin internet:** después de dos intentos fallidos sale una franja roja abajo, «Sin internet · los pedidos no se están actualizando desde las 9:54 pm». Se quita sola cuando regresa.
 
 - **📱 App** (`canal='app'`): folio `#321`. Entra a la cola de preparación 30 min antes de su hora. Si el cliente toca «Llegué», sube al principio.
 - **🚗 Drive-thru** (`canal='drive'`): folio `V-1`, `V-2`… del día por sucursal. Se captura en la ventanilla y entra directo a la cola, con prioridad.
@@ -59,7 +70,10 @@ Las tres usan los mismos colores (`publico/equipo/vivo.js`, tiempos en `VIVO`):
 ## Reglas del servidor para que todo cuadre
 - La ventanilla y la cocina solo pueden entregar lo **empacado**. Las dueñas, desde el tablero, sí pueden saltarse pasos.
 - El tablero mueve un pedido solo si sigue en el estado en que lo vio (`de`). Si alguien ya lo movió, contesta 409 y la tarjeta se pone al día.
-- El folio V-n del drive-thru se calcula en la misma instrucción que guarda el pedido, así que dos ventanillas al mismo tiempo no repiten folio.
+- Los folios los da el servidor en un solo paso (tabla `folios`): #101, #102… por sucursal y día de recogida para la app, el bot y los agentes, y V-1, V-2… para la ventanilla. Dos pedidos al mismo tiempo nunca repiten folio.
+- El total lo calcula el servidor con los precios vivos de esa sucursal, también en la ventanilla. El teléfono no puede marcar un pedido como pagado: se cobra en la ventanilla el total menos el saldo que ya usó.
+- La app solo dice «Listo» cuando el servidor guardó el pedido. Si se corta la señal, el cliente ve «Tu pedido no llegó» y vuelve a tocar; la clave del pedido hace que no se duplique.
+- El servidor rechaza, con el motivo en palabras: domingos, festivos, fuera de horario, menos de 15 min (25 con Comida para 4), sucursales «Próximamente», productos que no existen y pedidos vacíos.
 - Los estados se llaman igual en todas partes: En cola → Preparando → Empacado y listo → Entregado.
 
 ## De 1 a 5 personas en preparación

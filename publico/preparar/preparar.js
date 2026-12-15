@@ -18,7 +18,8 @@ async function cargar() {
     if (P.vistos && nuevos.some((id) => !P.vistos.has(id))) campana(2);
     P.vistos = new Set([...(P.vistos || []), ...nuevos]);
     pintar(); $('stats').classList.remove('mal');
-  } catch (e) { if (e.s === 401) location.reload(); else { $('stats').textContent = 'Sin conexión: reintentando…'; $('stats').classList.add('mal'); } }
+    vigilaLlegadas(d.pedidos); enLinea(true);
+  } catch (e) { if (e.s === 401) location.reload(); else { $('stats').textContent = 'Sin conexión: reintentando…'; $('stats').classList.add('mal'); enLinea(false); } }
   P.cargando = false;
 }
 
@@ -42,7 +43,7 @@ function notasHTML(p) {
   if (p.nivel) n.push('<span>' + esc(p.nivel) + '</span>');
   if (p.notas) n.push('<span class="co">Nota: ' + esc(p.notas) + '</span>');
   if (p.factura) n.push('<span>Factura</span>');
-  if (porCobrar(p)) n.push('<span class="cobrar">Por cobrar ' + pesos(p.total) + '</span>');
+  if (porCobrar(p)) n.push('<span class="cobrar">Por cobrar ' + pesos2(aCobrar(p)) + '</span>');
   return n.length ? `<div class="notas">${n.join('')}</div>` : '';
 }
 // la lista para confirmar al empacar: los extras y los cubiertos piden «Confirmar»
@@ -54,14 +55,14 @@ function tarjeta(p, modo) {
   const al = alertaDe(p), cl = `ped ${p.canal} ${alertaClase(al)}`;
   const cab = `${alertaHTML(al)}<div class="cab"><span class="fo">${folioDe(p)}</span>${canalHTML(p)}</div><div class="quien">${esc(nombreDe(p))}</div>`;
   if (modo === 'cola') return `<article class="${cl}" data-id="${p.id}">${cab}${cuandoHTML(p)}${lineasHTML(p.items)}${notasHTML(p)}
-    <div class="acc"><button class="btn" data-a="tomar">Lo tomo</button></div></article>`;
+    <div class="acc"><button class="btn" data-a="tomar">Lo tomo</button>${puedeNoLlego(p) ? '<button class="btn mal chico" data-a="no_llego">No llegó</button>' : ''}</div></article>`;
   if (modo === 'tarde') return `<article class="${cl}" data-id="${p.id}">${cab}${cuandoHTML(p)}${lineasHTML(p.items)}
     <div class="acc"><button class="btn sec" data-a="tomar">Adelantarlo</button></div></article>`;
   if (modo === 'mio') {
     const h = (P.hechas[p.id] || {}).l || {}, cs = confirmables(p), n = cs.filter((x) => h[x.k]).length, todo = n === cs.length;
     return `<article class="${cl} mio" data-id="${p.id}">${cab}${cuandoHTML(p)}
     <div class="tiene"><i>✓</i>Lo estás preparando tú · desde hace ${minTx(Date.now() - p.tomado)}</div>
-    ${confirmarHTML(p, h)}<div class="prog"><i style="width:${cs.length ? n / cs.length * 100 : 0}%"></i></div>${porCobrar(p) ? `<div class="notas"><span class="cobrar">Por cobrar ${pesos(p.total)}</span></div>` : ''}
+    ${confirmarHTML(p, h)}<div class="prog"><i style="width:${cs.length ? n / cs.length * 100 : 0}%"></i></div>${porCobrar(p) ? `<div class="notas"><span class="cobrar">Por cobrar ${pesos2(aCobrar(p))}</span></div>` : ''}
     <div class="acc"><button class="btn na" data-a="listo" ${todo ? '' : 'disabled'}>${todo ? 'Empacado y listo para entregar' : `Confirma todo para empacar · ${n} de ${cs.length}`}</button><button class="btn sec chico" data-a="soltar">Soltar</button></div></article>`;
   }
   if (modo === 'otro') return `<article class="${cl} otro" data-id="${p.id}">${cab}
@@ -70,7 +71,7 @@ function tarjeta(p, modo) {
   // empacado y listo
   return `<article class="${cl} ${p.llego ? 'llego' : ''}" data-id="${p.id}">${cab}${p.llego || p.canal === 'drive' ? '' : cuandoHTML(p)}
     <div class="tiene"><i>${esc((p.prepara_nombre || '?')[0])}</i>Lo empacó ${esc(p.prepara_nombre || '')} a las ${hm(p.listo_en)}${p.canal === 'app' ? ' · ya se le avisó' : ''}</div>${notasHTML(p)}
-    <div class="acc"><button class="btn ok" data-a="entregar">Entregar</button><button class="btn sec chico" data-a="regresar">Regresar</button></div></article>`;
+    <div class="acc"><button class="btn ok" data-a="entregar">Entregar</button><button class="btn sec chico" data-a="regresar">Regresar</button>${puedeNoLlego(p) ? '<button class="btn mal chico" data-a="no_llego">No llegó</button>' : ''}</div></article>`;
 }
 
 function pintar() {
@@ -111,6 +112,7 @@ async function accion(a, id, extra = {}) {
     if (a === 'listo') toast(`${folioDe(r.pedido)} empacado y listo.${r.pedido.canal === 'app' ? ' Ya se le avisó.' : ''}`, [{ l: 'Deshacer', fn: () => accion('regresar', id) }], 7000);
     if (a === 'entregado') toast(`${folioDe(r.pedido)} entregado.`, [{ l: 'Deshacer', fn: () => accion('regresar', id) }], 7000);
     if (a === 'soltar') toast(`${folioDe(r.pedido)} regresó a la cola.`);
+    if (a === 'no_llego') { P.ped = P.ped.filter((x) => x.id !== id); pintar(); toast(`${folioDe(r.pedido)} cerrado: no llegó.`, [{ l: 'Deshacer', fn: () => accion('regresar', id) }], 9000); }
   } catch (e) {
     if (e.s === 409 && e.d && e.d.pedido && e.d.pedido.prepara_nombre && a === 'tomar') toast(`Ya lo tomó ${e.d.pedido.prepara_nombre}.`);
     else if (e.s === 404 && a === 'siguiente') toast('No hay pedidos por tomar.');
@@ -125,6 +127,7 @@ document.addEventListener('click', (e) => {
   if (b) {
     const art = b.closest('[data-id]'), id = art && art.dataset.id;
     if (b.dataset.a === 'entregar') { const p = P.ped.find((x) => x.id === id); if (p) hojaEntrega(p, (cobrado) => accion('entregado', id, cobrado ? { cobrado } : {})); return; }
+    if (b.dataset.a === 'no_llego') { const p = P.ped.find((x) => x.id === id); if (!p || !confirmaNoLlego(p)) return; }
     b.disabled = true; accion(b.dataset.a, id); return;
   }
   const ln = e.target.closest('[data-ln]'); if (ln) { const id = ln.closest('[data-id]').dataset.id, h = P.hechas[id] = P.hechas[id] || { t: Date.now(), l: {} }; h.l[ln.dataset.ln] = !h.l[ln.dataset.ln]; guardaHechas(); pintar(); }

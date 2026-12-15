@@ -106,7 +106,7 @@ function lineas(items) {
 }
 function tarjeta(p) {
   const suc = (SUC.find((s) => s.id === p.suc) || {}).nombre || p.suc, sig = SIG[p.estado];
-  const tags = [p.canal === 'drive' ? (p.pagado ? `<span class="tag ok">Pagó en ${esc(p.pago)}</span>` : '<span class="tag na">Cobra al entregar</span>') : p.pagado ? '<span class="tag ok">Pagado en la app</span>' : '<span class="tag na">Paga al recoger</span>', p.recoge_por ? `<span class="tag az">Recoge ${esc(p.recoge_por)}</span>` : '', p.factura ? '<span class="tag">Factura</span>' : '', p.cubiertos ? '<span class="tag">Con cubiertos</span>' : '', p.origen && p.origen.anuncio ? `<span class="tag">Anuncio ${esc(p.origen.anuncio)}</span>` : '', new Date(p.creado).toDateString() !== new Date(p.recoge).toDateString() ? '<span class="tag az">Programado</span>' : ''].join('');
+  const tags = [p.canal === 'drive' ? (p.pagado ? `<span class="tag ok">Pagó en ${esc(p.pago)}</span>` : '<span class="tag na">Cobra al entregar</span>') : p.pagado ? `<span class="tag ok">${p.pago === 'efectivo' || p.pago === 'tarjeta' ? 'Pagó en ' + esc(p.pago) : 'Pagado en la app'}</span>` : '<span class="tag na">Paga al recoger</span>', p.recoge_por ? `<span class="tag az">Recoge ${esc(p.recoge_por)}</span>` : '', p.factura ? '<span class="tag">Factura</span>' : '', p.cubiertos ? '<span class="tag">Con cubiertos</span>' : '', p.origen && p.origen.anuncio ? `<span class="tag">Anuncio ${esc(p.origen.anuncio)}</span>` : '', new Date(p.creado).toDateString() !== new Date(p.recoge).toDateString() ? '<span class="tag az">Programado</span>' : ''].join('');
   const al = window.alertaDe ? alertaDe(p) : null;
   return `<div class="ped ${p.llego && p.estado !== 'entregado' ? 'llego' : ''} ${al ? alertaClase(al) : ''}" data-id="${p.id}">${al ? alertaHTML(al) : ''}
     ${p.llego && p.estado !== 'entregado' ? `<div class="bah">🚗 ${p.canal === 'drive' ? 'EN LA VENTANILLA' : 'LLEGÓ · ' + (p.bahia ? 'BAHÍA ' + p.bahia : 'VENTANILLA')} · ${hm(p.llego)}</div>` : ''}
@@ -114,7 +114,7 @@ function tarjeta(p) {
     <div class="q">${p.canal === 'drive' ? '<span class="tag dr">🚗 Drive-thru</span> ' + esc(p.auto || 'Ventanilla') : '<span class="tag ap">' + ({ web: '💬 Chat', whatsapp: '🟢 WhatsApp', correo: '✉️ Correo', agente: '🤖 Agente IA' }[p.via] || '📱 App') + '</span> ' + esc(p.cliente || 'Cliente') + (p.nivel ? ' <span class="tag ok">' + esc(p.nivel) + '</span>' : '')} · ${esc(suc)}</div>
     ${p.prepara_nombre ? `<div class="q" style="font-size:12.5px">${p.estado === 'preparando' ? 'Lo prepara' : 'Lo preparó'} <b>${esc(p.prepara_nombre)}</b>${p.listo_en && p.tomado ? ' · ' + Math.max(1, Math.round((p.listo_en - p.tomado) / 60000)) + ' min' : ''}</div>` : ''}
     <ul>${lineas(p.items)}</ul><div class="tags">${tags}</div>
-    ${sig ? `<div class="acc"><button data-e="${sig[0]}">${sig[1]}</button>${p.estado === 'nuevo' ? '<button class="x" data-e="cancelado">Cancelar</button>' : ''}</div>` : ''}
+    ${sig ? `<div class="acc"><button data-e="${sig[0]}">${sig[1]}</button>${p.estado === 'nuevo' ? '<button class="x" data-e="cancelado">Cancelar</button>' : ''}${p.canal === 'app' && !p.llego && ['nuevo', 'preparando', 'listo'].includes(p.estado) && Date.now() > p.recoge + 15 * 60e3 ? '<button class="x" data-e="cancelado" data-m="no_llego">No llegó</button>' : ''}</div>` : ''}
   </div>`;
 }
 function pintarPedidos() {
@@ -140,9 +140,10 @@ function pintarPedidos() {
 $('pDias').onclick = (e) => { const b = e.target.closest('[data-o]'); if (!b) return; T.pDia = +b.dataset.o; $('kanban')._cols = false; pintarPedidos(); };
 $('kanban').onclick = async (e) => {
   const b = e.target.closest('[data-e]'); if (!b) return; const id = b.closest('.ped').dataset.id, p = T.ped.find((x) => x.id === id); if (!p) return;
-  if (b.dataset.e === 'cancelado' && !confirm(`¿Cancelar el pedido #${p.folio}?`)) return;
+  const motivo = b.dataset.m || '';
+  if (b.dataset.e === 'cancelado' && !confirm(motivo === 'no_llego' ? `¿Cerrar el pedido #${p.folio} porque no llegó? No cuenta como venta y, si usó saldo, se le regresa.` : `¿Cancelar el pedido #${p.folio}?`)) return;
   const antes = p.estado; p.estado = b.dataset.e; pintarPedidos();
-  try { const r = await api('/api/tablero/estado', { method: 'POST', body: JSON.stringify({ id, estado: p.estado, de: antes }) }); if (r.pedido) Object.assign(p, r.pedido); pintarPedidos(); }
+  try { const r = await api('/api/tablero/estado', { method: 'POST', body: JSON.stringify({ id, estado: p.estado, de: antes, motivo }) }); if (r.pedido) Object.assign(p, r.pedido); pintarPedidos(); }
   catch (er) {
     if (er.s === 409 && er.d && er.d.pedido) { Object.assign(p, er.d.pedido); pintarPedidos(); toast(`Alguien más ya lo movió: ahora está en «${(ESTADO[p.estado] || p.estado).toLowerCase()}».`); }
     else { p.estado = antes; pintarPedidos(); toast('No se guardó el cambio: revisa tu internet.'); }

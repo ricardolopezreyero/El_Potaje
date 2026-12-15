@@ -71,7 +71,7 @@ App de navegador instalable (iPhone: Compartir → Agregar a inicio; Android: bo
 - **Hora:** de 1:00 a 9:00 pm, lunes a sábado; 15 min mínimo (25 con Comida para 4). Atajos «Lo antes posible» y «Mi hora». Domingo o de noche ofrece el siguiente día abierto.
 - **Al llegar:** «Llegué · bahía 1/2». Recordatorio semanal voluntario, sin cobro automático. Cerrar sesión borra historial, tarjeta y carrito.
 
-**Modo prueba:** la tarjeta guardada (Visa •••• 4242) es simulada y no se cobra nada; el pedido sí llega al tablero de las dueñas. Todo vive en `publico/pedir/`; el horario, los precios y las sucursales están en `publico/pedir/catalogo.js`. Al cambiarla, subir `VERSION` en `sw.js`.
+**Pago:** por ahora todo se paga al recoger (tarjeta, celular o efectivo). El pago en la app llega con Orkesta Pay: se prende con `PAGO_EN_LINEA` en `publico/pedir/index.html`, y el servidor nunca le cree a la app que algo está pagado. El pedido solo dice «Listo» cuando el servidor lo guardó: folio consecutivo por sucursal y día (#101, #102…), y si se corta la señal se reintenta sin duplicarse. Todo vive en `publico/pedir/`; el horario, los precios y las sucursales están en `publico/pedir/catalogo.js`. Al cambiarla, subir `VERSION` en `sw.js`.
 
 ## Menú simple (dic-2026)
 

@@ -85,3 +85,12 @@ input,select{font:inherit;color:inherit}
 .conf li.ok span.t{color:var(--su)}
 .conf li.ok em{background:var(--ok);color:#fff}
 .btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* pantalla prendida, sonido e internet (comun.js) */
+.barra .ib.mal{background:#7f1d1d;border-color:#ef4444}
+.aviso-sonido{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:90;background:#E67E22;color:#fff;border-radius:16px;padding:14px 20px;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px);animation:avSon 1.6s ease-in-out infinite}
+.aviso-sonido[hidden]{display:none}
+@keyframes avSon{50%{box-shadow:0 0 0 8px rgba(230,126,34,.25),0 10px 30px rgba(0,0,0,.25)}}
+.sin-red{position:fixed;left:0;right:0;bottom:0;z-index:96;background:#b91c1c;color:#fff;font-size:16px;text-align:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+.sin-red[hidden]{display:none}
+@media (prefers-reduced-motion: reduce){.aviso-sonido{animation:none}}
