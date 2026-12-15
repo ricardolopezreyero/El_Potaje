@@ -17,23 +17,6 @@
   "generado": "2026-12-13"
  },
  {
-  "id": "monterrey",
-  "nombre": "Monterrey",
-  "habitantes": 5322117,
-  "hogares": 1517575,
-  "viajes": 948000,
-  "viables": 1432,
-  "recuperan_24": 199,
-  "sucursales": 0,
-  "abasto": "nuevo",
-  "fase": 2,
-  "mejor": {
-   "calle": "Avenida Abraham Lincoln",
-   "meses": 6.0
-  },
-  "generado": "2026-12-13"
- },
- {
   "id": "saltillo",
   "nombre": "Saltillo",
   "habitantes": 1031779,
@@ -43,10 +26,27 @@
   "recuperan_24": 0,
   "sucursales": 0,
   "abasto": "nuevo",
-  "fase": 3,
+  "fase": 2,
   "mejor": {
    "calle": "Periférico Luis Echeverría Álvarez",
    "meses": 57.4
+  },
+  "generado": "2026-12-13"
+ },
+ {
+  "id": "monterrey",
+  "nombre": "Monterrey",
+  "habitantes": 5322117,
+  "hogares": 1517575,
+  "viajes": 948000,
+  "viables": 1432,
+  "recuperan_24": 199,
+  "sucursales": 0,
+  "abasto": "nuevo",
+  "fase": 3,
+  "mejor": {
+   "calle": "Avenida Abraham Lincoln",
+   "meses": 6.0
   },
   "generado": "2026-12-13"
  }

@@ -1,7 +1,7 @@
 {
   "id": "saltillo",
   "nombre": "Saltillo",
-  "fase": 3,
+  "fase": 2,
   "estado": "Coahuila",
   "pbf": "osm/coahuila.osm.pbf",
   "fuente": "OpenStreetMap (extracto de Coahuila del 17-nov-2026, openstreetmap.fr) · © colaboradores de OpenStreetMap, ODbL",

@@ -1,7 +1,7 @@
 {
   "id": "monterrey",
   "nombre": "Monterrey",
-  "fase": 2,
+  "fase": 3,
   "estado": "Nuevo León",
   "pbf": "osm/nuevo-leon.osm.pbf",
   "fuente": "OpenStreetMap (extracto de Nuevo León del 13-dic-2026, openstreetmap.fr) · © colaboradores de OpenStreetMap, ODbL",

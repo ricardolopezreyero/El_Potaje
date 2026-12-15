@@ -11,20 +11,22 @@ Cada ciudad se agrega con la skill **`potaje-ciudad`** (`herramientas/ubicacione
 
 El tablero la muestra sin tocar código.
 
-## El plan (13-dic-2026)
+## El plan (orden decidido por Ricardo el 14-dic-2026: Torreón → Saltillo → Monterrey)
 
 | Fase | Ciudad | Con 1 % | Con 1.5 % | Con 2 % | Documento |
 |---|---|---|---|---|---|
 | 1 | **Torreón** (720 mil hab., CEDIS) | 1 punto: Carretera Mieleras, 16.7 meses | 2 puntos, $2.6 M, 9.2 meses | 4 puntos, $5.2 M, 8 meses | [03-ubicaciones](03-ubicaciones.md) |
-| 2 | **Monterrey** (5.3 M hab., cocina propia) | todavía no (10 puntos: 26 meses) | **20 puntos y 2 cocinas, $33 M, 11.2 meses**; primera ola: 10 puntos, $16.5 M, 8.8 meses | 46 puntos y 5 cocinas, $77.3 M, 9.4 meses | [ciudades/monterrey](ciudades/monterrey.md) |
-| 3 | **Saltillo** (1 M hab.) | todavía no | 4 puntos surtidos desde Monterrey, $5.2 M, 21.6 meses | 10 puntos con cocina propia, $15.5 M, 12.5 meses | [ciudades/saltillo](ciudades/saltillo.md) |
+| 2 | **Saltillo** (1 M hab., sin CEDIS) | todavía no | todavía no (sola no recupera en 24 meses) | **10 puntos con cocina propia, $15.5 M, 12.5 meses** | [ciudades/saltillo](ciudades/saltillo.md) |
+| 3 | **Monterrey** (5.3 M hab., cocina propia) | todavía no (10 puntos: 26 meses) | **20 puntos y 2 cocinas, $33 M, 11.2 meses**; primera ola: 10 puntos, $16.5 M, 8.8 meses | 46 puntos y 5 cocinas, $77.3 M, 9.4 meses | [ciudades/monterrey](ciudades/monterrey.md) |
 
-Con 1.5 %, las tres ciudades suman 26 puntos y $40.8 M de inversión; dejan $3.47 M al mes y recuperan en 11.8 meses [E].
+- Con 1.5 %: Torreón y Monterrey suman 22 puntos y $35.6 M; dejan $3.23 M al mes y recuperan en 11 meses. Saltillo espera [E].
+- Con 2 %: las tres suman 60 puntos y $98 M; dejan $10.15 M al mes y recuperan en 9.7 meses [E].
 
-**¿Por qué Monterrey antes que Saltillo?**
-- Con la misma captura, Monterrey paga primero: es cinco veces más grande y su periferia norte y oriente tiene tierra barata y mucho regreso a casa.
-- Una vez abierta su cocina, Saltillo se surte desde ahí (88 km) en lugar de desde Torreón (257 km).
-- Saltillo sola, con 1.5 %, no recupera en 24 meses. Surtida desde Monterrey, sí.
+**Lo que cambia con Saltillo antes que Monterrey**
+- Saltillo ya no se puede surtir desde la cocina de Monterrey (88 km, ~$100 mil al mes), porque Monterrey abre después.
+- Sin esa cocina, Saltillo se surte con camión desde Torreón (257 km, ~$175 mil al mes por cada 4 puntos) o con su propia cocina.
+- Con 1 % y 1.5 % Saltillo sola no recupera en 24 meses: espera, y el plan sigue con Monterrey. Con 2 % conviene con su propia cocina.
+- Antes el orden era Torreón → Monterrey → Saltillo porque así Saltillo se surtía desde Monterrey y pagaba con 1.5 % (4 puntos, $5.2 M, 21.6 meses) [E].
 
 **San Pedro Garza García no va primero.**
 - Su renta es de 3 a 5 veces la de la periferia.
@@ -66,8 +68,8 @@ Con 1.5 %, las tres ciudades suman 26 puntos y $40.8 M de inversión; dejan $3.4
 ## El modelo de negocio para crecer
 
 1. **Se mide la captura real en Torreón**, en Carretera Mieleras. Todo cambia entre 1 % y 2 %; ese número decide cuándo se pasa a la fase siguiente.
-2. **Monterrey, por olas de una cocina.** Cada cocina surte hasta 10 puntos. La segunda cocina se pone cuando los primeros 10 puntos ya probaron la captura.
-3. **Saltillo, desde la cocina de Monterrey.** Lleva su propia cocina cuando su red pase de unos 8 puntos.
+2. **Saltillo.** Abre cuando la captura medida lo pague: con 2 %, 10 puntos con su propia cocina. Para arrancar sin cocina, los primeros 8 con 2 camiones desde Torreón [E].
+3. **Monterrey, por olas de una cocina.** Cada cocina surte hasta 10 puntos. La segunda cocina se pone cuando los primeros 10 puntos ya probaron la captura.
 4. **Nunca un punto suelto en otra ciudad.** Un camión diario para un solo punto se come lo que deja.
 
 ## Agregar otra ciudad

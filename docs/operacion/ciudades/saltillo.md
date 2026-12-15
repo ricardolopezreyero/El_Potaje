@@ -10,7 +10,7 @@ Las marcas: **[F]** dato con fuente · **[E]** estimación con su cálculo · **
 *Vuelto a correr el 13-dic-2026 con el modelo de Monterrey: dónde sí se paran, hogares por municipio y trabajo calibrado con el IMSS. Cambió bastante.*
 
 - **Con 1 % y con 1.5 %, Saltillo sola no paga en 24 meses.** No hay CEDIS: surtir desde Torreón cuesta ~$175 mil al mes, y una cocina propia, $175 mil al mes más $2.5 M [E].
-- **Surtida desde la cocina de Monterrey sí paga con 1.5 %:** 4 puntos con un camión de ~$100 mil al mes (88 km). Son $5.2 M y recuperan en 21.6 meses [E]. **Por eso Monterrey va antes que Saltillo.**
+- **Saltillo es la fase 2, antes que Monterrey** (decidido por Ricardo el 14-dic-2026). Por eso no cuenta con la cocina de Monterrey: con 1 % y 1.5 % espera a que la captura medida sea más alta. Si Monterrey fuera antes, surtida desde su cocina pagaría con 1.5 % (4 puntos, $5.2 M, 21.6 meses) [E].
 - **Con 2 %:** 10 puntos con cocina propia, $15.5 M, recuperan en 12.5 meses y dejan $1.24 M al mes.
   - Para arrancar sin cocina: los primeros 8 con 2 camiones desde Torreón, $10.4 M y 11.9 meses.
 - **Derramadero ya no va primero.** El mejor punto anterior (entronque de Derramadero, frente al Parque Industrial Santa Mónica) bajó al lugar H con 2 %.
@@ -100,7 +100,7 @@ Todo es **[E]**: sale del modelo con el plan Dúo. La red se queda en la cantida
   - nave de 350 m² a $105/m² [M];
   - 6 cocineros con carga social (mínimo 2027 $348.12 al día [F]);
   - servicios y administración.
-- **Desde la cocina de Monterrey (88 km), ~$100 mil al mes por cada 4 puntos [E]:** diésel 44 L, casetas C2 2 × $309 [F], mantenimiento, chofer y camión. Es la opción cuando Monterrey ya abrió su cocina.
+- **Desde la cocina de Monterrey (88 km), ~$100 mil al mes por cada 4 puntos [E]:** diésel 44 L, casetas C2 2 × $309 [F], mantenimiento, chofer y camión. Solo aplica si Monterrey abre antes; con el orden actual, no.
 - Las tres cifras se cambian en el tablero y la red se recalcula sola.
 
 ## Límites

@@ -20,9 +20,8 @@ Las marcas: **[F]** dato con fuente · **[E]** estimación con su cálculo · **
   - Por la tarde los autos van llegando a su casa: es el tráfico que sí se para.
 - **San Pedro no va primero.** Va al final, si acaso, y como vitrina de marca. La explicación está abajo.
 - **Rentar, no comprar.** Los 20 terrenos costarían $145 M. Su renta, $1.04 M al mes, equivale a 9 % al año de lo que valen, más 7.5 % de plusvalía. El mismo dinero metido en puntos rinde 107 % al año [E].
-- **El orden de las ciudades cambia: Torreón → Monterrey → Saltillo.**
-  - Con 1 % Saltillo no paga ni sola ni surtida.
-  - Con 1.5 % Saltillo sale mejor surtida desde la cocina de Monterrey, a 88 km y con un camión de unos $100 mil al mes, que desde Torreón, a 257 km y $175 mil [E].
+- **El orden de las ciudades es Torreón → Saltillo → Monterrey** (decidido por Ricardo el 14-dic-2026; [06-ciudades](../06-ciudades.md)).
+  - Si Monterrey fuera antes, su cocina surtiría Saltillo a 88 km con un camión de unos $100 mil al mes, en lugar de desde Torreón (257 km, $175 mil) [E]. Con Saltillo primero, esa opción ya no aplica.
 
 ## San Pedro Garza García, revisado aparte
 

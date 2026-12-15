@@ -19,7 +19,7 @@ Lo que aprendimos con Torreón, Saltillo y Monterrey ya está metido en el model
 - **Ciudad de varios municipios:** cada municipio recibe sus hogares del Censo, los viajes pesan con su % de viviendas con auto (`autos`) y el trabajo se calibra con el empleo IMSS (`empleo`) donde lo haya: el mapa abierto subregistra oficinas (San Pedro tenía 2.9 % de las salidas y el IMSS le da 9 %).
 - **Cuántos puntos:** la red se queda en la cantidad que **más deja en 24 meses ya pagada la inversión**; un punto más solo entra si se paga solo en ese tiempo. Así no se exagera.
 - **Rentar o comprar:** con `inmueble` (renta y precio del terreno por municipio) el tablero compara rentar, comprar con crédito y comprar con dinero propio. Casi siempre gana rentar: el negocio rinde mucho más que el terreno.
-- **Una ciudad con cocina surte a las de cerca** (`abasto.surte_a`): Monterrey surte Saltillo a 88 km más barato que Torreón a 257 km. El plan del tablero ordena las ciudades con `fase`.
+- **Una ciudad con cocina surte a las de cerca** (`abasto.surte_a`): una cocina en Monterrey surtiría Saltillo a 88 km más barato que Torreón a 257 km, pero solo si Monterrey va antes. El plan del tablero ordena las ciudades con `fase` (hoy: Torreón 1, Saltillo 2, Monterrey 3, decidido por Ricardo).
 - Es para saber **dónde ir a contar autos**, no dónde firmar.
 
 ## Pasos
