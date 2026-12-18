@@ -84,7 +84,7 @@ Tres enchiladas fijas, dos formatos, dos guarniciones, dos aguas y una torta de 
 - `publico/index.html` — el proyecto: Inicio (manifiesto y la propuesta en corto), Propuesta, Anuncios, Decisión, Edificio 3D, Planos y Especificaciones. El Edificio 3D va en render realista: sol de tarde con sombras suaves, cielo físico con reflejos, materiales PBR (panel metálico, vidrio entintado, concreto, asfalto), pasto con textura, árboles orgánicos, carros con pintura de laca y una avenida de comercio de 1 y 2 pisos; al quitar el techo se ve el interior (mostrador, hot holding, cámara fría y almacén). Tema claro en Roboto; ligas directas con `#propuesta`, `#anuncios`, `#decision`, `#edificio`, `#planos`, `#especificaciones`.
 - `publico/vendor/` — three.js r128 y Chart.js 4.4.1 servidos desde el mismo dominio para que cargue rápido.
 - El botón «Descargar HTML» entrega una copia que funciona sola, apuntando otra vez a las librerías públicas.
-- La página no se indexa en buscadores (`noindex`); se comparte por liga.
+- Se indexa en Google (desde el 18-dic-2026): inicio, pedir, presentación, agentes, preguntas, pedidos grupales y referidos están en `sitemap.xml`; las pantallas de operación (pagar, preparar, tablero, ventanilla) siguen con `noindex` y en `Disallow`.
 
 Publicar:
 
